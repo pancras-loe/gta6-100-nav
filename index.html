@@ -1746,6 +1746,14 @@ Sync.boot(() => {
     return p;
   }
 
+  // Leave the reference-point card: back to the current stop, phone sheet back to its earlier size
+  function closePeek() {
+    if (!peek) return;
+    peek = null;
+    if (peekSheetFrom && sheetMQ.matches) setSheet(peekSheetFrom);
+    peekSheetFrom = null;
+  }
+
   function showPeek(r, fly = true) {
     peek = r;
     activeTab = 'guide';
@@ -2430,6 +2438,7 @@ Sync.boot(() => {
 
   function completeAndNext() {
     if (!route[curIdx]) return;
+    closePeek(); // the side panel shows the stop being navigated to, not a reference point opened earlier
     setDone(route[curIdx], true); save();
     let nextIdx = -1;
     for (let i = curIdx + 1; i < route.length; i++) { if (!isDone(route[i])) { nextIdx = i; break; } }
@@ -2471,7 +2480,7 @@ Sync.boot(() => {
       body.scrollTop = 0;
       body.querySelectorAll('[data-pidx]').forEach(el => el.addEventListener('click', () => openLightbox(photos, Number(el.dataset.pidx))));
       const back = body.querySelector('[data-peek-back]');
-      if (back) back.addEventListener('click', () => { peek = null; if (peekSheetFrom && sheetMQ.matches) setSheet(peekSheetFrom); peekSheetFrom = null; selectStep(curIdx, true); });
+      if (back) back.addEventListener('click', () => selectStep(curIdx, true));
     } else if (activeTab === 'guide') {
       if (!route[curIdx]) { body.innerHTML = ''; return; }
       const it = route[curIdx], cat = CAT_MAP.get(it[2]);
@@ -2600,7 +2609,7 @@ Sync.boot(() => {
   }
 
   function selectStep(idx, fly = true) {
-    peek = null;
+    closePeek();
     curIdx = Math.max(0, Math.min(route.length - 1, idx));
     renderCockpit();
     if (useVectorEngine) syncVectorMapLayers(fly);
