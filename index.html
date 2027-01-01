@@ -1,0 +1,2670 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1e2b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GTA6导航">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<meta name="referrer" content="no-referrer">
+<title>GTA 6 100%全收集 · 超清矢量地图 + 实景图文热评 + 真实路网导航</title>
+<style>
+:root{
+  --bg:#0a141d;--bg2:#0f1e2b;--card:#132535;--card2:#193145;--ink:#edf6fa;--sub:#9ab5c3;--muted:#6d8b9a;
+  --line:#244155;--line2:#335872;--cyan:#22d3ee;--pink:#ff4d94;--gold:#f5b82e;--green:#22c55e;--red:#f87171;--purple:#a78bfa;
+  --shadow:0 8px 28px rgba(0,0,0,.38);
+}
+:root[data-theme="light"]{
+  --bg:#f3f8fa;--bg2:#e8f1f5;--card:#ffffff;--card2:#f0f6f8;--ink:#0f232d;--sub:#496370;--muted:#758e9b;
+  --line:#d2e2e8;--line2:#b5cdd6;--cyan:#0891b2;--pink:#d81b60;--gold:#b45309;--green:#15803d;--red:#dc2626;--purple:#6d28d9;
+  --shadow:0 6px 20px rgba(15,35,45,.08);
+}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.6 "PingFang SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif}
+body{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}
+button,input,select{font:inherit;color:inherit}
+
+/* Top Bar */
+.topbar{flex:none;background:var(--bg2);border-bottom:1px solid var(--line);padding:7px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;z-index:40}
+.brand{font-weight:900;font-size:15.5px;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.brand span{background:linear-gradient(135deg,var(--pink),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat-pills{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.pill{font-size:12px;font-weight:800;padding:4px 9px;border-radius:999px;background:var(--card);border:1px solid var(--line);white-space:nowrap}
+.pill b{color:var(--cyan)}
+.pill.ok{border-color:var(--green);background:color-mix(in srgb,var(--green) 14%,var(--card))}
+.pill.ok b{color:var(--green)}
+.top-actions{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.btn{padding:6px 10px;border-radius:9px;border:1px solid var(--line2);background:var(--card);cursor:pointer;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px;transition:.14s;white-space:nowrap}
+.btn:hover{border-color:var(--cyan);background:var(--card2);text-decoration:none}
+.btn.primary{border:0;background:linear-gradient(135deg,var(--pink),#e11d74);color:#fff;font-weight:800}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.success{border:0;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;font-weight:800}
+.btn.success:hover{filter:brightness(1.08)}
+.btn.cyan{border:0;background:linear-gradient(135deg,#0891b2,#0e7490);color:#fff;font-weight:800}
+.select{padding:5px 9px;border-radius:8px;border:1px solid var(--line2);background:var(--card);font-size:12.5px;font-weight:700}
+
+/* Config Drawer */
+.config-bar{flex:none;background:var(--bg2);border-bottom:2px solid var(--line2);padding:12px 14px;display:none;max-height:72vh;overflow:auto;z-index:35}
+.config-bar.open{display:block}
+.cfg-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.cat-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin-bottom:10px}
+.cat-chip{display:flex;flex-direction:column;gap:2px;padding:7px 9px;border-radius:9px;border:1px solid var(--line);background:var(--card);cursor:pointer;user-select:none;transition:.12s}
+.cat-chip:hover{border-color:var(--cyan)}
+.cat-chip.on{border-color:var(--c,var(--cyan));background:color-mix(in srgb,var(--c,var(--cyan)) 14%,var(--card))}
+.cat-chip .ch{display:flex;align-items:center;justify-content:space-between;gap:4px;font-weight:800;font-size:12.5px}
+.cat-chip .cm{font-size:11px;color:var(--sub);display:flex;justify-content:space-between;gap:4px}
+.cat-chip .chint{font-size:10.5px;color:var(--muted);line-height:1.25}
+details.sub-drawer{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0}
+details.sub-drawer summary{cursor:pointer;font-weight:800;font-size:13px}
+.set-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:8px}
+.set-chip{padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card2);cursor:pointer;font-size:12px;user-select:none}
+.set-chip.on{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,var(--card))}
+.set-chip.skipped{opacity:.55;border-style:dashed}
+.set-chip .sh{display:flex;justify-content:space-between;font-weight:800}
+.set-chip .sn{font-size:10.5px;color:var(--sub)}
+
+/* Main Split Workspace */
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 480px;grid-template-rows:minmax(0,1fr);flex:1;min-height:0;overflow:hidden}
+.workspace.wide{grid-template-columns:minmax(0,1fr) 360px}
+
+/* Left: HD Vector Map Pane */
+.map-pane{display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden;border-right:1px solid var(--line);background:#267c9b;position:relative}
+.map-toolbar{flex:none;background:var(--card);border-bottom:1px solid var(--line);padding:6px 10px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;z-index:10}
+.chk-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:var(--card2);font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.chk-pill input{margin:0;accent-color:var(--cyan)}
+/* Point access (🚗 car / 🚤 boat / 🚁 heli) */
+.acc-group{display:inline-flex;align-items:center;gap:4px;padding-left:6px;border-left:1px solid var(--line)}
+.acc-group .acc-lbl{font-size:11.5px;font-weight:800;color:var(--sub)}
+.chk-pill.acc{border-color:var(--ac)}
+.chk-pill.acc input{accent-color:var(--ac)}
+.chk-pill.acc.off{opacity:.55;border-style:dashed}
+.chk-pill.acc b{color:var(--ac)}
+.pill.warn{border-color:#f59e0b;cursor:pointer}
+.pill.warn b{color:#f59e0b}
+.cp-acc{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:12px;margin:2px 0 8px;color:var(--sub)}
+.acc-sw{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden}
+.acc-sw button{border:0;border-right:1px solid var(--line2);background:var(--card);color:var(--ink);padding:3px 8px;font-size:12px;font-weight:700;cursor:pointer}
+.acc-sw button:last-child{border-right:0}
+.acc-sw button.on{background:var(--ac);color:#fff}
+.acc-why{font-size:11.5px;color:var(--muted)}
+.acc-reset{border:0;background:none;color:var(--cyan);font-size:11.5px;font-weight:700;cursor:pointer;padding:0}
+.acc-tag{font-size:11px;font-weight:800;padding:0 5px;border-radius:6px;border:1px solid currentColor;margin-left:4px}
+.map-host{flex:1;min-height:0;position:relative;overflow:hidden;background:#267c9b}
+#hd-map{position:absolute;inset:0;width:100%;height:100%}
+.mapboxgl-canvas{outline:none}
+
+/* Pulsing HTML markers for Current & Next on HD Mapbox */
+.mb-beacon{display:grid;place-items:center;border-radius:50%;color:#fff;font-weight:900;cursor:pointer;user-select:none}
+.mb-beacon.cur{width:34px;height:34px;background:var(--pink);border:3px solid #fff;font-size:12px;box-shadow:0 0 0 6px rgba(255,77,148,.45),0 4px 14px rgba(0,0,0,.75);animation:pulse 1.5s infinite}
+.mb-beacon.next{width:26px;height:26px;background:#06b6d4;border:2.5px solid #fff;font-size:11px;box-shadow:0 0 0 4px rgba(34,211,238,.4),0 2px 10px rgba(0,0,0,.65)}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 5px rgba(255,77,148,.55),0 4px 14px rgba(0,0,0,.8)}50%{box-shadow:0 0 0 13px rgba(255,77,148,.08),0 4px 14px rgba(0,0,0,.8)}}
+
+.hover-tip{position:absolute;z-index:15;pointer-events:none;background:rgba(10,20,29,.92);color:#fff;padding:5px 9px;border-radius:8px;font-size:12px;font-weight:700;border:1px solid rgba(255,255,255,.22);white-space:nowrap;display:none;transform:translate(-50%,-135%);box-shadow:0 4px 14px rgba(0,0,0,.5)}
+
+/* Offline Fallback Static Map */
+#fallback-view{position:absolute;inset:0;overflow:auto;display:none;padding:10px 10px 44px;background:#1b627d;cursor:grab}
+#fallback-view.active{display:flex}
+#fb-map{position:relative;flex:none;margin:auto;box-shadow:0 6px 24px rgba(0,0,0,.45);border-radius:6px}
+#fb-map img{width:100%;height:100%;display:block;pointer-events:none;border-radius:6px}
+#fb-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+#fb-pins{position:absolute;inset:0;z-index:3;pointer-events:none}
+.fb-pin{position:absolute;pointer-events:auto;transform:translate(-50%,-50%);border-radius:50%;border:1.5px solid #fff;background:var(--c,#0ea5e9);width:12px;height:12px;padding:0;cursor:pointer}
+.fb-pin:has(.ci){width:18px;height:18px;display:grid;place-items:center;background:rgba(15,23,42,.55);border-width:1px}
+.fb-pin .ci{pointer-events:none}
+.fb-pin.done{background:#16a34a !important;opacity:.4}
+.fb-pin.cur{width:24px;height:24px;background:var(--pink) !important;border:3px solid #fff;z-index:10}
+
+.map-legend{position:absolute;left:12px;bottom:10px;z-index:12;background:rgba(10,20,29,.86);backdrop-filter:blur(6px);color:#fff;padding:6px 11px;border-radius:10px;font-size:11.5px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid rgba(255,255,255,.15);pointer-events:none}
+.lg-dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:4px;vertical-align:middle}
+.loading-mask{position:absolute;inset:0;z-index:30;background:rgba(10,20,29,.76);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:#fff;font-weight:800;font-size:15px}
+.loading-mask.show{display:flex}
+
+/* Right: Driving Cockpit + Rich Detail + Tabs */
+.side-pane{display:flex;flex-direction:column;height:100%;min-height:0;background:var(--bg);overflow:hidden}
+.cockpit{padding:12px 15px;background:linear-gradient(160deg,var(--card),var(--bg2));border-bottom:2px solid var(--line);flex:none}
+.cp-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+.step-tag{font-size:12.5px;font-weight:900;padding:3px 9px;border-radius:999px;background:var(--pink);color:#fff}
+.badge{font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px;border:1px solid var(--line2);background:var(--card2);white-space:nowrap}
+.badge.cyan{border-color:var(--cyan);color:var(--cyan)}
+.badge.gold{border-color:var(--gold);color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--card))}
+.badge.green{border-color:var(--green);color:var(--green);background:color-mix(in srgb,var(--green) 14%,var(--card))}
+.badge.red{border-color:var(--red);color:var(--red);background:color-mix(in srgb,var(--red) 12%,var(--card))}
+.cp-title{margin:2px 0 4px;font-size:18px;font-weight:900;line-height:1.25}
+.cp-navline{font-size:12.5px;color:var(--cyan);font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cp-btns{display:grid;grid-template-columns:1fr;gap:6px}
+.cp-big-go{padding:10px 14px;font-size:14.5px;border-radius:10px;justify-content:center;width:100%}
+.cp-sub-btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.cp-sub-btns .btn{justify-content:center;padding:6px 8px;font-size:12px}
+.next-preview{margin-top:7px;padding:6px 9px;border-radius:8px;background:color-mix(in srgb,var(--cyan) 9%,var(--card));border:1px dashed color-mix(in srgb,var(--cyan) 45%,var(--line));font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer}
+.next-preview:hover{background:color-mix(in srgb,var(--cyan) 16%,var(--card))}
+
+.tabs{display:flex;border-bottom:1px solid var(--line);background:var(--bg2);flex:none}
+.tab{flex:1;padding:8px 5px;border:0;background:transparent;cursor:pointer;font-weight:800;font-size:12.5px;color:var(--sub);border-bottom:2.5px solid transparent;white-space:nowrap}
+.tab.on{color:var(--ink);border-bottom-color:var(--pink);background:var(--card)}
+
+.list-tools{padding:7px 10px;border-bottom:1px solid var(--line);background:var(--bg2);display:flex;gap:6px;align-items:center;flex-wrap:wrap;flex:none}
+.search-in{flex:1;min-width:110px;padding:5px 9px;border-radius:8px;border:1px solid var(--line2);background:var(--card);font-size:12.5px}
+.search-in:focus{outline:2px solid var(--cyan);border-color:transparent}
+
+.scroll-body{flex:1;min-height:0;overflow:auto;padding:10px 12px}
+
+/* Rich Guide Panel (Gamersky-style Photos + Text + Comments!) */
+.guide-sec{margin-bottom:14px}
+.guide-sec h4{margin:0 0 8px;font-size:13.5px;font-weight:900;color:var(--sub);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cp-tip{font-size:12px;color:var(--gold);font-weight:700;margin-bottom:8px;padding:6px 9px;border-radius:8px;background:color-mix(in srgb,var(--gold) 11%,var(--card));border:1px solid color-mix(in srgb,var(--gold) 35%,var(--line))}
+.cp-desc{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--cyan);border-radius:9px;padding:10px 12px;font-size:13.5px;line-height:1.6}
+.cp-desc mark{background:color-mix(in srgb,var(--gold) 30%,transparent);color:var(--ink);font-weight:800;padding:0 3px;border-radius:4px}
+
+.photo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.photo-grid.one{grid-template-columns:1fr}
+.photo-card{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--card2);cursor:zoom-in}
+.photo-card img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;transition:transform .2s}
+.photo-card:hover img{transform:scale(1.03)}
+.photo-card .p-idx{position:absolute;top:6px;left:6px;background:rgba(0,0,0,.68);color:#fff;font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px}
+.photo-card .p-zoom{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.68);color:#fff;font-size:11px;padding:2px 7px;border-radius:6px}
+
+.cmt-item{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 11px;margin-bottom:8px}
+.cmt-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:5px}
+.cmt-author{font-weight:800;color:var(--cyan)}
+.cmt-meta{color:var(--muted);display:flex;gap:8px;align-items:center}
+.cmt-likes{color:var(--pink);font-weight:800}
+.cmt-txt{font-size:13px;line-height:1.55;white-space:pre-line;word-break:break-word}
+.cmt-pics{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.cmt-pics img{width:96px;height:72px;object-fit:cover;border-radius:7px;border:1px solid var(--line2);cursor:zoom-in;transition:.15s}
+.cmt-pics img:hover{border-color:var(--cyan);transform:scale(1.04)}
+
+/* Route List & Segment Cards */
+.row{display:flex;align-items:flex-start;gap:8px;padding:7px 9px;border-radius:9px;border:1px solid var(--line);background:var(--card);margin-bottom:5px;cursor:pointer;transition:.12s}
+.row:hover{border-color:var(--line2);background:var(--card2)}
+.row.cur{border-color:var(--pink);background:color-mix(in srgb,var(--pink) 11%,var(--card));box-shadow:0 0 0 1px var(--pink)}
+.row.done{opacity:.55;border-color:color-mix(in srgb,var(--green) 35%,var(--line))}
+.row.done .r-name{text-decoration:line-through}
+.r-num{min-width:34px;height:25px;border-radius:7px;background:var(--card2);border:1px solid var(--line2);font-weight:900;font-size:11.5px;display:grid;place-items:center;flex:none}
+.row.cur .r-num{background:var(--pink);color:#fff;border-color:var(--pink)}
+.row.done .r-num{background:var(--green);color:#fff;border-color:var(--green)}
+.r-chk{width:17px;height:17px;accent-color:var(--green);margin-top:3px;flex:none;cursor:pointer}
+.r-main{flex:1;min-width:0}
+.r-name{font-weight:800;font-size:13px;line-height:1.3;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.r-sub{font-size:11.5px;color:var(--sub);margin-top:2px;line-height:1.35}
+.cat-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+/* 游民 category icons (one sprite sheet) */
+.ci{display:inline-block;flex:none;vertical-align:-4px;background-image:url(img/cat-sprite.png);background-repeat:no-repeat}
+/* Discovery layer: catalog picker, "on the way" list, peek card */
+.gs-group{margin:8px 0 2px;font-size:12px;font-weight:900;color:var(--sub)}
+.gs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.gs-chip{display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card2);cursor:pointer;font-size:12px;font-weight:700;user-select:none;opacity:.55}
+.gs-chip.on{opacity:1;border-color:var(--cyan);background:color-mix(in srgb,var(--cyan) 12%,var(--card))}
+.gs-chip .n{margin-left:auto;color:var(--muted);font-size:11px}
+.disc-list{display:flex;flex-direction:column;gap:5px}
+.disc-item{display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:9px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:12.5px}
+.disc-item:hover{border-color:var(--cyan);background:var(--card2)}
+.disc-item .dn{font-weight:800;line-height:1.3}
+.disc-item .dm{font-size:11px;color:var(--sub)}
+.disc-item .dd{margin-left:auto;font-size:11px;color:var(--cyan);font-weight:800;white-space:nowrap}
+.peek-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.peek-head .pt{font-size:16px;font-weight:900;line-height:1.3}
+.peek-back{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+.badge.peek{border-color:var(--purple);color:var(--purple)}
+
+.seg-card{padding:10px 11px;border-radius:10px;border:1px solid var(--line);background:var(--card);margin-bottom:7px;cursor:pointer;transition:.12s}
+.seg-card:hover{border-color:var(--cyan);background:var(--card2)}
+.seg-card.done{border-color:var(--green);opacity:.72}
+.seg-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;font-size:13px}
+.seg-sub{font-size:11.5px;color:var(--sub);margin-top:3px}
+.seg-bar{height:6px;background:var(--card2);border-radius:999px;margin-top:6px;overflow:hidden}
+.seg-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--green));transition:width .2s}
+
+/* Full-screen Photo Lightbox with prev/next */
+.lightbox{position:fixed;inset:0;z-index:200;background:rgba(4,9,15,.94);display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px}
+.lightbox.open{display:flex}
+.lightbox img{max-width:92vw;max-height:80vh;border-radius:10px;box-shadow:0 12px 48px rgba(0,0,0,.8);object-fit:contain}
+.lb-bar{display:flex;align-items:center;gap:12px;color:#fff;font-size:14px;font-weight:700}
+.lb-btn{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-weight:800}
+.lb-btn:hover{background:rgba(255,255,255,.28)}
+.lb-close{position:fixed;top:16px;right:20px;width:42px;height:42px;padding:0;font-size:20px;display:grid;place-items:center}
+
+/* ==================== RESPONSIVE: phones / tablets, portrait / landscape ==================== */
+body{height:100vh;height:100dvh;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+.topbar{padding-top:max(7px,env(safe-area-inset-top));padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+.config-bar{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+.lbl-s,.hint-touch,.sheet-handle,.cfg-close{display:none}
+.topbar::-webkit-scrollbar,.map-toolbar::-webkit-scrollbar{display:none}
+
+/* Touch screens: bigger hit targets, no keyboard hints, no iOS zoom-on-focus */
+@media (pointer:coarse){
+  .btn{min-height:36px}
+  .chk-pill{min-height:34px}
+  .tab{padding:10px 5px}
+  .search-in,.select{font-size:16px}
+  .acc-sw button{padding:6px 10px}
+  .r-chk{width:22px;height:22px}
+  .kbd,.hint-mouse{display:none}
+  .hint-touch{display:inline}
+  .photo-card:hover img{transform:none}
+}
+
+@media (max-width:1280px){
+  .workspace{grid-template-columns:minmax(0,1fr) clamp(340px,36vw,480px)}
+  .cat-grid,.set-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+/* Compact chrome: phones (any orientation) and portrait tablets */
+@media (max-width:700px), (max-height:520px), (max-width:1024px) and (orientation:portrait){
+  .topbar{flex-wrap:nowrap;gap:6px;padding-top:max(5px,env(safe-area-inset-top));padding-bottom:5px;padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right));overflow-x:auto;scrollbar-width:none}
+  .brand{font-size:18px}
+  .brand-txt{display:none}
+  .stat-pills{flex-wrap:nowrap}
+  .stat-pills .pill:not(#p-prog):not(#p-acc){display:none}
+  .top-actions{flex-wrap:nowrap}
+  .lbl{display:none}
+  .lbl-s{display:inline}
+  .map-toolbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:5px 8px}
+  .map-toolbar>*{flex:none}
+  #z-in,#z-out,#btn-wide,#z-label{display:none}
+  .map-legend{display:none}
+  .cfg-close{display:inline-flex}
+  .config-bar.open{position:fixed;left:0;right:0;top:var(--topbar-h,48px);bottom:0;max-height:none;z-index:80;padding-bottom:calc(20px + env(safe-area-inset-bottom));box-shadow:var(--shadow)}
+  .cat-grid,.set-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .config-bar .cfg-row .select{max-width:100%}
+  #btn-recalc{margin-left:0 !important;width:100%;justify-content:center}
+  /* the whole side panel scrolls; tabs stay pinned */
+  .side-pane{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .side-pane .scroll-body{flex:none;overflow:visible;min-height:60%}
+  .tabs{position:sticky;top:0;z-index:5}
+  .list-tools{position:sticky;top:41px;z-index:4}
+  .cockpit{padding:9px 12px}
+  .cp-title{font-size:16.5px}
+  .lightbox{padding:12px;padding-top:max(12px,env(safe-area-inset-top))}
+  .lightbox img{max-width:100%;max-height:74vh}
+  .lb-close{top:max(12px,env(safe-area-inset-top));right:12px}
+}
+
+/* Portrait (phone + tablet): map on top, draggable bottom sheet below */
+@media (max-width:700px) and (orientation:portrait), (max-width:1024px) and (orientation:portrait){
+  .workspace,.workspace.wide{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) var(--sheet-h,48%)}
+  .map-pane{border-right:0}
+  .side-pane{border-top:1px solid var(--line2);border-radius:16px 16px 0 0;box-shadow:0 -6px 22px rgba(0,0,0,.35);padding-bottom:env(safe-area-inset-bottom);position:relative;z-index:20}
+  .sheet-handle{display:flex;position:sticky;top:0;z-index:6;flex-direction:column;align-items:center;gap:1px;padding:6px 0 3px;background:var(--card);cursor:grab;touch-action:none;user-select:none;border-radius:16px 16px 0 0}
+  .sheet-handle i{width:42px;height:5px;border-radius:99px;background:var(--line2)}
+  .sheet-handle span{font-size:10.5px;color:var(--muted);font-weight:700;line-height:1.3}
+  .tabs{top:32px}
+  .list-tools{top:73px}
+  /* toolbar: view controls on row 1, 🚗/🚤/🚁 access switches on their own row */
+  .map-toolbar{flex-wrap:wrap;overflow:visible;gap:4px;row-gap:5px}
+  .map-toolbar .btn{padding:5px 7px}
+  .map-toolbar .chk-pill{padding:4px 6px;gap:3px}
+  .acc-group{flex-basis:100%;border-left:0;padding-left:0;order:10}
+  .acc-group .chk-pill.acc{flex:1;justify-content:center}
+  .workspace.dragging{transition:none}
+}
+
+/* Landscape phones: map left, scrolling panel right */
+@media (max-height:520px) and (orientation:landscape){
+  .workspace,.workspace.wide{grid-template-columns:minmax(0,1fr) clamp(290px,42vw,420px)}
+  .map-pane{padding-left:env(safe-area-inset-left)}
+  .side-pane{padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom)}
+  .cockpit{padding:7px 10px}
+  .cp-title{font-size:15px}
+  .cp-big-go{padding:7px 10px;font-size:13.5px}
+  .next-preview{display:none}
+  /* fade at the right edge hints that the toolbar scrolls sideways */
+  .map-toolbar{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:40px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">🧭 <span class="brand-txt">GTA 6 100%超清矢量路网导航</span></div>
+  <div class="stat-pills">
+    <span class="pill" id="p-prog">路线进度 <b>0 / 0</b></span>
+    <span class="pill" id="p-road">实路总里程 <b>—</b></span>
+    <span class="pill" id="p-pruned">已剪枝省去 <b>0 点</b></span>
+    <span class="pill" id="p-acc" style="display:none"></span>
+  </div>
+  <div class="top-actions">
+    <button class="btn primary" id="btn-toggle-cfg">⚙️<span class="lbl"> 选收集内容 / 剪枝 / 交通</span><span class="lbl-s"> 设置</span></button>
+    <button class="btn" id="btn-theme">☀️<span class="lbl"> 浅色</span></button>
+    <button class="btn" id="btn-export" title="备份进度">💾<span class="lbl"> 备份</span></button>
+    <button class="btn" id="btn-import" title="恢复进度">📂<span class="lbl"> 恢复</span></button>
+    <input type="file" id="import-file" accept=".json" hidden>
+  </div>
+</header>
+
+<section class="config-bar" id="config-bar">
+  <div class="cfg-row">
+    <b style="font-size:13px">🚀 一键顺路套餐：</b>
+    <button class="btn cfg-close" id="cfg-close" type="button">✕ 收起设置</button>
+    <button class="btn cyan" data-preset="grand">🚗 陆地100%大合集（15套卡+爽窥+火烈鸟+篮球+冥想）</button>
+    <button class="btn" data-preset="cards">🃏 仅 15/18 套收藏卡</button>
+    <button class="btn" data-preset="misc">🦩 非卡片收集包（爽窥+火烈鸟+篮球+杂志+造型+歌单）</button>
+    <button class="btn" data-preset="sea">🚤 水下发现33专项（自动切航海模式）</button>
+    <button class="btn" data-preset="stunt">🚗 陆地特技（飞车+跳伞）</button>
+    <button class="btn" data-preset="crime">💰 差事清图（帮派+珠宝+银行+发薪日）</button>
+  </div>
+  <div class="cat-grid" id="cat-grid"></div>
+  <details class="sub-drawer" id="cards-drawer">
+    <summary>🃏 自定义 15/18 套收藏卡组合（当前已选 <b id="cfg-cards-cnt">15</b> / 18 套 · 默认跳过最散的红心杰克/九幺九/鼠脸侠，点此展开换套）</summary>
+    <div class="set-grid" id="set-grid"></div>
+  </details>
+  <details class="sub-drawer" id="gs-drawer">
+    <summary>🔎 地图「发现」图层：彩蛋 / 保险箱 / 黄盒 / 宝藏 / 改款武器 / 出众载具……（只在地图上显示，不加入路线 · 已选 <b id="gs-on-cnt">0</b> 类 <b id="gs-pt-cnt">0</b> 点）</summary>
+    <div class="cfg-row" style="margin:8px 0 2px">
+      <button class="btn" type="button" data-gspreset="rec">⭐ 推荐组合</button>
+      <button class="btn" type="button" data-gspreset="all">全部</button>
+      <button class="btn" type="button" data-gspreset="none">清空</button>
+      <span style="font-size:11.5px;color:var(--muted)">数据同步自游民星空互动地图；点地图上的图标可看详情和实景图</span>
+    </div>
+    <div id="gs-picker"></div>
+  </details>
+  <div class="cfg-row" style="margin-top:10px;margin-bottom:0;padding-top:10px;border-top:1px solid var(--line)">
+    <label class="chk-pill" style="border-color:var(--gold);color:var(--gold)">
+      <input type="checkbox" id="opt-prune" checked>
+      ✨ 按 100% 最低要求自动剔除偏远可跳过点（火烈鸟弃25、爽窥弃8、篮球弃10）
+    </label>
+    <select class="select" id="travel-mode">
+      <option value="car">🚗 陆路开车模式（自动绕湖、绕河、走实景桥梁！）</option>
+      <option value="boat">🚤 航海/水路模式（沿水域巡航，避开陆地山脉）</option>
+      <option value="heli">🚁 直升机模式（直线飞行，无视河流湖泊）</option>
+    </select>
+    <select class="select" id="start-mode">
+      <option value="sw">🏝️ 西南端礁岛起跑（零英里空军基地 · 推荐）</option>
+      <option value="se">🏖️ 大洋海滩/罪恶东岸起跑</option>
+      <option value="vc">🏙️ 罪恶城市中心起跑</option>
+      <option value="north">⛰️ 最北卡拉加山起跑</option>
+      <option value="west">⚓ 西部盖尔霍恩港起跑</option>
+      <option value="current">📍 从当前选中点起跑重算</option>
+    </select>
+    <button class="btn primary" id="btn-recalc" style="margin-left:auto;padding:7px 16px;font-size:13.5px">🧭 立即计算真实路网最短路线</button>
+  </div>
+</section>
+
+<div class="workspace">
+  <!-- LEFT: RAZOR-SHARP VECTOR HD MAP (GAMERSKY ENGINE) -->
+  <div class="map-pane">
+    <div class="map-toolbar">
+      <button class="btn primary" id="z-reset">🗺️<span class="lbl"> 完整全图</span><span class="lbl-s"> 全图</span></button>
+      <button class="btn cyan" id="z-cur">🎯<span class="lbl"> 街区特写</span><span class="lbl-s"> 当前</span></button>
+      <button class="btn" id="z-in">➕ 放大</button>
+      <button class="btn" id="z-out">➖ 缩小</button>
+      <span class="badge" id="z-label">矢量超清 Z10</span>
+      <label class="chk-pill"><input type="checkbox" id="opt-follow" checked><span class="lbl"> 切站自动飞镜</span><span class="lbl-s"> 跟随</span></label>
+      <label class="chk-pill"><input type="checkbox" id="opt-line" checked><span class="lbl"> 实路连线</span><span class="lbl-s"> 连线</span></label>
+      <label class="chk-pill"><input type="checkbox" id="opt-hide-done"><span class="lbl"> 隐藏已完</span><span class="lbl-s"> 藏已完</span></label>
+      <span class="acc-group" id="acc-group" title="按抵达方式筛选路线里的点位（取消勾选即从路线中剔除，地图上以虚线圈标出）。点位卡片里可手动改归类。"></span>
+      <button class="btn" id="btn-engine" style="margin-left:auto" title="网络断开时可切换离线静态底图">🛰️<span class="lbl"> 矢量超清</span></button>
+      <button class="btn" id="btn-wide">⛶ 大图</button>
+    </div>
+    <div class="map-host">
+      <div id="hd-map"></div>
+      <div class="hover-tip" id="hover-tip"></div>
+      <!-- Offline static fallback -->
+      <div id="fallback-view">
+        <div id="fb-map">
+          <img src="img/map.jpg" alt="离线底图" width="1240" height="1724">
+          <svg id="fb-svg" viewBox="0 0 1240 1724" preserveAspectRatio="none"></svg>
+          <div id="fb-pins"></div>
+        </div>
+      </div>
+    </div>
+    <div class="map-legend">
+      <span><i class="lg-dot" style="background:var(--pink)"></i>当前目标</span>
+      <span><i class="lg-dot" style="background:var(--cyan)"></i>下一站</span>
+      <span><i class="lg-dot" style="background:var(--gold)"></i>金色虚线=实路绕湖过桥</span>
+      <span><i class="lg-dot" style="background:var(--green)"></i>已完成</span>
+      <span style="opacity:.82" class="hint-mouse">滚轮无极缩放(Z9–Z18建筑级) · 拖拽平移 · Space 完成切下一站</span><span style="opacity:.82" class="hint-touch">双指缩放 · 单指拖动 · 点图钉切站</span>
+    </div>
+    <div class="loading-mask" id="loading-mask">
+      <div>🧭 正在基于矢量道路中心线图（区分立交桥上桥下）计算沿马路/高架/过桥最短路线...</div>
+      <div style="font-size:12.5px;opacity:.8" id="loading-sub">首次解码约需 0.8 ~ 1.8 秒（建筑与水体自动避让）</div>
+    </div>
+  </div>
+
+  <!-- RIGHT: DRIVING COCKPIT + GAMERSKY-STYLE PHOTOS & COMMENTS + TABS -->
+  <aside class="side-pane" id="side-pane">
+    <div class="sheet-handle" id="sheet-handle" role="button" aria-label="拖动或点击调整面板高度"><i></i><span id="sheet-lbl">上拉展开</span></div>
+    <div class="cockpit" id="cockpit"></div>
+
+    <div class="tabs">
+      <button class="tab on" data-tab="guide">📸<span class="lbl"> 图文&amp;热评</span><span class="lbl-s"> 图文</span> (<span id="tab-cmt-cnt">0</span>)</button>
+      <button class="tab" data-tab="list">📋 顺序 (<span id="tab-list-cnt">0</span>)</button>
+      <button class="tab" data-tab="segs">🛣️ 赛段</button>
+      <button class="tab" data-tab="cats">📊 达标</button>
+    </div>
+
+    <div class="list-tools" id="list-tools" style="display:none">
+      <input type="search" class="search-in" id="q-search" placeholder="🔍 搜序号/名称/街区/密码/船只/直升机...">
+      <select class="select" id="q-cat" style="padding:4px 7px;font-size:12px;max-width:128px">
+        <option value="ALL">全部已选分类</option>
+      </select>
+      <label class="chk-pill"><input type="checkbox" id="q-todo"> 只看未完</label>
+    </div>
+
+    <div class="scroll-body" id="scroll-body"></div>
+  </aside>
+</div>
+
+<!-- Lightbox with multi-photo gallery navigation -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+  <button class="lb-btn lb-close" id="lb-close" aria-label="关闭">✕</button>
+  <img id="lb-img" referrerpolicy="no-referrer" src="" alt="">
+  <div class="lb-bar">
+    <button class="lb-btn" id="lb-prev">⬅ 上一张</button>
+    <span id="lb-cap"></span>
+    <button class="lb-btn" id="lb-next">下一张 ➡</button>
+  </div>
+</div>
+
+<script src="map-engine.js"></script>
+<script src="street_nav_grid.js"></script>
+<script src="road_graph.js"></script>
+<script src="all_100_data.js"></script>
+<script src="all_100_rich.js"></script>
+<script src="gs_extra.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const E = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  const BOUNDS = [-0.955, 0.334982, -0.468, 1.012018];
+  const IMG_W = 1240, IMG_H = 1724;
+  const CELL_METERS = 10.3;
+
+  // Shared localStorage ('gta6plat')
+  const STORE_KEY = 'gta6plat';
+  let state = {};
+  try { state = JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch (e) { state = {}; }
+  const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} };
+
+  const CAT_MAP = new Map(CAT_DEFS.map(c => [c.key, c]));
+  const MAIN_SET_NAMES = [
+    '后院美式狂热','快感歌舞舞者','洛圣都颤栗队',
+    '罪恶城火烈鸟队','罪恶城蓝枭队','罪恶城海牛队',
+    '自由市放荡队','自由市侵略者队','自由市怒汉队',
+    '洛圣都群星队','洛圣都捣蛋者队','全美超鸡大赛',
+    '罪恶城足球俱乐部','红心杰克舞者','九幺九舞者','鼠脸侠传奇','美国英雄','ED漫画宇宙'
+  ];
+
+  // Item tuple: [0:id, 1:cid, 2:catKey, 3:subName, 4:name, 5:x, 6:y, 7:desc, 8:area, 9:skey]
+  const isDone = it => !!state[it[9]];
+  const setDone = (it, v) => { state[it[9]] = v ? 1 : 0; };
+
+  const DEFAULT_CATS = CAT_DEFS.filter(c => c.defaultOn).map(c => c.key);
+  const DEFAULT_SETS = CARD_SETS.filter(s => s.keep).map(s => s.id);
+  let activeCats = new Set(Array.isArray(state._allCats) && state._allCats.length ? state._allCats : DEFAULT_CATS);
+  let activeCardSets = new Set(Array.isArray(state._routeSets) && state._routeSets.length ? state._routeSets : DEFAULT_SETS);
+  let pruneEnabled = state._allPrune !== undefined ? !!state._allPrune : true;
+  let travelMode = state._allTravel || 'car';
+  let startMode = state._allStart || 'sw';
+  let useVectorEngine = typeof window.mapboxgl !== 'undefined';
+
+  $('opt-prune').checked = pruneEnabled;
+  $('travel-mode').value = travelMode;
+  $('start-mode').value = startMode;
+
+  // Theme
+  document.documentElement.setAttribute('data-theme', state._theme || 'dark');
+  const syncTheme = () => { $('btn-theme').innerHTML = document.documentElement.getAttribute('data-theme') === 'dark' ? '☀️<span class="lbl"> 浅色</span>' : '🌙<span class="lbl"> 深色</span>'; };
+  syncTheme();
+  $('btn-theme').addEventListener('click', () => {
+    const n = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', n);
+    state._theme = n; save(); syncTheme();
+  });
+
+  // Export / Import
+  $('btn-export').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `gta6_100_route_backup_${new Date().toISOString().slice(0,10)}.json`;
+    a.click(); URL.revokeObjectURL(a.href);
+  });
+  $('btn-import').addEventListener('click', () => $('import-file').click());
+  $('import-file').addEventListener('change', e => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => { try { state = JSON.parse(r.result); save(); location.reload(); } catch (err) { alert('JSON 备份格式有误！'); } };
+    r.readAsText(f);
+  });
+
+  // ==================== 1024x1280 STREET / BUILDING / WATER GRID (fallback router + TSP distances) ====================
+  const FW = STREET_GRID.w, FH = STREET_GRID.h;
+  const fineGrid = new Uint8Array(FW * FH);
+  {
+    // 0=Road/Highway/Bridge (R), 1=Land/Grass (L), 2=Building (B), 3=Water (W)
+    const s = STREET_GRID.rle;
+    let idx = 0, i = 0;
+    while (i < s.length) {
+      const ch = s[i++];
+      const v = ch === 'R' ? 0 : (ch === 'L' ? 1 : (ch === 'B' ? 2 : 3));
+      let num = 0;
+      while (i < s.length && s.charCodeAt(i) >= 48 && s.charCodeAt(i) <= 57) num = num * 10 + (s.charCodeAt(i++) - 48);
+      const cnt = num || 1;
+      fineGrid.fill(v, idx, idx + cnt);
+      idx += cnt;
+    }
+  }
+  // 256x320 mid-res grid (4x4 blocks, ~41m/cell) for fast cross-island highway hops
+  const MW = FW >> 2, MH = FH >> 2;
+  const midCarGrid = new Uint8Array(MW * MH);
+  const midBoatGrid = new Uint8Array(MW * MH);
+  for (let my = 0; my < MH; my++) {
+    for (let mx = 0; mx < MW; mx++) {
+      let road = 0, land = 0, bldg = 0, water = 0;
+      for (let dy = 0; dy < 4; dy++) {
+        const off = ((my << 2) + dy) * FW + (mx << 2);
+        for (let dx = 0; dx < 4; dx++) {
+          const v = fineGrid[off + dx];
+          if (v === 0) road++;
+          else if (v === 1) land++;
+          else if (v === 2) bldg++;
+          else water++;
+        }
+      }
+      midCarGrid[my * MW + mx] = road > 0 ? 0 : (water >= 9 ? 3 : (bldg >= 10 ? 2 : 1));
+      midBoatGrid[my * MW + mx] = water >= 4 ? 3 : (road > 0 ? 0 : (bldg >= 10 ? 2 : 1));
+    }
+  }
+  // 86x107 coarse grid (12x12 blocks, ~124m/cell) for fast all-pairs TSP Dijkstra
+  const CSTEP = 12, CW = Math.ceil(FW / CSTEP), CH = Math.ceil(FH / CSTEP);
+  const coarseCarGrid = new Uint8Array(CW * CH);
+  const coarseBoatGrid = new Uint8Array(CW * CH);
+  for (let cy = 0; cy < CH; cy++) {
+    for (let cx = 0; cx < CW; cx++) {
+      let road = 0, water = 0, tot = 0;
+      const y1 = Math.min(FH, (cy + 1) * CSTEP), x1 = Math.min(FW, (cx + 1) * CSTEP);
+      for (let fy = cy * CSTEP; fy < y1; fy++) {
+        const off = fy * FW;
+        for (let fx = cx * CSTEP; fx < x1; fx++) {
+          tot++;
+          const v = fineGrid[off + fx];
+          if (v === 0) road++;
+          else if (v === 3) water++;
+        }
+      }
+      coarseCarGrid[cy * CW + cx] = road > 0 ? 0 : (water > tot * 0.58 ? 3 : 1);
+      coarseBoatGrid[cy * CW + cx] = water > tot * 0.25 ? 3 : (road > 0 ? 0 : 1);
+    }
+  }
+
+  // Exact zero-drift LMV1 WebMercator projection matching map-engine.js
+  function toCell(lng, lat, scaleDiv = 1) {
+    const wx = STREET_GRID.ox + (lng / 360) * STREET_GRID.worldSize;
+    const wy = STREET_GRID.oy - (Math.asinh(Math.tan(lat * Math.PI / 180)) / (2 * Math.PI)) * STREET_GRID.worldSize;
+    const w = Math.ceil(FW / scaleDiv), h = Math.ceil(FH / scaleDiv), step = STREET_GRID.span * scaleDiv;
+    return [
+      Math.min(w - 1, Math.max(0, Math.floor((wx - STREET_GRID.bx0) / step))),
+      Math.min(h - 1, Math.max(0, Math.floor((wy - STREET_GRID.by0) / step)))
+    ];
+  }
+  function cellToLngLat(cx, cy, scaleDiv = 1) {
+    const step = STREET_GRID.span * scaleDiv;
+    const wx = STREET_GRID.bx0 + (cx + 0.5) * step;
+    const wy = STREET_GRID.by0 + (cy + 0.5) * step;
+    const lng = ((wx - STREET_GRID.ox) / STREET_GRID.worldSize) * 360;
+    const lat = Math.atan(Math.sinh(((STREET_GRID.oy - wy) / STREET_GRID.worldSize) * 2 * Math.PI)) * 180 / Math.PI;
+    return [lng, lat];
+  }
+  function coordToPx(x, y) {
+    const fx = Math.min(0.99, Math.max(0.01, (x - BOUNDS[0]) / (BOUNDS[2] - BOUNDS[0])));
+    const fy = Math.min(0.99, Math.max(0.01, (BOUNDS[3] - y) / (BOUNDS[3] - BOUNDS[1])));
+    return [fx * IMG_W, fy * IMG_H, fx * 100, fy * 100];
+  }
+
+  class MinHeap {
+    constructor(cap) { this.k = new Float32Array(cap); this.v = new Int32Array(cap); this.n = 0; }
+    clear() { this.n = 0; }
+    push(key, val) {
+      let i = this.n++;
+      if (i >= this.k.length) {
+        const nk = new Float32Array(this.k.length * 2), nv = new Int32Array(this.v.length * 2);
+        nk.set(this.k); nv.set(this.v); this.k = nk; this.v = nv;
+      }
+      while (i > 0) {
+        const p = (i - 1) >> 1;
+        if (this.k[p] <= key) break;
+        this.k[i] = this.k[p]; this.v[i] = this.v[p]; i = p;
+      }
+      this.k[i] = key; this.v[i] = val;
+    }
+    pop() {
+      const top = this.v[0], n = --this.n;
+      if (n > 0) {
+        const lk = this.k[n], lv = this.v[n];
+        let i = 0;
+        while (true) {
+          let l = (i << 1) + 1, r = l + 1, s = i;
+          if (l < n && this.k[l] < lk) s = l;
+          if (r < n && this.k[r] < (s === i ? lk : this.k[l])) s = r;
+          if (s === i) break;
+          this.k[i] = this.k[s]; this.v[i] = this.v[s]; i = s;
+        }
+        this.k[i] = lk; this.v[i] = lv;
+      }
+      return top;
+    }
+  }
+
+  const DX = [-1, 1, 0, 0, -1, 1, -1, 1];
+  const DY = [0, 0, -1, 1, -1, -1, 1, 1];
+  const DD = [1, 1, 1, 1, 1.4142, 1.4142, 1.4142, 1.4142];
+  // [Road, Land/Grass, Building, Water]
+  const STREET_COSTS = {
+    car: [1.0, 14.0, 95.0, 280.0],
+    boat: [18.0, 22.0, 95.0, 1.0],
+    heli: [1.0, 1.0, 1.0, 1.0]
+  };
+  const COARSE_COSTS = {
+    car: [1.0, 2.4, 8.0, 38.0],
+    boat: [12.0, 16.0, 28.0, 1.0],
+    heli: [1.0, 1.0, 1.0, 1.0]
+  };
+
+  const dijkstraCache = new Map();
+  const cHeap = new MinHeap(CW * CH * 2);
+  function getCoarseField(sx, sy, mode) {
+    const key = `${mode}:${sy * CW + sx}`;
+    const hit = dijkstraCache.get(key);
+    if (hit) return hit;
+    const costs = COARSE_COSTS[mode];
+    const grid = mode === 'boat' ? coarseBoatGrid : coarseCarGrid;
+    const dist = new Float32Array(CW * CH);
+    dist.fill(1e9);
+    cHeap.clear();
+    const sIdx = sy * CW + sx;
+    dist[sIdx] = 0; cHeap.push(0, sIdx);
+    while (cHeap.n > 0) {
+      const u = cHeap.pop(), du = dist[u], ux = u % CW, uy = (u / CW) | 0;
+      for (let d = 0; d < 8; d++) {
+        const nx = ux + DX[d], ny = uy + DY[d];
+        if (nx < 0 || nx >= CW || ny < 0 || ny >= CH) continue;
+        const ni = ny * CW + nx, nd = du + DD[d] * costs[grid[ni]];
+        if (nd < dist[ni]) { dist[ni] = nd; cHeap.push(nd, ni); }
+      }
+    }
+    dijkstraCache.set(key, dist);
+    return dist;
+  }
+
+  // Ramer-Douglas-Peucker simplification (turns tilted grid stair-steps into razor-clean street lines!)
+  function simplifyRDP(pts, eps) {
+    if (pts.length <= 2) return pts;
+    const keep = new Uint8Array(pts.length);
+    keep[0] = 1; keep[pts.length - 1] = 1;
+    const stack = [[0, pts.length - 1]];
+    const eps2 = eps * eps;
+    while (stack.length) {
+      const [s, e] = stack.pop();
+      let maxD2 = -1, idx = -1;
+      const ax = pts[s][0], ay = pts[s][1], bx = pts[e][0], by = pts[e][1];
+      const dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy;
+      for (let i = s + 1; i < e; i++) {
+        const px = pts[i][0] - ax, py = pts[i][1] - ay;
+        let d2;
+        if (len2 < 1e-9) d2 = px * px + py * py;
+        else {
+          const t = Math.max(0, Math.min(1, (px * dx + py * dy) / len2));
+          const rx = px - t * dx, ry = py - t * dy;
+          d2 = rx * rx + ry * ry;
+        }
+        if (d2 > maxD2) { maxD2 = d2; idx = i; }
+      }
+      if (maxD2 > eps2 && idx !== -1) {
+        keep[idx] = 1;
+        stack.push([s, idx], [idx, e]);
+      }
+    }
+    const out = [];
+    for (let i = 0; i < pts.length; i++) if (keep[i]) out.push(pts[i]);
+    return out;
+  }
+
+  const fHeap = new MinHeap(131072);
+  const gScore = new Float32Array(FW * FH);
+  const parent = new Int32Array(FW * FH);
+  const stamp = new Int32Array(FW * FH);
+  let curStamp = 0;
+
+  function runAstarOnGrid(grid, w, h, sx, sy, tx, ty, costs, hWeight, maxExp) {
+    curStamp++; fHeap.clear();
+    const sIdx = sy * w + sx, tIdx = ty * w + tx;
+    stamp[sIdx] = curStamp; gScore[sIdx] = 0; parent[sIdx] = -1;
+    fHeap.push(Math.hypot(tx - sx, ty - sy) * hWeight, sIdx);
+    let expanded = 0;
+    while (fHeap.n > 0) {
+      const u = fHeap.pop();
+      if (u === tIdx) break;
+      if (++expanded > maxExp) return null;
+      const ux = u % w, uy = (u / w) | 0, gu = gScore[u];
+      for (let d = 0; d < 8; d++) {
+        const nx = ux + DX[d], ny = uy + DY[d];
+        if (nx < 0 || nx >= w || ny < 0 || ny >= h) continue;
+        const ni = ny * w + nx, ng = gu + DD[d] * costs[grid[ni]];
+        if (stamp[ni] !== curStamp || ng < gScore[ni]) {
+          stamp[ni] = curStamp; gScore[ni] = ng; parent[ni] = u;
+          fHeap.push(ng + Math.hypot(tx - nx, ty - ny) * hWeight, ni);
+        }
+      }
+    }
+    if (stamp[tIdx] !== curStamp) return null;
+    const raw = [];
+    let cur = tIdx, waterSteps = 0, cells = 0;
+    while (cur !== -1) {
+      const cx = cur % w, cy = (cur / w) | 0;
+      raw.push([cx, cy]);
+      if (grid[cur] === 3) waterSteps++;
+      const p = parent[cur];
+      if (p !== -1) cells += Math.hypot(cx - (p % w), cy - ((p / w) | 0));
+      cur = p;
+    }
+    raw.reverse();
+    return { raw, waterSteps, cells };
+  }
+
+  // ==================== VECTOR ROAD-CENTERLINE GRAPH (road_graph.js) ====================
+  // Extracted offline from the LMV1 vector basemap's road triangles (1 world unit/px, ~16x finer than
+  // STREET_GRID), skeletonized to centerlines, with over/underpasses split by surface height.
+  // Car legs are routed on this graph so lines follow the real streets; grid A* remains the fallback.
+  const RG = (() => {
+    if (typeof ROAD_GRAPH_B64 !== 'string') return null;
+    try {
+      const bin = atob(ROAD_GRAPH_B64), buf = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+      const dv = new DataView(buf.buffer);
+      if (dv.getUint32(0, false) !== 0x52473031) return null; // 'RG01'
+      const nN = dv.getUint32(4, true), nE = dv.getUint32(8, true), nP = dv.getUint32(12, true);
+      let o = 16;
+      const eu = new Uint32Array(buf.buffer, o, nE); o += 4 * nE;
+      const ev = new Uint32Array(buf.buffer, o, nE); o += 4 * nE;
+      const nodeQ = new Uint16Array(buf.buffer, o, 2 * nN); o += 4 * nN;
+      const ptQ = new Uint16Array(buf.buffer, o, 2 * nP); o += 4 * nP;
+      const ecnt = new Uint16Array(buf.buffer, o, nE); o += 2 * nE;
+      const ecls = new Uint8Array(buf.buffer, o, nE);
+      const X0 = STREET_GRID.bx0, Y0 = STREET_GRID.by0;
+      // Full polyline per edge (node + interior points + node) in absolute world units
+      const eStart = new Uint32Array(nE + 1);
+      for (let k = 0; k < nE; k++) eStart[k + 1] = eStart[k] + ecnt[k] + 2;
+      const px = new Float32Array(eStart[nE]), py = new Float32Array(eStart[nE]);
+      const eLen = new Float32Array(nE);
+      let q = 0;
+      for (let k = 0; k < nE; k++) {
+        let w = eStart[k];
+        px[w] = nodeQ[2 * eu[k]] / 3 + X0; py[w] = nodeQ[2 * eu[k] + 1] / 3 + Y0; w++;
+        for (let j = 0; j < ecnt[k]; j++, q++, w++) { px[w] = ptQ[2 * q] / 3 + X0; py[w] = ptQ[2 * q + 1] / 3 + Y0; }
+        px[w] = nodeQ[2 * ev[k]] / 3 + X0; py[w] = nodeQ[2 * ev[k] + 1] / 3 + Y0;
+        let L = 0;
+        for (let i = eStart[k]; i < eStart[k + 1] - 1; i++) L += Math.hypot(px[i + 1] - px[i], py[i + 1] - py[i]);
+        eLen[k] = L;
+      }
+      const nodeX = new Float32Array(nN), nodeY = new Float32Array(nN);
+      for (let n = 0; n < nN; n++) { nodeX[n] = nodeQ[2 * n] / 3 + X0; nodeY[n] = nodeQ[2 * n + 1] / 3 + Y0; }
+      // CSR adjacency
+      const aStart = new Uint32Array(nN + 1);
+      for (let k = 0; k < nE; k++) { aStart[eu[k] + 1]++; aStart[ev[k] + 1]++; }
+      for (let n = 0; n < nN; n++) aStart[n + 1] += aStart[n];
+      const aEdge = new Uint32Array(2 * nE), fill = aStart.slice(0, nN);
+      for (let k = 0; k < nE; k++) { aEdge[fill[eu[k]]++] = k; aEdge[fill[ev[k]]++] = k; }
+      // Spatial bucket index of polyline segments (segment id = index of its first point)
+      const BS = 32, BW = Math.ceil(16384 / BS) + 1, BH = Math.ceil(20480 / BS) + 1;
+      const segEdge = new Uint32Array(px.length);
+      for (let k = 0; k < nE; k++) for (let i = eStart[k]; i < eStart[k + 1]; i++) segEdge[i] = k;
+      const bCnt = new Uint32Array(BW * BH + 1);
+      const forSegBuckets = (i, fn) => {
+        const bx0 = Math.max(0, Math.floor((Math.min(px[i], px[i + 1]) - X0) / BS)), bx1 = Math.min(BW - 1, Math.floor((Math.max(px[i], px[i + 1]) - X0) / BS));
+        const by0 = Math.max(0, Math.floor((Math.min(py[i], py[i + 1]) - Y0) / BS)), by1 = Math.min(BH - 1, Math.floor((Math.max(py[i], py[i + 1]) - Y0) / BS));
+        for (let by = by0; by <= by1; by++) for (let bx = bx0; bx <= bx1; bx++) fn(by * BW + bx);
+      };
+      for (let k = 0; k < nE; k++) for (let i = eStart[k]; i < eStart[k + 1] - 1; i++) forSegBuckets(i, b => bCnt[b + 1]++);
+      for (let b = 0; b < BW * BH; b++) bCnt[b + 1] += bCnt[b];
+      const bSeg = new Uint32Array(bCnt[BW * BH]), bFill = bCnt.slice(0, BW * BH);
+      for (let k = 0; k < nE; k++) for (let i = eStart[k]; i < eStart[k + 1] - 1; i++) forSegBuckets(i, b => { bSeg[bFill[b]++] = i; });
+      // Connected components (islands without bridges, separate road networks)
+      const comp = new Int32Array(nN).fill(-1);
+      for (let s = 0, c = 0; s < nN; s++) {
+        if (comp[s] >= 0) continue;
+        const st = [s]; comp[s] = c;
+        while (st.length) {
+          const u = st.pop();
+          for (let a = aStart[u]; a < aStart[u + 1]; a++) {
+            const k = aEdge[a], v = eu[k] === u ? ev[k] : eu[k];
+            if (comp[v] < 0) { comp[v] = c; st.push(v); }
+          }
+        }
+        c++;
+      }
+      return { nN, nE, eu, ev, ecls, eStart, px, py, eLen, nodeX, nodeY, aStart, aEdge, segEdge, BS, BW, BH, bCnt, bSeg, X0, Y0, comp };
+    } catch (e) { console.warn('road graph decode failed', e); return null; }
+  })();
+  // Cost per unit length by road class: 1 main street, 2 side street, 3 highway, 4 parking/service area
+  const RG_COST = [1, 1.0, 1.12, 0.82, 1.9];
+  // Snap preference: avoid snapping onto an elevated highway from a point beside/below it
+  const RG_SNAP_PEN = [1, 1.0, 1.0, 2.6, 1.3];
+  const RG_MIN_COST = 0.82;
+  const RG_MAX_SNAP = 260;   // world units (~1 STREET_GRID cell = 16 units)
+
+  function lngLatToWorld(lng, lat) {
+    return [
+      STREET_GRID.ox + (lng / 360) * STREET_GRID.worldSize,
+      STREET_GRID.oy - (Math.asinh(Math.tan(lat * Math.PI / 180)) / (2 * Math.PI)) * STREET_GRID.worldSize
+    ];
+  }
+  function worldToLngLat(wx, wy) {
+    const lng = ((wx - STREET_GRID.ox) / STREET_GRID.worldSize) * 360;
+    const lat = Math.atan(Math.sinh(((STREET_GRID.oy - wy) / STREET_GRID.worldSize) * 2 * Math.PI)) * 180 / Math.PI;
+    return [lng, lat];
+  }
+
+  function rgSnap(wx, wy) {
+    const g = RG;
+    // Best projection per edge, then re-rank the closest few by whether the connector crosses water
+    // (so a point beside a canal snaps to the road on its own bank, not the one across the water).
+    let cands = new Map();
+    for (const R of [48, 128, RG_MAX_SNAP]) {
+      const bx0 = Math.max(0, Math.floor((wx - R - g.X0) / g.BS)), bx1 = Math.min(g.BW - 1, Math.floor((wx + R - g.X0) / g.BS));
+      const by0 = Math.max(0, Math.floor((wy - R - g.Y0) / g.BS)), by1 = Math.min(g.BH - 1, Math.floor((wy + R - g.Y0) / g.BS));
+      cands = new Map();
+      for (let by = by0; by <= by1; by++) for (let bx = bx0; bx <= bx1; bx++) {
+        const b = by * g.BW + bx;
+        for (let s = g.bCnt[b]; s < g.bCnt[b + 1]; s++) {
+          const i = g.bSeg[s], ax = g.px[i], ay = g.py[i], dx = g.px[i + 1] - ax, dy = g.py[i + 1] - ay;
+          const L2 = dx * dx + dy * dy;
+          const t = L2 < 1e-9 ? 0 : Math.max(0, Math.min(1, ((wx - ax) * dx + (wy - ay) * dy) / L2));
+          const sx = ax + t * dx, sy = ay + t * dy, d = Math.hypot(wx - sx, wy - sy);
+          if (d > R) continue;
+          const k = g.segEdge[i], score = d * RG_SNAP_PEN[g.ecls[k]];
+          const c = cands.get(k);
+          if (!c || score < c.score) cands.set(k, { seg: i, t, x: sx, y: sy, d, score });
+        }
+      }
+      if (cands.size) {
+        let minD = Infinity;
+        for (const c of cands.values()) minD = Math.min(minD, c.d);
+        if (minD <= R * 0.5 || R === RG_MAX_SNAP) break;
+      }
+    }
+    let best = null, bestScore = Infinity;
+    const top = [...cands.values()].sort((a, b) => a.score - b.score).slice(0, 8);
+    for (const c of top) {
+      c.water = waterCellsOnLine(wx, wy, c.x, c.y);
+      const s = c.score + c.water * 64;
+      if (s < bestScore) { bestScore = s; best = c; }
+    }
+    if (!best || best.d > RG_MAX_SNAP) return null;
+    const k = g.segEdge[best.seg];
+    let along = 0;
+    for (let i = g.eStart[k]; i < best.seg; i++) along += Math.hypot(g.px[i + 1] - g.px[i], g.py[i + 1] - g.py[i]);
+    along += best.t * Math.hypot(g.px[best.seg + 1] - g.px[best.seg], g.py[best.seg + 1] - g.py[best.seg]);
+    best.k = k; best.along = Math.min(along, g.eLen[k]);
+    return best;
+  }
+
+  // Polyline of edge k from distance a to distance b along it (a may be > b: reversed)
+  function rgEdgePart(k, a, b, out) {
+    const g = RG, s = g.eStart[k], e = g.eStart[k + 1] - 1;
+    const rev = a > b, lo = Math.min(a, b), hi = Math.max(a, b);
+    const part = [];
+    let acc = 0;
+    for (let i = s; i < e; i++) {
+      const L = Math.hypot(g.px[i + 1] - g.px[i], g.py[i + 1] - g.py[i]);
+      const segA = acc, segB = acc + L;
+      if (segB >= lo && segA <= hi) {
+        const t0 = L > 0 ? Math.max(0, (lo - segA) / L) : 0, t1 = L > 0 ? Math.min(1, (hi - segA) / L) : 1;
+        if (!part.length) part.push([g.px[i] + (g.px[i + 1] - g.px[i]) * t0, g.py[i] + (g.py[i + 1] - g.py[i]) * t0]);
+        part.push([g.px[i] + (g.px[i + 1] - g.px[i]) * t1, g.py[i] + (g.py[i + 1] - g.py[i]) * t1]);
+      }
+      acc = segB;
+      if (acc > hi) break;
+    }
+    if (rev) part.reverse();
+    for (const p of part) {
+      const l = out[out.length - 1];
+      if (!l || Math.abs(l[0] - p[0]) > 0.05 || Math.abs(l[1] - p[1]) > 0.05) out.push(p);
+    }
+  }
+
+  const rgG = RG ? new Float64Array(RG.nN) : null;
+  const rgStamp = RG ? new Int32Array(RG.nN) : null;
+  const rgPrevE = RG ? new Int32Array(RG.nN) : null;
+  const rgHeap = new MinHeap(4096);
+  let rgCur = 0;
+
+  function rgRoute(sa, sb) {
+    const g = RG, tx = sb.x, ty = sb.y;
+    const ca = RG_COST[g.ecls[sa.k]], cb = RG_COST[g.ecls[sb.k]];
+    // cost from a graph node to the target snap point (only the two ends of sb's edge)
+    const toT0 = sb.along * cb, toT1 = (g.eLen[sb.k] - sb.along) * cb;
+    let bestCost = Infinity, bestNode = -2;
+    if (sa.k === sb.k) { bestCost = Math.abs(sa.along - sb.along) * ca; bestNode = -1; }
+    rgCur++; rgHeap.clear();
+    const seed = (n, c) => {
+      if (rgStamp[n] !== rgCur || c < rgG[n]) {
+        rgStamp[n] = rgCur; rgG[n] = c; rgPrevE[n] = -1;
+        rgHeap.push(c + Math.hypot(g.nodeX[n] - tx, g.nodeY[n] - ty) * RG_MIN_COST, n);
+      }
+    };
+    seed(g.eu[sa.k], sa.along * ca);
+    seed(g.ev[sa.k], (g.eLen[sa.k] - sa.along) * ca);
+    let guard = 0;
+    while (rgHeap.n > 0 && guard++ < 400000) {
+      const fTop = rgHeap.k[0], u = rgHeap.pop();
+      if (fTop >= bestCost) break;
+      const gu = rgG[u];
+      if (u === g.eu[sb.k] && gu + toT0 < bestCost) { bestCost = gu + toT0; bestNode = u; }
+      if (u === g.ev[sb.k] && gu + toT1 < bestCost) { bestCost = gu + toT1; bestNode = u; }
+      for (let a = g.aStart[u]; a < g.aStart[u + 1]; a++) {
+        const k = g.aEdge[a], v = g.eu[k] === u ? g.ev[k] : g.eu[k];
+        const ng = gu + g.eLen[k] * RG_COST[g.ecls[k]];
+        if (rgStamp[v] !== rgCur || ng < rgG[v] - 1e-6) {
+          rgStamp[v] = rgCur; rgG[v] = ng; rgPrevE[v] = k;
+          rgHeap.push(ng + Math.hypot(g.nodeX[v] - tx, g.nodeY[v] - ty) * RG_MIN_COST, v);
+        }
+      }
+    }
+    if (bestNode === -2) return null;
+    const out = [[sa.x, sa.y]];
+    if (bestNode === -1) {
+      rgEdgePart(sa.k, sa.along, sb.along, out);
+    } else {
+      const chain = [];
+      let n = bestNode;
+      while (rgPrevE[n] !== -1) { const k = rgPrevE[n]; chain.push([k, n]); n = g.eu[k] === n ? g.ev[k] : g.eu[k]; }
+      // n is now the node where we entered the graph from sa
+      rgEdgePart(sa.k, sa.along, n === g.eu[sa.k] ? 0 : g.eLen[sa.k], out);
+      for (let c = chain.length - 1; c >= 0; c--) {
+        const [k, to] = chain[c];
+        rgEdgePart(k, to === g.ev[k] ? 0 : g.eLen[k], to === g.ev[k] ? g.eLen[k] : 0, out);
+      }
+      rgEdgePart(sb.k, bestNode === g.eu[sb.k] ? 0 : g.eLen[sb.k], sb.along, out);
+    }
+    out.push([sb.x, sb.y]);
+    let L = 0;
+    for (let i = 1; i < out.length; i++) L += Math.hypot(out[i][0] - out[i - 1][0], out[i][1] - out[i - 1][1]);
+    return { pts: out, len: L };
+  }
+
+  // Count water cells (STREET_GRID) crossed by a straight connector in world units
+  function waterCellsOnLine(ax, ay, bx, by) {
+    const L = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.ceil(L / 6));
+    let w = 0, last = -1;
+    for (let i = 0; i <= n; i++) {
+      const x = ax + (bx - ax) * i / n, y = ay + (by - ay) * i / n;
+      const cx = Math.floor((x - STREET_GRID.bx0) / STREET_GRID.span), cy = Math.floor((y - STREET_GRID.by0) / STREET_GRID.span);
+      if (cx < 0 || cy < 0 || cx >= FW || cy >= FH) continue;
+      const ci = cy * FW + cx;
+      if (ci !== last && fineGrid[ci] === 3) w++;
+      last = ci;
+    }
+    return w;
+  }
+
+  function rgNodeSnap(n) {
+    const g = RG, k = g.aEdge[g.aStart[n]];
+    return { k, along: g.eu[k] === n ? 0 : g.eLen[k], x: g.nodeX[n], y: g.nodeY[n], d: 0, water: 0 };
+  }
+  function rgNearestNode(c, x, y) {
+    const g = RG;
+    let best = -1, bd = Infinity;
+    for (let n = 0; n < g.nN; n++) {
+      if (g.comp[n] !== c) continue;
+      const d = Math.hypot(g.nodeX[n] - x, g.nodeY[n] - y);
+      if (d < bd) { bd = d; best = n; }
+    }
+    return best;
+  }
+  // Points on two road networks separated by water (bridgeless island): drive to the nearest shore,
+  // cross the water in a straight line (boat), drive on. A land gap is left to the grid A*.
+  function rgIslandHop(ax, ay, bx, by, sa, sb, ca, cb, direct) {
+    const g = RG;
+    let nB = rgNearestNode(cb, ax, ay), nA = rgNearestNode(ca, g.nodeX[nB], g.nodeY[nB]);
+    nB = rgNearestNode(cb, g.nodeX[nA], g.nodeY[nA]);
+    if (nA < 0 || nB < 0) return null;
+    const cross = Math.hypot(g.nodeX[nB] - g.nodeX[nA], g.nodeY[nB] - g.nodeY[nA]);
+    const water = waterCellsOnLine(g.nodeX[nA], g.nodeY[nA], g.nodeX[nB], g.nodeY[nB]);
+    if (water * STREET_GRID.span < cross * 0.4) return null;
+    const r1 = rgRoute(sa, rgNodeSnap(nA)), r2 = rgRoute(rgNodeSnap(nB), sb);
+    if (!r1 || !r2) return null;
+    const total = r1.len + cross + r2.len + sa.d + sb.d;
+    if (total > direct * 6 + 800) return null;
+    const pts = [[ax, ay], ...r1.pts, ...r2.pts, [bx, by]];
+    return { cells: total / STREET_GRID.span, waterSteps: (water + sa.water + sb.water) * 4, pts, world: true, scaleDiv: 1 };
+  }
+
+  // Snap of a collectible onto the road graph (cached per item id)
+  const snapCache = new Map();
+  function snapOf(it) {
+    if (!RG) return null;
+    if (!snapCache.has(it[0])) { const [wx, wy] = lngLatToWorld(it[5], it[6]); snapCache.set(it[0], rgSnap(wx, wy)); }
+    return snapCache.get(it[0]);
+  }
+
+  // Replace the coarse pairwise estimates in dMat (cells) with along-road costs for car-reachable stops:
+  // one bounded Dijkstra per stop (radius RG_TSP_RADIUS). Pairs farther apart keep the coarse estimate,
+  // rescaled by the typical road/coarse ratio so both kinds of entries stay comparable.
+  const RG_TSP_RADIUS = 3600;   // world units (~2.3 km)
+  const RG_OFFROAD_W = 1.3;     // straight off-road connector (walk / drive over open ground) costs a bit more
+  function refineDistWithRoads(items, dMat) {
+    if (!RG) return;
+    const g = RG, N = items.length, S = STREET_GRID.span, R = RG_TSP_RADIUS;
+    const snaps = new Array(N), attach = new Map(), byEdge = new Map();
+    const addAttach = (node, i, c) => { let a = attach.get(node); if (!a) attach.set(node, a = []); a.push(i, c); };
+    for (let i = 0; i < N; i++) {
+      if (accessOf(items[i]) !== 'car') continue;
+      const s = snapOf(items[i]);
+      if (!s || s.water > 2) continue;
+      snaps[i] = s;
+      const c = RG_COST[g.ecls[s.k]], off = s.d * RG_OFFROAD_W;
+      addAttach(g.eu[s.k], i, s.along * c + off);
+      addAttach(g.ev[s.k], i, (g.eLen[s.k] - s.along) * c + off);
+      let e = byEdge.get(s.k); if (!e) byEdge.set(s.k, e = []); e.push(i);
+    }
+    const dist = new Float64Array(g.nN), stamp = new Int32Array(g.nN), best = new Float64Array(N);
+    const exact = new Uint8Array(N * N), heap = new MinHeap(4096);
+    const ratios = [];
+    let cur = 0;
+    for (let i = 0; i < N; i++) {
+      const si = snaps[i];
+      if (!si) continue;
+      cur++; heap.clear(); best.fill(Infinity);
+      const ci = RG_COST[g.ecls[si.k]], offI = si.d * RG_OFFROAD_W;
+      const seed = (n, c) => { if (stamp[n] !== cur || c < dist[n]) { stamp[n] = cur; dist[n] = c; heap.push(c, n); } };
+      seed(g.eu[si.k], si.along * ci + offI);
+      seed(g.ev[si.k], (g.eLen[si.k] - si.along) * ci + offI);
+      for (const j of byEdge.get(si.k)) if (j !== i) best[j] = Math.abs(si.along - snaps[j].along) * ci + offI + snaps[j].d * RG_OFFROAD_W;
+      while (heap.n > 0) {
+        const du = heap.k[0], u = heap.pop();
+        if (du > dist[u] * (1 + 1e-5) + 1e-3) continue;   // stale entry (heap keys are Float32)
+        if (du > R) break;
+        const at = attach.get(u);
+        if (at) for (let a = 0; a < at.length; a += 2) { const v = du + at[a + 1]; if (v < best[at[a]]) best[at[a]] = v; }
+        for (let a = g.aStart[u]; a < g.aStart[u + 1]; a++) {
+          const k = g.aEdge[a], v = g.eu[k] === u ? g.ev[k] : g.eu[k];
+          const nd = du + g.eLen[k] * RG_COST[g.ecls[k]];
+          if (stamp[v] !== cur || nd < dist[v]) { stamp[v] = cur; dist[v] = nd; heap.push(nd, v); }
+        }
+      }
+      for (let j = i + 1; j < N; j++) {
+        if (!snaps[j] || best[j] === Infinity) continue;
+        const v = best[j] / S, old = dMat[i * N + j];
+        if (old > 30) ratios.push(v / old);
+        dMat[i * N + j] = v; dMat[j * N + i] = v;
+        exact[i * N + j] = exact[j * N + i] = 1;
+      }
+    }
+    if (!ratios.length) return;
+    ratios.sort((a, b) => a - b);
+    const scale = Math.max(1, ratios[ratios.length >> 1]);
+    const floor = R / S;
+    for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) {
+      if (exact[i * N + j]) continue;
+      let v = dMat[i * N + j] * scale;
+      // both on the same road network but not reached within the radius: at least the radius
+      if (snaps[i] && snaps[j] && g.comp[g.eu[snaps[i].k]] === g.comp[g.eu[snaps[j].k]]) v = Math.max(v, floor);
+      dMat[i * N + j] = v; dMat[j * N + i] = v;
+    }
+  }
+
+  function roadGraphLeg(x1, y1, x2, y2) {
+    if (!RG) return null;
+    const [ax, ay] = lngLatToWorld(x1, y1), [bx, by] = lngLatToWorld(x2, y2);
+    const direct = Math.hypot(bx - ax, by - ay);
+    const sa = rgSnap(ax, ay), sb = rgSnap(bx, by);
+    if (!sa || !sb) return null;
+    // Both points sit off-road and closer to each other than to any street: just walk over
+    if (direct < (sa.d + sb.d) * 0.9) return null;
+    const g = RG, ca = g.comp[g.eu[sa.k]], cb = g.comp[g.eu[sb.k]];
+    if (ca !== cb) return rgIslandHop(ax, ay, bx, by, sa, sb, ca, cb, direct);
+    const r = rgRoute(sa, sb);
+    if (!r) return null;
+    const total = r.len + sa.d + sb.d;
+    // Huge detour vs. straight line (e.g. just across a canal with no bridge nearby) -> grid A* decides
+    if (total > direct * 6 + 800) return null;
+    const pts = [[ax, ay], ...r.pts, [bx, by]];
+    // Offshore / island points: drive to the nearest shore road, then the last stretch is over water
+    const water = sa.water + sb.water;
+    return { cells: total / STREET_GRID.span, waterSteps: water * 4, pts, world: true, scaleDiv: 1 };
+  }
+
+  function astarFine(x1, y1, x2, y2, mode) {
+    const [sx, sy] = toCell(x1, y1, 1);
+    const [tx, ty] = toCell(x2, y2, 1);
+    const euclidCells = Math.hypot(tx - sx, ty - sy);
+    if (mode === 'heli' || euclidCells <= 1.5) return { cells: euclidCells, waterSteps: 0, pts: null, scaleDiv: 1 };
+    if (mode === 'car') {
+      const g = roadGraphLeg(x1, y1, x2, y2);
+      if (g) return g;
+    }
+    const costs = STREET_COSTS[mode];
+
+    // Grid fallback (off-road / roadless legs, boat mode). 1. Street-level 1024x1280 A* for hops up to ~2.5 km
+    if (euclidCells <= 240) {
+      const hW = euclidCells > 120 ? 1.45 : 1.22;
+      const res = runAstarOnGrid(fineGrid, FW, FH, sx, sy, tx, ty, costs, hW, 42000);
+      if (res) {
+        return { cells: res.cells, waterSteps: res.waterSteps, pts: simplifyRDP(res.raw, 0.72), scaleDiv: 1 };
+      }
+    }
+
+    // 2. Mid-res 256x320 road/highway/bridge fallback (~41m/cell) for very long cross-island jumps
+    const [msx, msy] = toCell(x1, y1, 4);
+    const [mtx, mty] = toCell(x2, y2, 4);
+    const mGrid = mode === 'boat' ? midBoatGrid : midCarGrid;
+    const mRes = runAstarOnGrid(mGrid, MW, MH, msx, msy, mtx, mty, costs, 1.25, 32000);
+    if (mRes) {
+      return { cells: mRes.cells * 4, waterSteps: mRes.waterSteps * 4, pts: simplifyRDP(mRes.raw, 0.55), scaleDiv: 4 };
+    }
+    return { cells: euclidCells, waterSteps: 0, pts: null, scaleDiv: 1 };
+  }
+
+  // ==================== GAMERSKY HD VECTOR MAPBOX ENGINE ====================
+  let mbMap = null;
+  let mbReady = false;
+  let curMarker = null, nextMarker = null;
+
+  function initVectorMap() {
+    if (!useVectorEngine || !window.mapboxgl) {
+      switchToFallback();
+      return;
+    }
+    try {
+      mbMap = new window.mapboxgl.Map({
+        container: 'hd-map',
+        style: {
+          glyphs: 'https://www.gamersky.com/font/free/fonts.pbf-master/{fontstack}/{range}.pbf',
+          version: 8,
+          sources: {
+            tileMap: {
+              type: 'raster',
+              name: 'tileMap',
+              tiles: ['https://image.gamersky.com/webimg13/db/game_map/gta6_shiliang/gta6_vector/v1/{z}/{x}/{y}.lmv'],
+              tileSize: 512,
+              bounds: [-1.4, 0, 0, 1.4]
+            }
+          },
+          layers: [
+            { id: 'bg', type: 'background', paint: { 'background-color': '#2b86a8' } },
+            { id: 'tileMap', type: 'raster', source: 'tileMap', layout: { visibility: 'visible' }, paint: {} }
+          ]
+        },
+        center: [-0.71, 0.675],
+        zoom: 9.8,
+        minZoom: 9,
+        maxZoom: 18,
+        maxPitch: 0,
+        pitchWithRotate: false,
+        attributionControl: false,
+        dragRotate: false,
+        boxZoom: false,
+        renderWorldCopies: false,
+        keyboard: false,
+        antialias: true,
+        localIdeographFontFamily: "'PingFang SC','Microsoft YaHei UI','Microsoft YaHei',sans-serif"
+      });
+      if (mbMap.touchZoomRotate) {
+        try { mbMap.touchZoomRotate.disableRotation(); } catch (e) {}
+      }
+
+      let tileErrShown = false;
+      mbMap.on('error', ev => {
+        const msg = String(ev && ev.error && ev.error.message || '');
+        if (!tileErrShown && (/Worker|SecurityError|LMV1|Failed to fetch/i.test(msg))) {
+          tileErrShown = true;
+          $('z-label').textContent = '⚠️ 需通过本地服务加载矢量图';
+          if (location.protocol === 'file:') {
+            const tip = $('hover-tip');
+            tip.style.display = 'block';
+            tip.style.left = '50%'; tip.style.top = '50%';
+            tip.style.transform = 'translate(-50%,-50%)';
+            tip.style.pointerEvents = 'auto';
+            tip.style.whiteSpace = 'normal';
+            tip.style.maxWidth = '380px';
+            tip.style.padding = '12px 16px';
+            tip.innerHTML = '⚠️ 浏览器安全策略限制了直接双击 <code>file://</code> 运行超清矢量地图引擎。<br><br>👉 请直接双击同文件夹里的 <b style="color:#f5b82e">双击启动超清矢量导航.bat</b>，即可秒开游民同款 Z18 建筑级超清地图！（或点击右上角「🛰️ 矢量超清」切回离线静态底图）';
+          }
+        }
+      });
+
+      mbMap.on('load', () => {
+        mbReady = true;
+        // 1. Area labels from Gamersky MAP_AREAS
+        mbMap.addSource('areas', {
+          type: 'geojson',
+          data: {
+            type: 'FeatureCollection',
+            features: (typeof MAP_AREAS !== 'undefined' ? MAP_AREAS : []).map(a => ({
+              type: 'Feature',
+              geometry: { type: 'Point', coordinates: [a[1], a[2]] },
+              properties: { name: a[0], minz: a[3] || 11 }
+            }))
+          }
+        });
+        mbMap.addLayer({
+          id: 'area-labels',
+          type: 'symbol',
+          source: 'areas',
+          layout: {
+            'text-field': ['get', 'name'],
+            'text-font': ['Noto Sans Regular'],
+            'text-size': ['interpolate', ['linear'], ['zoom'], 9, 11, 13, 14, 16, 16],
+            'text-allow-overlap': false,
+            'text-padding': 4
+          },
+          paint: {
+            'text-color': '#ffffff',
+            'text-halo-color': 'rgba(12,28,40,0.85)',
+            'text-halo-width': 1.6,
+            'text-opacity': ['step', ['zoom'], 0.88, 15, 0.45]
+          }
+        });
+
+        // 2. Route GeoJSON sources & layers (Done / Todo / Active Leg)
+        const emptyFC = { type: 'FeatureCollection', features: [] };
+        mbMap.addSource('route-done', { type: 'geojson', data: emptyFC });
+        mbMap.addSource('route-todo', { type: 'geojson', data: emptyFC });
+        mbMap.addSource('route-active', { type: 'geojson', data: emptyFC });
+        mbMap.addSource('pins-src', { type: 'geojson', data: emptyFC });
+        mbMap.addSource('pins-off', { type: 'geojson', data: emptyFC });
+        mbMap.addSource('gs-extra', { type: 'geojson', data: emptyFC });
+        mbMap.addSource('peek-src', { type: 'geojson', data: emptyFC });
+
+        // 🔎 discovery layer (browse only), drawn under the route; icons avoid overlapping each other
+        mbMap.addLayer({
+          id: 'extra-icon', type: 'symbol', source: 'gs-extra', minzoom: 10.5,
+          layout: {
+            'icon-image': ['get', 'icon'],
+            'icon-size': ['interpolate', ['linear'], ['zoom'], 10.5, 0.42, 12, 0.52, 14, 0.68, 17, 0.88],
+            'icon-allow-overlap': false,
+            'icon-padding': 1,
+            'symbol-sort-key': ['get', 'rank']
+          },
+          paint: { 'icon-opacity': 0.85 }
+        });
+        mbMap.addLayer({
+          id: 'peek-ring', type: 'circle', source: 'peek-src',
+          paint: { 'circle-color': '#a855f7', 'circle-opacity': 0.18, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 10, 14, 17, 17, 22],
+                   'circle-stroke-color': '#c084fc', 'circle-stroke-width': 3 }
+        });
+
+        mbMap.addLayer({
+          id: 'route-done-line', type: 'line', source: 'route-done',
+          layout: { 'line-cap': 'round', 'line-join': 'round' },
+          paint: { 'line-color': '#22c55e', 'line-opacity': 0.42, 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 2, 15, 4] }
+        });
+        mbMap.addLayer({
+          id: 'route-todo-line', type: 'line', source: 'route-todo',
+          layout: { 'line-cap': 'round', 'line-join': 'round' },
+          paint: { 'line-color': '#22d3ee', 'line-opacity': 0.78, 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 2.2, 15, 4.5] }
+        });
+        mbMap.addLayer({
+          id: 'route-active-line', type: 'line', source: 'route-active',
+          layout: { 'line-cap': 'round', 'line-join': 'round' },
+          paint: { 'line-color': '#f5b82e', 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 4, 15, 6.5], 'line-dasharray': [2.2, 1.5] }
+        });
+
+        // 3a. Points excluded by the 🚗/🚤/🚁 access filter: hollow rings, not numbered
+        mbMap.addLayer({
+          id: 'pins-off-circle', type: 'circle', source: 'pins-off',
+          paint: {
+            'circle-color': ['get', 'color'],
+            'circle-opacity': 0.18,
+            'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 3.5, 11.5, 5.5, 14, 8.5, 17, 11],
+            'circle-stroke-color': ['get', 'accColor'],
+            'circle-stroke-opacity': 0.9,
+            'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 9, 1.2, 14, 2.4]
+          }
+        });
+        mbMap.addLayer({
+          id: 'pins-off-icon', type: 'symbol', source: 'pins-off', minzoom: 11, filter: ['==', ['get', 'hasIcon'], 1],
+          layout: { 'icon-image': ['get', 'icon'], 'icon-size': ['interpolate', ['linear'], ['zoom'], 11, 0.5, 14, 0.75, 17, 0.95], 'icon-allow-overlap': true, 'icon-ignore-placement': true },
+          paint: { 'icon-opacity': 0.45 }
+        });
+        // 3b. Route pins = the stop's 游民 category icon; ring: blue/purple for boat/heli stops, green when done.
+        //     Stops whose catalog has no icon fall back to a filled colour dot.
+        const isCarPin = ['==', ['get', 'acc'], 'car'], isDone = ['==', ['get', 'done'], 1], noIcon = ['==', ['get', 'hasIcon'], 0];
+        mbMap.addLayer({
+          id: 'pins-circle', type: 'circle', source: 'pins-src',
+          paint: {
+            'circle-color': ['case', noIcon, ['case', isDone, '#16a34a', ['get', 'color']], isDone, '#14532d', '#0f172a'],
+            'circle-opacity': ['case', noIcon, ['case', isDone, 0.48, 0.95], isDone, 0.55, 0.72],
+            'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 6.5, 11.5, 9, 14, 13, 17, 15.5],
+            'circle-stroke-color': ['case', isDone, '#22c55e', ['match', ['get', 'acc'], 'boat', ACC.boat.color, 'heli', ACC.heli.color, '#ffffff']],
+            'circle-stroke-opacity': ['case', isDone, 0.8, 1],
+            'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 9, ['case', isCarPin, 1.2, 2], 14, ['case', isCarPin, 2, 3.2]]
+          }
+        });
+        mbMap.addLayer({
+          id: 'pins-icon', type: 'symbol', source: 'pins-src',
+          filter: ['==', ['get', 'hasIcon'], 1],
+          layout: {
+            'icon-image': ['get', 'icon'],
+            'icon-size': ['interpolate', ['linear'], ['zoom'], 9, 0.42, 11.5, 0.6, 14, 0.86, 17, 1.02],
+            'icon-allow-overlap': true,
+            'icon-ignore-placement': true
+          },
+          paint: { 'icon-opacity': ['case', isDone, 0.5, 1] }
+        });
+        mbMap.addLayer({
+          id: 'pins-num', type: 'symbol', source: 'pins-src',
+          minzoom: 12,
+          layout: {
+            'text-field': ['to-string', ['get', 'num']],
+            'text-font': ['Noto Sans Regular'],
+            'text-size': ['interpolate', ['linear'], ['zoom'], 12, 9.5, 14, 11, 17, 12.5],
+            'text-offset': ['case', ['==', ['get', 'hasIcon'], 1], ['literal', [0, 1.75]], ['literal', [0, 0]]],
+            'text-allow-overlap': true,
+            'text-ignore-placement': true
+          },
+          paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(0,0,0,0.85)', 'text-halo-width': 1.4 }
+        });
+
+        // Click & hover on WebGL pins
+        const tip = $('hover-tip');
+        const showTip = (e, text) => { tip.textContent = text; tip.style.left = e.point.x + 'px'; tip.style.top = e.point.y + 'px'; tip.style.display = 'block'; };
+        // route pins win over discovery icons under the same pointer
+        const routeHit = e => mbMap.queryRenderedFeatures(e.point, { layers: ['pins-icon', 'pins-circle'] }).length > 0;
+        ['pins-circle', 'pins-icon'].forEach(L => {
+          mbMap.on('mouseenter', L, () => { mbMap.getCanvas().style.cursor = 'pointer'; });
+          mbMap.on('mouseleave', L, () => { mbMap.getCanvas().style.cursor = ''; tip.style.display = 'none'; });
+        });
+        mbMap.on('mouseenter', 'extra-icon', () => { mbMap.getCanvas().style.cursor = 'pointer'; });
+        mbMap.on('mouseleave', 'extra-icon', () => { mbMap.getCanvas().style.cursor = ''; tip.style.display = 'none'; });
+        mbMap.on('mousemove', 'extra-icon', e => {
+          const f = e.features && e.features[0];
+          if (!f || routeHit(e)) return;
+          const r = GS_EXTRA[f.properties.k];
+          showTip(e, `🔎 ${r[2] === gsCatName(r[1]) ? r[2] : gsCatName(r[1]) + '：' + r[2]}（参考点，不在路线中，点击查看）`);
+        });
+        mbMap.on('click', 'extra-icon', e => {
+          const f = e.features && e.features[0];
+          if (!f || routeHit(e)) return;
+          tip.style.display = 'none';
+          showPeek(GS_EXTRA[f.properties.k], false);
+        });
+        mbMap.on('mousemove', 'pins-icon', e => {
+          const f = e.features && e.features[0];
+          if (!f) return;
+          const p = f.properties;
+          showTip(e, `#${p.num} ${p.emo} ${p.name}（${p.area}）${p.acc !== 'car' ? ' · ' + ACC[p.acc].icon + ACC[p.acc].name : ''}`);
+        });
+        mbMap.on('mousemove', 'pins-circle', e => {
+          const f = e.features && e.features[0];
+          if (!f) return;
+          const p = f.properties;
+          tip.textContent = `#${p.num} ${p.emo} ${p.name}（${p.area}）${p.acc !== 'car' ? ' · ' + ACC[p.acc].icon + ACC[p.acc].name : ''}`;
+          tip.style.left = e.point.x + 'px';
+          tip.style.top = e.point.y + 'px';
+          tip.style.display = 'block';
+        });
+        mbMap.on('mouseenter', 'pins-off-circle', () => { mbMap.getCanvas().style.cursor = 'help'; });
+        mbMap.on('mouseleave', 'pins-off-circle', () => { mbMap.getCanvas().style.cursor = ''; tip.style.display = 'none'; });
+        mbMap.on('mousemove', 'pins-off-circle', e => {
+          const f = e.features && e.features[0];
+          if (!f) return;
+          const p = f.properties;
+          tip.textContent = `未加入路线（${ACC[p.acc].icon}${ACC[p.acc].name}）：${p.emo} ${p.name}（${p.area}）· 勾选工具栏「${ACC[p.acc].icon}」即可加入`;
+          tip.style.left = e.point.x + 'px';
+          tip.style.top = e.point.y + 'px';
+          tip.style.display = 'block';
+        });
+        ['pins-circle', 'pins-icon'].forEach(L => mbMap.on('click', L, e => {
+          const f = e.features && e.features[0];
+          if (f) { tip.style.display = 'none'; selectStep(Number(f.properties.idx), false); }
+        }));
+        mbMap.on('zoom', () => {
+          $('z-label').textContent = `矢量超清 Z${mbMap.getZoom().toFixed(1)}`;
+        });
+
+        // Fit whole Leonida cleanly on startup
+        mbMap.fitBounds([[-0.96, 0.335], [-0.465, 1.015]], { padding: 24, duration: 0 });
+        syncVectorMapLayers(false);
+        loadSpriteIntoMap(() => { gsLayerKey = ''; syncVectorMapLayers(false); });
+      });
+    } catch (e) {
+      switchToFallback();
+    }
+  }
+
+  function switchToFallback() {
+    useVectorEngine = false;
+    $('hd-map').style.display = 'none';
+    $('fallback-view').classList.add('active');
+    $('btn-engine').innerHTML = '🖼️<span class="lbl"> 离线底图</span>';
+    applyFbSize();
+    renderFallbackMap(false);
+  }
+  function switchToVector() {
+    if (!window.mapboxgl) { alert('矢量引擎未加载，请使用离线底图。'); return; }
+    useVectorEngine = true;
+    $('fallback-view').classList.remove('active');
+    $('hd-map').style.display = 'block';
+    $('btn-engine').innerHTML = '🛰️<span class="lbl"> 矢量超清</span>';
+    if (!mbMap) initVectorMap();
+    else { mbMap.resize(); syncVectorMapLayers(false); }
+  }
+  $('btn-engine').addEventListener('click', () => useVectorEngine ? switchToFallback() : switchToVector());
+
+  // ==================== POINT ACCESS: 🚗 car / 🚤 boat / 🚁 heli ====================
+  // Auto rule: underwater category -> boat; guide/comments say "only by helicopter" -> heli;
+  // point on open water, or on an island with no bridge to the main road network -> boat; else car.
+  // The user can override any point from its cockpit card (stored in state._acc).
+  const ACC = {
+    car:  { icon: '🚗', name: '开车可达', short: '开车', color: '#06b6d4' },
+    boat: { icon: '🚤', name: '需船只/潜水', short: '船只', color: '#3b82f6' },
+    heli: { icon: '🚁', name: '需直升机', short: '直升机', color: '#a855f7' }
+  };
+  const ACC_KEYS = ['car', 'boat', 'heli'];
+  const HELI_ONLY_RE = /(?<!不)(只能|需要|必须)(开|坐|用|乘|驾驶)?直升(飞)?机|没有?路[^。！\n]{0,12}直升(飞)?机/;
+  if (!state._acc || typeof state._acc !== 'object') state._acc = {};
+  let accOn = new Set((Array.isArray(state._accOn) && state._accOn.length ? state._accOn : ACC_KEYS).filter(k => ACC[k]));
+  if (!accOn.size) accOn = new Set(ACC_KEYS);
+
+  let landLab = null, mainLand = 0, mainRoadComp = -1;
+  function buildLandLabels() {
+    // 8-connected non-water regions of STREET_GRID; bridges are road cells, so bridged islands join the mainland
+    const N = FW * FH;
+    landLab = new Int32Array(N);
+    const st = new Int32Array(N), roadCnt = [0];
+    let next = 1;
+    for (let s = 0; s < N; s++) {
+      if (fineGrid[s] === 3 || landLab[s]) continue;
+      let sp = 0, rc = 0;
+      st[sp++] = s; landLab[s] = next;
+      while (sp) {
+        const u = st[--sp], ux = u % FW, uy = (u / FW) | 0;
+        if (fineGrid[u] === 0) rc++;
+        for (let d = 0; d < 8; d++) {
+          const nx = ux + DX[d], ny = uy + DY[d];
+          if (nx < 0 || ny < 0 || nx >= FW || ny >= FH) continue;
+          const ni = ny * FW + nx;
+          if (fineGrid[ni] !== 3 && !landLab[ni]) { landLab[ni] = next; st[sp++] = ni; }
+        }
+      }
+      roadCnt.push(rc); next++;
+    }
+    let bestRc = -1;
+    for (let l = 1; l < roadCnt.length; l++) if (roadCnt[l] > bestRc) { bestRc = roadCnt[l]; mainLand = l; }
+    if (RG) {
+      const cnt = new Map();
+      for (let n = 0; n < RG.nN; n++) cnt.set(RG.comp[n], (cnt.get(RG.comp[n]) || 0) + 1);
+      let bc = -1;
+      for (const [c, v] of cnt) if (v > bc) { bc = v; mainRoadComp = c; }
+    }
+  }
+
+  const accAutoCache = new Map();
+  function autoAccess(it) {
+    let a = accAutoCache.get(it[0]);
+    if (!a) { a = computeAutoAccess(it); accAutoCache.set(it[0], a); }
+    return a;
+  }
+  function computeAutoAccess(it) {
+    if (it[2] === 'underwater') return { acc: 'boat', why: '水下发现，需潜水' };
+    const rich = (typeof RICH_DATA !== 'undefined' && RICH_DATA[it[0]]) || {};
+    const txt = [it[7] || '', ...(rich.c || []).map(c => c[3] || '')].join('\n');
+    if (HELI_ONLY_RE.test(txt)) return { acc: 'heli', why: '攻略/评论注明只能直升机抵达' };
+    if (!landLab) buildLandLabels();
+    const [wx, wy] = lngLatToWorld(it[5], it[6]);
+    const cx = Math.floor((wx - STREET_GRID.bx0) / STREET_GRID.span), cy = Math.floor((wy - STREET_GRID.by0) / STREET_GRID.span);
+    if (cx < 1 || cy < 1 || cx >= FW - 1 || cy >= FH - 1) return { acc: 'car', why: '' };
+    let wet = 0;
+    const labs = new Map();
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const ci = (cy + dy) * FW + cx + dx;
+      if (fineGrid[ci] === 3) wet++;
+      else labs.set(landLab[ci], (labs.get(landLab[ci]) || 0) + 1);
+    }
+    const snap = snapOf(it);
+    const dryRoadNear = snap && snap.d <= 40 && snap.water <= 1;
+    if (fineGrid[cy * FW + cx] === 3 && wet >= 7 && !dryRoadNear) return { acc: 'boat', why: '点位在水面/水中' };
+    let lab = 0, best = 0;
+    for (const [l, n] of labs) if (n > best) { best = n; lab = l; }
+    const onMainRoads = snap && RG.comp[RG.eu[snap.k]] === mainRoadComp && snap.water <= 2;
+    if (lab && lab !== mainLand && !onMainRoads) return { acc: 'boat', why: '离岛，没有桥通到主路网' };
+    return { acc: 'car', why: '' };
+  }
+  function accessOf(it) {
+    const o = state._acc[it[9]];
+    return ACC[o] ? o : autoAccess(it).acc;
+  }
+  // Items of the currently selected categories / card sets (before access filter and pruning)
+  const inSelectedCats = it => activeCats.has(it[2]) && (it[2] !== 'cards' || activeCardSets.has(it[1]));
+
+  // ==================== 游民 CATEGORY ICONS + 🔎 DISCOVERY LAYER (gs_extra.js) ====================
+  // Every gamersky catalog icon lives in one sprite sheet; route pins and list rows use the icon of their
+  // catalog (it[1]). GS_EXTRA holds all other gamersky landmarks (easter eggs, safes, treasure, weapons…),
+  // shown as a browse-only layer and listed as "on the way" finds for the current leg.
+  const HAS_GS = typeof GS_SPRITE !== 'undefined' && typeof GS_EXTRA !== 'undefined' && typeof GS_CATS !== 'undefined';
+  const spriteIdx = new Map();
+  if (HAS_GS) GS_SPRITE.order.forEach((cid, i) => spriteIdx.set(Number(cid), i));
+  const hasCatIcon = cid => spriteIdx.has(Number(cid));
+  function iconHtml(cid, px = 18, fallback = '') {
+    const i = spriteIdx.get(Number(cid));
+    if (i == null) return fallback;
+    const c = GS_SPRITE.cols, col = i % c, row = (i / c) | 0;
+    return `<i class="ci" style="width:${px}px;height:${px}px;background-size:${c * px}px ${GS_SPRITE.rows * px}px;background-position:-${col * px}px -${row * px}px"></i>`;
+  }
+  const gsCatName = cid => (HAS_GS && GS_CATS[cid] ? GS_CATS[cid][0] : '');
+  const GS_REC_NAMES = ['彩蛋', '保险箱', '随机黄盒', '改款武器', '出众载具', '奇闻点', '陨石', '达布隆硬币', '沉船宝藏', '肯顿的宝藏', '失踪游客', '藏身处', '拒冲成员标记', '地标', '雕塑'];
+  const gsRecommended = () => HAS_GS ? Object.keys(GS_CATS).filter(k => GS_REC_NAMES.includes(GS_CATS[k][0])).map(Number) : [];
+  let gsOn = new Set(Array.isArray(state._gsOn) ? state._gsOn.map(Number) : gsRecommended());
+  let gsShow = state._gsShow !== undefined ? !!state._gsShow : true;
+  let spriteReady = false;
+  let gsWorld = null;               // lazily: world coords of GS_EXTRA
+  let peekSheetFrom = null;         // phone sheet size to restore when leaving the peek card
+  let peek = null;                  // GS_EXTRA row shown in the side panel instead of the current stop
+  const gsCountOn = () => HAS_GS ? GS_EXTRA.reduce((n, r) => n + (gsOn.has(r[1]) ? 1 : 0), 0) : 0;
+  const gsUrl = (cid, id) => `https://www.gamersky.com/tools/map/gta6/?mapId=261&landmarkCatalogId=${cid}&landmarkId=${id}`;
+
+  // Load the sprite once and register each icon with the map as "cat-<catalogId>" (48px drawn at 2x)
+  function loadSpriteIntoMap(done) {
+    if (!HAS_GS || !mbMap) return done && done();
+    const img = new Image();
+    img.onload = () => {
+      const cv = document.createElement('canvas');
+      cv.width = img.width; cv.height = img.height;
+      const cx = cv.getContext('2d', { willReadFrequently: true });
+      cx.drawImage(img, 0, 0);
+      const C = GS_SPRITE.cell;
+      GS_SPRITE.order.forEach((cid, i) => {
+        const id = 'cat-' + cid;
+        if (mbMap.hasImage(id)) return;
+        const d = cx.getImageData((i % GS_SPRITE.cols) * C, ((i / GS_SPRITE.cols) | 0) * C, C, C);
+        mbMap.addImage(id, { width: C, height: C, data: new Uint8Array(d.data.buffer) }, { pixelRatio: 2 });
+      });
+      spriteReady = true;
+      done && done();
+    };
+    img.onerror = () => done && done();
+    img.src = GS_SPRITE.url;
+  }
+
+  // Discovery finds within `radius` world units (~0.64 m each) of a polyline [[lng,lat],...]
+  function discoveriesNear(coords, radius = 240, limit = 14) {
+    if (!HAS_GS || !coords || !coords.length || !gsOn.size) return [];
+    if (!gsWorld) gsWorld = GS_EXTRA.map(r => lngLatToWorld(r[3], r[4]));
+    const pts = coords.map(c => lngLatToWorld(c[0], c[1]));
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const [x, y] of pts) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+    const segLen = [];
+    for (let i = 1; i < pts.length; i++) segLen.push(Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    const out = [];
+    for (let k = 0; k < GS_EXTRA.length; k++) {
+      const r = GS_EXTRA[k];
+      if (!gsOn.has(r[1])) continue;
+      const [px, py] = gsWorld[k];
+      if (px < x0 - radius || px > x1 + radius || py < y0 - radius || py > y1 + radius) continue;
+      let best = Infinity, along = 0, acc = 0;
+      if (pts.length === 1) best = Math.hypot(px - pts[0][0], py - pts[0][1]);
+      for (let i = 1; i < pts.length; i++) {
+        const [ax, ay] = pts[i - 1], dx = pts[i][0] - ax, dy = pts[i][1] - ay, L2 = dx * dx + dy * dy;
+        const t = L2 ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / L2)) : 0;
+        const d = Math.hypot(px - ax - t * dx, py - ay - t * dy);
+        if (d < best) { best = d; along = acc + t * segLen[i - 1]; }
+        acc += segLen[i - 1];
+      }
+      if (best <= radius) out.push({ r, d: best, along });
+    }
+    out.sort((a, b) => a.along - b.along);
+    return out.slice(0, limit);
+  }
+
+  // Live details (photos) from the gamersky map API; description is bundled offline
+  const gsDetailCache = new Map(), gsDetailDone = new Map();
+  function fetchGsDetail(id) {
+    if (gsDetailCache.has(id)) return gsDetailCache.get(id);
+    const p = fetch('https://mapapi.gamersky.com/landmark/getLandmark', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ landmarkId: id, userId: 0 })
+    }).then(r => r.json()).then(d => {
+      const L = (d && d.landmark) || {};
+      const fix = u => (u && u.startsWith('//') ? 'https:' + u : u);
+      return { imgs: (L.landmarkMetas || []).filter(m => m.type === 2 && m.imageUrl).sort((a, b) => a.orderIndex - b.orderIndex).map(m => fix(m.imageUrl)),
+               video: !!(L.landmarkMetaVideoUrl || (L.landmarkMetas || []).some(m => m.type === 3 && m.videoUrl)), praises: L.praisesCount || 0 };
+    }).catch(() => ({ imgs: [], failed: true })).then(v => { gsDetailDone.set(id, v); return v; });
+    gsDetailCache.set(id, p);
+    return p;
+  }
+
+  function showPeek(r, fly = true) {
+    peek = r;
+    activeTab = 'guide';
+    syncTabs();
+    renderSideBody();
+    if (useVectorEngine) syncVectorMapLayers(false);
+    let resized = false;
+    if (sheetMQ.matches && sheetMode !== 'full') { peekSheetFrom = sheetMode; setSheet('full'); resized = true; }
+    if ((fly || resized) && useVectorEngine && mbMap)   // after a sheet resize, re-centre once the map has its new size
+      setTimeout(() => mbMap.easeTo({ center: [r[3], r[4]], zoom: fly ? Math.max(mbMap.getZoom(), 14.5) : mbMap.getZoom(), duration: 420 }), resized ? 320 : 0);
+    fetchGsDetail(r[0]).then(() => { if (peek === r && activeTab === 'guide') renderSideBody(); });
+  }
+
+  // Discovery layer data: only rebuilt when the category set / toggle / sprite changes
+  let gsLayerKey = '';
+  function updateGsLayer() {
+    if (!HAS_GS || !mbMap || !mbReady || !mbMap.getSource('gs-extra')) return;
+    const key = (gsShow && spriteReady ? [...gsOn].sort().join(',') : 'off');
+    if (key === gsLayerKey) return;
+    gsLayerKey = key;
+    const feats = [];
+    if (key !== 'off') GS_EXTRA.forEach((r, k) => {
+      if (!gsOn.has(r[1]) || !hasCatIcon(r[1])) return;
+      feats.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [r[3], r[4]] }, properties: { k, icon: 'cat-' + r[1], rank: r[6] ? 0 : 1 } });
+    });
+    mbMap.getSource('gs-extra').setData({ type: 'FeatureCollection', features: feats });
+  }
+
+  // ⚙️ config: which 游民 catalogs appear in the discovery layer
+  function renderGsPicker() {
+    const box = $('gs-picker');
+    if (!box) return;
+    if (!HAS_GS) { $('gs-drawer').style.display = 'none'; return; }
+    box.innerHTML = GS_GROUPS.map(([g, ids]) => {
+      const chips = ids.filter(id => GS_CATS[id] && GS_CATS[id][2] > 0).map(id => {
+        const [name, , n] = GS_CATS[id];
+        return `<div class="gs-chip${gsOn.has(Number(id)) ? ' on' : ''}" data-gscid="${id}" title="${E(name)}：${n} 个参考点">${iconHtml(id, 20)}<span>${E(name)}</span><span class="n">${n}</span></div>`;
+      }).join('');
+      return chips ? `<div class="gs-group">${E(g)}</div><div class="gs-grid">${chips}</div>` : '';
+    }).join('');
+    $('gs-on-cnt').textContent = gsOn.size;
+    $('gs-pt-cnt').textContent = gsCountOn();
+  }
+  function gsChanged() {
+    state._gsOn = [...gsOn]; save();
+    renderGsPicker(); updateGsLayer();
+    if (activeTab === 'guide') renderSideBody();
+  }
+  if (HAS_GS) {
+    $('gs-picker').addEventListener('click', e => {
+      const c = e.target.closest('[data-gscid]');
+      if (!c) return;
+      const id = Number(c.dataset.gscid);
+      gsOn.has(id) ? gsOn.delete(id) : gsOn.add(id);
+      gsChanged();
+    });
+    document.querySelectorAll('[data-gspreset]').forEach(b => b.addEventListener('click', () => {
+      const m = b.dataset.gspreset;
+      gsOn = new Set(m === 'rec' ? gsRecommended() : m === 'all' ? Object.keys(GS_CATS).map(Number) : []);
+      if (m !== 'none' && !gsShow) { gsShow = true; state._gsShow = true; renderAccGroup(); }
+      gsChanged();
+    }));
+  }
+
+  const UNIT_M = 15000 * 360 / 8388608;   // metres per world unit (matches the leg distance texts)
+  const fmtM = m => m >= 1000 ? `${(m / 1000).toFixed(1)} 公里` : `${Math.max(10, Math.round(m / 10) * 10)} 米`;
+
+  // Side panel: one 游民 reference point that is not part of the route
+  function renderPeekHtml(r) {
+    const det = gsDetailDone.get(r[0]);
+    const photos = det && det.imgs ? det.imgs.map((u, i) => ({ url: u.replace('/tiny_', '/origin_'), thumb: u, cap: `${r[2]} · 游民实景图 ${i + 1}` })) : [];
+    const cur = route[curIdx];
+    const here = cur ? Math.hypot(...((a, b) => [a[0] - b[0], a[1] - b[1]])(lngLatToWorld(r[3], r[4]), lngLatToWorld(cur[5], cur[6]))) * UNIT_M : 0;
+    const photosHtml = !det
+      ? '<div class="cp-tip" style="color:var(--sub);border-color:var(--line)">⏳ 正在从游民地图读取实景图…</div>'
+      : photos.length
+        ? `<h4><span>📸 游民实景图（${photos.length} 张 · 点击放大）</span></h4><div class="photo-grid${photos.length === 1 ? ' one' : ''}">${photos.map((p, i) => `<div class="photo-card" data-pidx="${i}">
+            <img src="${E(p.thumb)}" referrerpolicy="no-referrer" alt="实景图${i + 1}" loading="lazy"><span class="p-idx">图 ${i + 1}</span><span class="p-zoom">🔍 放大</span></div>`).join('')}</div>`
+        : `<div class="cp-tip" style="color:var(--sub);border-color:var(--line)">${det.failed ? '📡 读取实景图失败（需联网），可点下方链接到游民查看。' : '📷 游民暂无此点附图。'}${det.video ? ' 🎬 此点有视频，请到游民观看。' : ''}</div>`;
+    return { photos, html: `
+      <div class="peek-back">
+        <span class="badge peek">🔎 参考点位 · 不在路线中</span>
+        ${cur ? `<button class="btn" type="button" data-peek-back>↩ 返回第 ${curIdx + 1} 站（距此约 ${fmtM(here)}）</button>` : ''}
+      </div>
+      <div class="peek-head">${iconHtml(r[1], 30)}<div><div class="pt">${E(r[2])}</div><div style="font-size:12px;color:var(--sub)">${r[2] !== gsCatName(r[1]) ? E(gsCatName(r[1])) : '游民参考点'}${r[6] ? ' · ⭐ 游民精选' : ''}</div></div></div>
+      <div class="guide-sec"><h4><span>📝 游民位置说明</span></h4><div class="cp-desc">${r[5] ? highlightClue(r[5]) : '<span style="color:var(--muted)">（游民未写文字说明，看图或到游民查看）</span>'}</div></div>
+      <div class="guide-sec">${photosHtml}</div>
+      <div class="guide-sec"><a href="${E(gsUrl(r[1], r[0]))}" target="_blank" rel="noopener">在游民地图查看评论 / 视频 ↗</a></div>` };
+  }
+
+  // "顺路可看": reference points along the way to the next stop
+  function discoveryHtml() {
+    if (!HAS_GS || !gsShow || !gsOn.size || !route[curIdx]) return '';
+    const last = curIdx >= route.length - 1;
+    const coords = last ? [[route[curIdx][5], route[curIdx][6]]] : legCoordsLngLat(curIdx);
+    const found = discoveriesNear(coords, last ? 400 : 240, 14);
+    if (!found.length) return '';
+    return `<div class="guide-sec">
+      <h4><span>🔎 ${last ? '本站附近' : '去下一站路上'}可顺便看看（${found.length}）</span></h4>
+      <div class="disc-list">${found.map(({ r, d, along }) => `<div class="disc-item" data-disc="${r[0]}">
+        ${iconHtml(r[1], 24)}<div><div class="dn">${E(r[2])}${r[6] ? ' ⭐' : ''}</div>${r[2] !== gsCatName(r[1]) ? `<div class="dm">${E(gsCatName(r[1]))}</div>` : ''}</div>
+        <span class="dd">${last ? '距本站 ' + fmtM(d * UNIT_M) : `途中 ${fmtM(along * UNIT_M)} · 离路 ${fmtM(d * UNIT_M)}`}</span></div>`).join('')}</div>
+    </div>`;
+  }
+
+  // ==================== STATE & ROUTE SOLVER ====================
+  let route = [], legPaths = [], segments = [];
+  let prunedCount = 0, curIdx = 0, activeTab = 'guide';
+  let excludedItems = [], pendingFocusId = null;
+
+  function pickStartIndex(pts, mode, forcedId) {
+    if (mode === 'current' && forcedId) {
+      const idx = pts.findIndex(p => p[0] === forcedId);
+      if (idx >= 0) return idx;
+    }
+    let best = 0, bestS = Infinity;
+    for (let i = 0; i < pts.length; i++) {
+      const x = pts[i][5], y = pts[i][6];
+      let sc = 0;
+      if (mode === 'sw') sc = x + y * 1.5;
+      else if (mode === 'se') sc = Math.hypot(x - (-0.475), y - 0.626);
+      else if (mode === 'vc') sc = Math.hypot(x - (-0.59), y - 0.645);
+      else if (mode === 'north') sc = Math.hypot(x - (-0.72), y - 1.01);
+      else if (mode === 'west') sc = Math.hypot(x - (-0.85), y - 0.80);
+      else sc = x + y * 1.5;
+      if (sc < bestS) { bestS = sc; best = i; }
+    }
+    return best;
+  }
+
+  function computeFullRoute(jumpToFirstTodo = true) {
+    const mask = $('loading-mask');
+    mask.classList.add('show');
+    setTimeout(() => {
+      const t0 = performance.now();
+      const forcedId = route[curIdx] ? route[curIdx][0] : null;
+      const selected = ALL_ITEMS.filter(inSelectedCats);
+      let pool = selected.filter(it => accOn.has(accessOf(it)));
+      excludedItems = selected.filter(it => !accOn.has(accessOf(it)));
+      prunedCount = 0;
+      if (!pool.length) {
+        route = []; legPaths = []; segments = [];
+        mask.classList.remove('show');
+        renderAll(false); return;
+      }
+
+      // Pairwise cost matrix (unit ≈ STREET_GRID cells). Car mode: exact along-road costs from the
+      // vector road graph wherever available, coarse grid estimate elsewhere.
+      const buildDistMatrix = items => {
+        const N = items.length, dMat = new Float32Array(N * N);
+        if (travelMode === 'heli') {
+          for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) {
+            const v = Math.hypot(items[i][5] - items[j][5], items[i][6] - items[j][6]) * 1456;
+            dMat[i * N + j] = v; dMat[j * N + i] = v;
+          }
+          return dMat;
+        }
+        const bucketMap = new Map(), bCoords = [], itemB = new Int32Array(items.length);
+        for (let i = 0; i < items.length; i++) {
+          const [cx, cy] = toCell(items[i][5], items[i][6], CSTEP);
+          const bKey = ((cy >> 1) << 8) | (cx >> 1);
+          if (!bucketMap.has(bKey)) { bucketMap.set(bKey, bCoords.length); bCoords.push([cx, cy]); }
+          itemB[i] = bucketMap.get(bKey);
+        }
+        const B = bCoords.length, fields = new Array(B);
+        for (let b = 0; b < B; b++) fields[b] = getCoarseField(bCoords[b][0], bCoords[b][1], travelMode);
+        const mat = new Float32Array(B * B);
+        for (let b = 0; b < B; b++) {
+          const f = fields[b], off = b * B;
+          for (let b2 = 0; b2 < B; b2++) mat[off + b2] = f[bCoords[b2][1] * CW + bCoords[b2][0]];
+        }
+        for (let i = 0; i < N; i++) {
+          const bi = itemB[i], xi = items[i][5], yi = items[i][6], off = i * N, bOff = bi * B;
+          for (let j = i + 1; j < N; j++) {
+            const bj = itemB[j];
+            const eu = Math.hypot(xi - items[j][5], yi - items[j][6]);
+            const val = bi === bj ? eu * 1456 : mat[bOff + bj] * CSTEP + eu * 24;
+            dMat[off + j] = val;
+            dMat[j * N + i] = val;
+          }
+        }
+        if (travelMode === 'car') refineDistWithRoads(items, dMat);
+        return dMat;
+      };
+
+      const fullMat = buildDistMatrix(pool), fullN = pool.length;
+      let keepIdx = null;
+      if (pruneEnabled) {
+        const dFnAll = (i, j) => fullMat[i * fullN + j];
+        const anchors = [];
+        for (let i = 0; i < pool.length; i++) if (!CAT_MAP.get(pool[i][2]).prunable) anchors.push(i);
+        const keepMask = new Uint8Array(pool.length); keepMask.fill(1);
+        for (const catKey of activeCats) {
+          const def = CAT_MAP.get(catKey);
+          if (!def || !def.prunable) continue;
+          const idxs = [];
+          for (let i = 0; i < pool.length; i++) if (pool[i][2] === catKey) idxs.push(i);
+          if (idxs.length <= def.target) continue;
+          const doneIdxs = idxs.filter(i => isDone(pool[i]));
+          const todoIdxs = idxs.filter(i => !isDone(pool[i]));
+          const needTodo = Math.max(0, def.target - doneIdxs.length);
+          if (todoIdxs.length <= needTodo) continue;
+          const scored = todoIdxs.map(i => {
+            let score = 0;
+            if (anchors.length >= 10) {
+              let b1 = 1e9, b2 = 1e9;
+              for (let a = 0; a < anchors.length; a++) {
+                const d = dFnAll(i, anchors[a]);
+                if (d < b1) { b2 = b1; b1 = d; } else if (d < b2) b2 = d;
+              }
+              score = b1 * 0.7 + b2 * 0.3;
+            } else {
+              let d1 = 1e9, d2 = 1e9, d3 = 1e9;
+              for (let j = 0; j < pool.length; j++) {
+                if (j === i) continue;
+                const d = dFnAll(i, j);
+                if (d < d1) { d3 = d2; d2 = d1; d1 = d; } else if (d < d2) { d3 = d2; d2 = d; } else if (d < d3) d3 = d;
+              }
+              score = (d1 + d2 + d3) / 3;
+            }
+            return { i, score };
+          });
+          scored.sort((a, b) => a.score - b.score);
+          for (let k = needTodo; k < scored.length; k++) { keepMask[scored[k].i] = 0; prunedCount++; }
+        }
+        keepIdx = [];
+        for (let i = 0; i < pool.length; i++) if (keepMask[i]) keepIdx.push(i);
+        pool = keepIdx.map(i => pool[i]);
+      }
+
+      const n = pool.length;
+      let M = fullMat;
+      if (keepIdx) {
+        M = new Float32Array(n * n);
+        for (let a = 0; a < n; a++) { const ra = keepIdx[a] * fullN, oa = a * n; for (let b = 0; b < n; b++) M[oa + b] = fullMat[ra + keepIdx[b]]; }
+      }
+      const dist = (i, j) => M[i * n + j];
+      const start = pickStartIndex(pool, startMode, forcedId);
+      const used = new Uint8Array(n), order = [start]; used[start] = 1;
+      for (let step = 1; step < n; step++) {
+        const cur = order[step - 1];
+        let best = -1, bd = Infinity;
+        for (let j = 0; j < n; j++) { if (used[j]) continue; const d = dist(cur, j); if (d < bd) { bd = d; best = j; } }
+        used[best] = 1; order.push(best);
+      }
+      // Local search on the open path (start stop order[0] stays fixed): 2-opt + Or-opt (move a run of
+      // 1–3 stops elsewhere, either orientation), repeated until no improvement or the time budget runs out.
+      const tLS = performance.now(), LS_BUDGET = n > 900 ? 2200 : 1500, EPS = 1e-3;
+      for (let pass = 0; pass < 400 && performance.now() - tLS < LS_BUDGET; pass++) {
+        let improved = false;
+        for (let i = 0; i < n - 2; i++) {
+          const a = order[i], oa = a * n;
+          for (let j = i + 2; j < n; j++) {
+            const b = order[i + 1], c = order[j], d = j + 1 < n ? order[j + 1] : -1;
+            const delta = M[oa + c] - M[oa + b] + (d >= 0 ? M[b * n + d] - M[c * n + d] : 0);
+            if (delta < -EPS) {
+              for (let l = i + 1, r = j; l < r; l++, r--) { const t = order[l]; order[l] = order[r]; order[r] = t; }
+              improved = true;
+            }
+          }
+        }
+        for (let L = 1; L <= 3; L++) {
+          for (let i = 1; i + L <= n; i++) {
+            const s0 = order[i], s1 = order[i + L - 1], p = order[i - 1], q = i + L < n ? order[i + L] : -1;
+            const remGain = M[p * n + s0] + (q >= 0 ? M[s1 * n + q] - M[p * n + q] : 0);
+            if (remGain < EPS) continue;
+            let bestDelta = -EPS, bestJ = -1, bestRev = false;
+            for (let j = 0; j < n; j++) {          // insert between order[j] and order[j+1] (j = n-1: append)
+              if (j >= i - 1 && j <= i + L - 1) continue;
+              const x = order[j], y = j + 1 < n ? order[j + 1] : -1;
+              const base = y >= 0 ? M[x * n + y] : 0;
+              const fwd = M[x * n + s0] + (y >= 0 ? M[s1 * n + y] : 0) - base;
+              const rev = M[x * n + s1] + (y >= 0 ? M[s0 * n + y] : 0) - base;
+              const add = Math.min(fwd, rev);
+              if (add - remGain < bestDelta) { bestDelta = add - remGain; bestJ = j; bestRev = rev < fwd; }
+            }
+            if (bestJ >= 0) {
+              const seg = order.splice(i, L);
+              if (bestRev) seg.reverse();
+              order.splice(bestJ < i ? bestJ + 1 : bestJ + 1 - L, 0, ...seg);
+              improved = true;
+            }
+          }
+        }
+        if (!improved) break;
+      }
+
+      route = order.map(i => pool[i]);
+      legPaths = new Array(Math.max(0, route.length - 1));
+      for (let i = 0; i < route.length - 1; i++) {
+        legPaths[i] = astarFine(route[i][5], route[i][6], route[i + 1][5], route[i + 1][6], travelMode);
+      }
+
+      buildSegments();
+      updateCatDropdown();
+      if (jumpToFirstTodo) {
+        const firstTodo = route.findIndex(it => !isDone(it));
+        curIdx = firstTodo >= 0 ? firstTodo : 0;
+      } else curIdx = Math.min(curIdx, Math.max(0, route.length - 1));
+      if (pendingFocusId != null) {
+        const k = route.findIndex(x => x[0] === pendingFocusId);
+        if (k >= 0) curIdx = k;
+        pendingFocusId = null;
+      }
+
+      $('loading-sub').textContent = `上次耗时 ${Math.round(performance.now() - t0)} ms`;
+      mask.classList.remove('show');
+      renderAll(false);
+    }, 25);
+  }
+
+  function buildSegments() {
+    segments = [];
+    if (!route.length) return;
+    const segCnt = Math.max(1, Math.min(12, Math.round(route.length / 55)));
+    const ideal = route.length / segCnt;
+    let start = 0;
+    for (let s = 0; s < segCnt - 1; s++) {
+      const target = Math.round((s + 1) * ideal);
+      const lo = Math.max(start + 15, target - 14), hi = Math.min(route.length - 15, target + 14);
+      let bestCut = target, bestScore = -1;
+      for (let i = lo; i <= hi; i++) {
+        const hop = (legPaths[i - 1] ? legPaths[i - 1].cells : 1) + (route[i - 1][8] !== route[i][8] ? 28 : 0);
+        if (hop > bestScore) { bestScore = hop; bestCut = i; }
+      }
+      segments.push({ start, end: bestCut }); start = bestCut;
+    }
+    segments.push({ start, end: route.length });
+    segments.forEach((seg, idx) => {
+      const sl = route.slice(seg.start, seg.end);
+      const areas = [...new Set(sl.map(x => x[8]))];
+      seg.title = `第 ${idx + 1} 段：${sl[0][8]} → ${sl[sl.length - 1][8]}`;
+      seg.areas = areas.slice(0, 6).join(' · ') + (areas.length > 6 ? ' 等' : '');
+    });
+  }
+
+  function updateCatDropdown() {
+    const sel = $('q-cat'), prev = sel.value;
+    sel.innerHTML = '<option value="ALL">全部已选分类</option>' +
+      CAT_DEFS.filter(c => activeCats.has(c.key)).map(c => `<option value="${c.key}">${c.icon} ${E(c.name)}</option>`).join('');
+    if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+  }
+
+  function legBearingAndDist(idx) {
+    if (idx <= 0 || !legPaths[idx - 1]) return { dir: '🏁 起点发车', distText: '全路线第 1 站', badge: '🚗 起点' };
+    const a = route[idx - 1], b = route[idx], lp = legPaths[idx - 1];
+    const dx = b[5] - a[5], dy = b[6] - a[6];
+    const euclidM = Math.hypot(dx, dy) * 15000;
+    const roadM = Math.max(20, Math.round(lp.cells * CELL_METERS / 10) * 10);
+    const distText = roadM >= 1000 ? `沿路约 ${(roadM / 1000).toFixed(2)} 公里` : `沿路约 ${roadM} 米`;
+    const ang = (Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360;
+    const dirs = [[22.5,'➡ 东'],[67.5,'↗ 东北'],[112.5,'⬆ 北'],[157.5,'↖ 西北'],[202.5,'⬅ 西'],[247.5,'↙ 西南'],[292.5,'⬇ 南'],[337.5,'↘ 东南'],[360,'➡ 东']];
+    let dir = '➡ 东';
+    for (const [lim, lbl] of dirs) { if (ang <= lim) { dir = lbl; break; } }
+    let badge = roadM <= 260 ? '🚗 就在隔壁' : (roadM >= 1100 ? '🛣️ 较长转场' : '🚗 顺路直开');
+    if (travelMode === 'car' && lp.waterSteps >= 10) badge = '🚤 含水路/离岛(建议船或直升机)';
+    else if (travelMode === 'car' && euclidM > 120 && roadM > euclidM * 1.28) badge = '🛣️ 已自动沿街绕行/过桥';
+    else if (travelMode === 'boat') badge = '🚤 沿水路航行';
+    else if (travelMode === 'heli') badge = '🚁 直线飞抵';
+    const acc = accessOf(b);
+    if (acc === 'boat' && travelMode === 'car') badge = '🚤 需船只/潜水抵达（开到岸边换船）';
+    else if (acc === 'heli' && travelMode !== 'heli') badge = '🚁 需直升机抵达';
+    return { dir, distText, badge, roadM };
+  }
+
+  function highlightClue(desc) {
+    if (!desc) return '此点暂无文字说明，请直接看上方实景照片或下方玩家评论！';
+    let s = E(desc);
+    return s.replace(/(密码\s*[:：]?\s*\d{3,6}|第\s*[12345]\s*章|开锁枪|撬[^，。； ]*|保险[柜箱]|屋顶|楼顶|二楼|三楼|顶层|电梯|梯子|厕所|马桶|电话亭|工具箱|车库|短信|水下|潜水|桥下)/g, '<mark>$1</mark>');
+  }
+
+  // ==================== SYNC MAP LAYERS (VECTOR + FALLBACK) ====================
+  function legCoordsLngLat(i) {
+    const a = route[i], b = route[i + 1], lp = legPaths[i];
+    const coords = [[a[5], a[6]]];
+    if (lp && lp.world && lp.pts) {
+      for (let k = 1; k < lp.pts.length - 1; k++) coords.push(worldToLngLat(lp.pts[k][0], lp.pts[k][1]));
+    } else if (lp && lp.pts && lp.pts.length > 2) {
+      const sd = lp.scaleDiv || 1;
+      for (let k = 1; k < lp.pts.length - 1; k++) coords.push(cellToLngLat(lp.pts[k][0], lp.pts[k][1], sd));
+    }
+    coords.push([b[5], b[6]]);
+    return coords;
+  }
+
+  function syncVectorMapLayers(flyToCur = false) {
+    if (!useVectorEngine || !mbMap || !mbReady) return;
+    const showLine = $('opt-line').checked;
+    const hideDone = $('opt-hide-done').checked;
+
+    const doneF = [], todoF = [], actF = [];
+    if (showLine && route.length > 1) {
+      for (let i = 0; i < route.length - 1; i++) {
+        const feat = { type: 'Feature', geometry: { type: 'LineString', coordinates: legCoordsLngLat(i) }, properties: {} };
+        if (i === curIdx) actF.push(feat);
+        else if (isDone(route[i]) && isDone(route[i + 1])) doneF.push(feat);
+        else todoF.push(feat);
+      }
+    }
+    mbMap.getSource('route-done').setData({ type: 'FeatureCollection', features: doneF });
+    mbMap.getSource('route-todo').setData({ type: 'FeatureCollection', features: todoF });
+    mbMap.getSource('route-active').setData({ type: 'FeatureCollection', features: actF });
+
+    const pinFeatures = [];
+    for (let i = 0; i < route.length; i++) {
+      const it = route[i], done = isDone(it);
+      if (hideDone && done && i !== curIdx) continue;
+      if (i === curIdx || i === curIdx + 1) continue; // rendered as pulsing HTML beacons on top!
+      const cat = CAT_MAP.get(it[2]);
+      pinFeatures.push({
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates: [it[5], it[6]] },
+        properties: { idx: i, num: i + 1, done: done ? 1 : 0, color: cat.color, emo: cat.icon, icon: 'cat-' + it[1], hasIcon: spriteReady && hasCatIcon(it[1]) ? 1 : 0, name: it[4], area: it[8], acc: accessOf(it) }
+      });
+    }
+    mbMap.getSource('pins-src').setData({ type: 'FeatureCollection', features: pinFeatures });
+    const offFeatures = [];
+    for (const it of excludedItems) {
+      if (hideDone && isDone(it)) continue;
+      const cat = CAT_MAP.get(it[2]), acc = accessOf(it);
+      offFeatures.push({
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates: [it[5], it[6]] },
+        properties: { color: cat.color, emo: cat.icon, icon: 'cat-' + it[1], hasIcon: spriteReady && hasCatIcon(it[1]) ? 1 : 0, name: it[4], area: it[8], acc, accColor: ACC[acc].color }
+      });
+    }
+    mbMap.getSource('pins-off').setData({ type: 'FeatureCollection', features: offFeatures });
+    updateGsLayer();
+    if (mbMap.getSource('peek-src')) mbMap.getSource('peek-src').setData(peek ? { type: 'FeatureCollection', features: [{ type: 'Feature', geometry: { type: 'Point', coordinates: [peek[3], peek[4]] }, properties: {} }] } : { type: 'FeatureCollection', features: [] });
+
+    // Current & Next pulsing HTML markers
+    if (curMarker) { curMarker.remove(); curMarker = null; }
+    if (nextMarker) { nextMarker.remove(); nextMarker = null; }
+    if (route[curIdx]) {
+      const it = route[curIdx];
+      const el = document.createElement('div');
+      el.className = 'mb-beacon cur';
+      el.textContent = String(curIdx + 1);
+      el.title = `当前目标 #${curIdx+1} ${it[4]}`;
+      el.addEventListener('click', ev => { ev.stopPropagation(); selectStep(curIdx, false); });
+      curMarker = new window.mapboxgl.Marker({ element: el }).setLngLat([it[5], it[6]]).addTo(mbMap);
+    }
+    if (route[curIdx + 1]) {
+      const it = route[curIdx + 1];
+      const el = document.createElement('div');
+      el.className = 'mb-beacon next';
+      el.textContent = String(curIdx + 2);
+      el.title = `下一站 #${curIdx+2} ${it[4]}`;
+      el.addEventListener('click', ev => { ev.stopPropagation(); selectStep(curIdx + 1, false); });
+      nextMarker = new window.mapboxgl.Marker({ element: el }).setLngLat([it[5], it[6]]).addTo(mbMap);
+    }
+
+    if (flyToCur && route[curIdx]) {
+      const it = route[curIdx];
+      const z = mbMap.getZoom();
+      mbMap.easeTo({ center: [it[5], it[6]], zoom: z < 12.2 ? 13.5 : z, duration: 420 });
+    }
+  }
+
+  // Fallback Static Map Renderer
+  let fbZoom = 1;
+  const fbView = $('fallback-view'), fbMap = $('fb-map');
+  function applyFbSize() {
+    const rect = fbView.getBoundingClientRect();
+    const vw = Math.max(200, fbView.clientWidth - 24);
+    const visH = Math.min(fbView.clientHeight || window.innerHeight, Math.max(220, window.innerHeight - rect.top));
+    const vh = Math.max(200, visH - 56);
+    const sc = Math.min(vw / IMG_W, vh / IMG_H);
+    fbMap.style.width = Math.round(IMG_W * sc * fbZoom) + 'px';
+    fbMap.style.height = Math.round(IMG_H * sc * fbZoom) + 'px';
+    $('z-label').textContent = `离线底图 ${Math.round(fbZoom * 100)}%`;
+  }
+  function renderFallbackMap(panToCur = false) {
+    if (useVectorEngine) return;
+    const svg = $('fb-svg'), pins = $('fb-pins');
+    const pxs = route.map(it => coordToPx(it[5], it[6]));
+    if ($('opt-line').checked && route.length > 1) {
+      const segs = [];
+      for (let i = 0; i < route.length - 1; i++) {
+        const coords = legCoordsLngLat(i);
+        const ptsStr = coords.map((c, idx) => {
+          const p = coordToPx(c[0], c[1]);
+          return `${idx === 0 ? 'M' : 'L'}${p[0].toFixed(1)},${p[1].toFixed(1)}`;
+        }).join('');
+        segs.push(ptsStr);
+      }
+      svg.innerHTML = `<path d="${segs.join('')}" fill="none" stroke="rgba(34,211,238,0.75)" stroke-width="3"/>`;
+    } else svg.innerHTML = '';
+    pins.innerHTML = route.map((it, i) => {
+      const d = isDone(it);
+      if ($('opt-hide-done').checked && d && i !== curIdx) return '';
+      const cat = CAT_MAP.get(it[2]), acc = accessOf(it);
+      return `<button class="fb-pin${d?' done':''}${i===curIdx?' cur':''}" data-idx="${i}" title="#${i+1} ${E(it[4])}${acc!=='car'?' · '+ACC[acc].icon+ACC[acc].name:''}" style="--c:${cat.color};left:${pxs[i][2].toFixed(2)}%;top:${pxs[i][3].toFixed(2)}%${acc!=='car'?`;border:2.5px solid ${ACC[acc].color}`:''}">${i===curIdx?'':iconHtml(it[1], 14)}</button>`;
+    }).join('');
+  }
+  $('fb-pins').addEventListener('click', e => { const b = e.target.closest('.fb-pin'); if (b) selectStep(Number(b.dataset.idx), false); });
+
+  // ==================== RENDER UI (COCKPIT + GAMERSKY GUIDE & COMMENTS + TABS) ====================
+  function renderConfigUI() {
+    $('cat-grid').innerHTML = CAT_DEFS.map(c => {
+      const on = activeCats.has(c.key);
+      const items = ALL_ITEMS.filter(x => x[2] === c.key && (c.key !== 'cards' || activeCardSets.has(x[1])));
+      const doneCnt = items.filter(isDone).length, tot = items.length;
+      const targetTxt = c.key === 'cards' ? `${activeCardSets.size}套(${tot})` : (pruneEnabled && c.prunable && tot > c.target ? `${c.target}/${tot}剪枝` : `${tot}点`);
+      return `<div class="cat-chip${on?' on':''}" style="--c:${c.color}" data-ckey="${c.key}">
+        <div class="ch"><span>${on?'☑':'☐'} ${c.icon} ${E(c.name.split('(')[0])}</span><span>${targetTxt}</span></div>
+        <div class="cm"><span>已完 ${doneCnt}/${c.key==='cards'?tot:c.target}</span><span>${E(c.group)}</span></div>
+        <div class="chint">${E(c.hint)}</div>
+      </div>`;
+    }).join('');
+    $('cat-grid').querySelectorAll('[data-ckey]').forEach(el => el.addEventListener('click', () => {
+      const k = el.dataset.ckey; activeCats.has(k) ? activeCats.delete(k) : activeCats.add(k); renderConfigUI();
+    }));
+
+    $('cfg-cards-cnt').textContent = activeCardSets.size;
+    $('set-grid').innerHTML = CARD_SETS.map(s => {
+      const on = activeCardSets.has(s.id);
+      const d = ALL_ITEMS.filter(x => x[1] === s.id && isDone(x)).length;
+      return `<div class="set-chip${on?' on':' skipped'}" data-sid="${s.id}">
+        <div class="sh"><span>${on?'☑':'☐'} ${E(s.name)}</span><span>${d}/${s.count}</span></div>
+        <div class="sn">${E(s.note || `${s.count}张`)}</div>
+      </div>`;
+    }).join('');
+    $('set-grid').querySelectorAll('[data-sid]').forEach(el => el.addEventListener('click', () => {
+      const id = Number(el.dataset.sid); activeCardSets.has(id) ? activeCardSets.delete(id) : activeCardSets.add(id); renderConfigUI();
+    }));
+    renderAccGroup();
+    renderGsPicker();
+  }
+
+  // Toolbar switches: which access types go into the route (applies immediately)
+  function renderAccGroup() {
+    const cnt = { car: 0, boat: 0, heli: 0 };
+    for (const it of ALL_ITEMS) if (inSelectedCats(it)) cnt[accessOf(it)]++;
+    $('acc-group').innerHTML = '<span class="acc-lbl">抵达:</span>' + ACC_KEYS.map(k => {
+      const a = ACC[k], on = accOn.has(k);
+      return `<label class="chk-pill acc${on ? '' : ' off'}" style="--ac:${a.color}" title="${on ? '点击从路线中剔除' : '点击加入路线'}：${a.name}（当前分类共 ${cnt[k]} 点）">
+        <input type="checkbox" data-acc="${k}"${on ? ' checked' : ''}> ${a.icon} ${a.short} <b>${cnt[k]}</b></label>`;
+    }).join('') + (HAS_GS ? `<label class="chk-pill acc gs-tog${gsShow ? '' : ' off'}" style="--ac:var(--purple)" title="地图「发现」图层：彩蛋、保险箱、宝藏等游民参考点（只显示，不加入路线；分类在 ⚙️ 配置里选）">
+        <input type="checkbox" data-gs-toggle${gsShow ? ' checked' : ''}> 🔎<span class="lbl"> 发现</span></label>` : '');
+  }
+  $('acc-group').addEventListener('change', e => {
+    if (e.target.hasAttribute && e.target.hasAttribute('data-gs-toggle')) {
+      gsShow = e.target.checked; state._gsShow = gsShow; save();
+      renderAccGroup(); updateGsLayer();
+      if (activeTab === 'guide') renderSideBody();
+      return;
+    }
+    const k = e.target.dataset && e.target.dataset.acc;
+    if (!k) return;
+    if (e.target.checked) accOn.add(k);
+    else if (accOn.size > 1) accOn.delete(k);
+    else { e.target.checked = true; alert('至少保留一种抵达方式！'); return; }
+    state._accOn = [...accOn]; save();
+    if (route[curIdx]) pendingFocusId = route[curIdx][0];
+    renderAccGroup();
+    computeFullRoute(false);
+  });
+
+  // Would the excluded points make a 100% target impossible?
+  function accWarnings() {
+    const out = [];
+    for (const c of CAT_DEFS) {
+      if (!activeCats.has(c.key)) continue;
+      const items = ALL_ITEMS.filter(x => x[2] === c.key && inSelectedCats(x));
+      if (c.key === 'cards') {
+        const bad = new Set(items.filter(x => !isDone(x) && !accOn.has(accessOf(x))).map(x => x[1]));
+        if (bad.size) out.push(`${c.icon}有 ${bad.size} 套卡含未加入的卡，暂时集不齐`);
+        continue;
+      }
+      const avail = items.filter(x => isDone(x) || accOn.has(accessOf(x))).length;
+      if (avail < Math.min(c.target, items.length)) out.push(`${c.icon}${c.name.split('(')[0]}只剩 ${avail} 个 < 达标 ${c.target}`);
+    }
+    return out;
+  }
+
+  function renderTopStats() {
+    for (const s of CARD_SETS) {
+      const full = ALL_ITEMS.filter(x => x[1] === s.id).every(isDone);
+      const idx = MAIN_SET_NAMES.indexOf(s.name);
+      if (idx >= 0) state['cset_' + idx] = full ? 1 : 0;
+    }
+    const doneTotal = route.filter(isDone).length;
+    let totalCells = 0;
+    for (const lp of legPaths) if (lp) totalCells += lp.cells;
+    const km = (totalCells * CELL_METERS / 1000).toFixed(1);
+    $('p-prog').innerHTML = `路线进度 <b>${doneTotal} / ${route.length}</b>`;
+    $('p-prog').classList.toggle('ok', route.length > 0 && doneTotal === route.length);
+    $('p-road').innerHTML = `${travelMode==='boat'?'实水':travelMode==='heli'?'直线':'实路'}总里程 <b>≈ ${km} km</b>`;
+    $('p-pruned').innerHTML = prunedCount > 0 ? `已剪枝省去 <b>${prunedCount} 偏远点</b>` : `已选 <b>${activeCats.size} 类</b>`;
+    $('tab-list-cnt').textContent = route.length;
+    const pa = $('p-acc');
+    if (excludedItems.length) {
+      const nb = excludedItems.filter(x => accessOf(x) === 'boat').length, nh = excludedItems.filter(x => accessOf(x) === 'heli').length;
+      const nc = excludedItems.length - nb - nh;
+      const parts = [nc ? `🚗${nc}` : '', nb ? `🚤${nb}` : '', nh ? `🚁${nh}` : ''].filter(Boolean).join(' ');
+      const warns = accWarnings();
+      pa.style.display = '';
+      pa.classList.toggle('warn', warns.length > 0);
+      pa.innerHTML = `未加入路线 <b>${parts}</b>${warns.length ? ' <b>⚠ 影响达标</b>' : ''}`;
+      pa.title = (warns.length ? '⚠ ' + warns.join('\n⚠ ') + '\n\n' : '') + '地图上虚线圈标出的就是这些点；在地图工具栏「抵达」处重新勾选即可加入路线。';
+    } else pa.style.display = 'none';
+  }
+
+  function renderCockpit() {
+    if (!route.length) { $('cockpit').innerHTML = '<b>请点击上方「⚙️ 选收集内容」勾选分类！</b>'; return; }
+    const it = route[curIdx], cat = CAT_MAP.get(it[2]), done = isDone(it);
+    const next = curIdx < route.length - 1 ? route[curIdx + 1] : null;
+    const leg = legBearingAndDist(curIdx), nextLeg = next ? legBearingAndDist(curIdx + 1) : null;
+    const gsUrl = `https://www.gamersky.com/tools/map/gta6/?mapId=261&landmarkCatalogId=${it[1]}&landmarkId=${it[0]}`;
+    const segIdx = segments.findIndex(s => curIdx >= s.start && curIdx < s.end);
+    const rich = (typeof RICH_DATA !== 'undefined' && RICH_DATA[it[0]]) || {};
+    $('tab-cmt-cnt').textContent = rich.tc || (rich.c ? rich.c.length : 0);
+
+    $('cockpit').innerHTML = `
+      <div class="cp-meta">
+        <span class="step-tag">第 ${curIdx + 1} / ${route.length} 站</span>
+        <div style="display:flex;gap:5px;flex-wrap:wrap">
+          <span class="badge" style="border-color:${cat.color};color:${cat.color}">${iconHtml(it[1], 16, cat.icon)} ${E(it[3])}</span>
+          <span class="badge gold">📍 ${E(it[8])}</span>
+          ${done ? '<span class="badge green">✓ 已完</span>' : ''}
+        </div>
+      </div>
+      <div class="cp-title">${E(it[4])}</div>
+      <div class="cp-navline">
+        <span>从上一站：<b>${leg.dir} · ${leg.distText}</b></span>
+        <span class="badge">${leg.badge}</span>
+        ${segIdx >= 0 ? `<span style="color:var(--muted);font-size:11.5px">第${segIdx+1}赛段</span>` : ''}
+      </div>
+      ${(() => {
+        const acc = accessOf(it), auto = autoAccess(it), manual = !!ACC[state._acc[it[9]]];
+        const why = manual ? `手动设置（自动判定为${ACC[auto.acc].icon}${ACC[auto.acc].short}）` : (auto.why ? `自动判定：${auto.why}` : '自动判定');
+        return `<div class="cp-acc" id="cp-acc">抵达方式：
+          <span class="acc-sw">${ACC_KEYS.map(k => `<button type="button" data-setacc="${k}" class="${k === acc ? 'on' : ''}" style="--ac:${ACC[k].color}" title="把这个点归为「${ACC[k].name}」">${ACC[k].icon} ${ACC[k].short}</button>`).join('')}</span>
+          <span class="acc-why">${E(why)}</span>
+          ${manual ? '<button type="button" class="acc-reset" data-setacc="auto">↺ 恢复自动</button>' : ''}
+        </div>`;
+      })()}
+      <div class="cp-btns">
+        <button type="button" class="btn ${done ? 'cyan' : 'success'} cp-big-go" id="cp-go">
+          ${done
+            ? (next ? `➡ 已完成，前往第 ${curIdx + 2} 站<span class="kbd"> (Space)</span>` : '🎉 已经是最后一站！')
+            : (next ? `✅ 完成了！前往第 ${curIdx + 2} 站<span class="kbd"> (Space)</span>` : '🏆 完成了！全部收官！')}
+        </button>
+        <div class="cp-sub-btns">
+          <button type="button" class="btn" id="cp-prev" ${curIdx === 0 ? 'disabled' : ''}>⬅ 上一站</button>
+          <button type="button" class="btn" id="cp-toggle-done">${done ? '↩ 取消完成' : '⏭ 暂跳过'}</button>
+          <a class="btn" href="${E(gsUrl)}" target="_blank" rel="noopener">🌐 游民原页 ↗</a>
+        </div>
+      </div>
+      ${next ? `<div class="next-preview" id="cp-next-jump">
+        <span><b>下一站 #${curIdx + 2}：</b>${CAT_MAP.get(next[2]).icon} ${E(next[4])}（${E(next[8])}）</span>
+        <span style="color:var(--cyan);font-weight:800;white-space:nowrap">${nextLeg.dir} ${nextLeg.distText}</span>
+      </div>` : ''}
+    `;
+    $('cp-go').addEventListener('click', completeAndNext);
+    $('cp-prev').addEventListener('click', () => { if (curIdx > 0) selectStep(curIdx - 1, $('opt-follow').checked); });
+    $('cp-toggle-done').addEventListener('click', () => {
+      if (done) { setDone(it, false); save(); renderAll(false); }
+      else if (curIdx < route.length - 1) selectStep(curIdx + 1, $('opt-follow').checked);
+    });
+    const np = $('cp-next-jump');
+    if (np) np.addEventListener('click', () => selectStep(curIdx + 1, $('opt-follow').checked));
+    $('cp-acc').addEventListener('click', e => {
+      const b = e.target.closest('[data-setacc]');
+      if (b) setAccess(it, b.dataset.setacc);
+    });
+  }
+
+  // Manual reclassification of one point; if its new type is filtered out it leaves the route
+  function setAccess(it, acc) {
+    const auto = autoAccess(it).acc;
+    if (acc === 'auto' || acc === auto) delete state._acc[it[9]];
+    else state._acc[it[9]] = acc;
+    save();
+    if (accOn.has(accessOf(it))) { renderAll(false); return; }
+    const i = route.indexOf(it);
+    const nxt = route.slice(i + 1).find(x => !isDone(x)) || route[i + 1] || route[i - 1];
+    pendingFocusId = nxt ? nxt[0] : null;
+    computeFullRoute(false);
+  }
+
+  function completeAndNext() {
+    if (!route[curIdx]) return;
+    setDone(route[curIdx], true); save();
+    let nextIdx = -1;
+    for (let i = curIdx + 1; i < route.length; i++) { if (!isDone(route[i])) { nextIdx = i; break; } }
+    if (nextIdx === -1) nextIdx = route.findIndex(it => !isDone(it));
+    if (nextIdx >= 0) curIdx = nextIdx;
+    renderAll($('opt-follow').checked);
+  }
+
+  // Gallery lightbox state
+  let lbPhotos = [], lbIdx = 0;
+  function openLightbox(photos, idx) {
+    lbPhotos = photos; lbIdx = idx;
+    syncLightbox();
+    $('lightbox').classList.add('open');
+  }
+  function syncLightbox() {
+    const p = lbPhotos[lbIdx]; if (!p) return;
+    const img = $('lb-img');
+    img.onerror = () => {
+      if (img.src.includes('/origin_')) img.src = img.src.replace('/origin_', '/tiny_');
+    };
+    img.src = p.url;
+    $('lb-cap').textContent = `${p.cap}（${lbIdx + 1} / ${lbPhotos.length}）`;
+    $('lb-prev').style.display = lbPhotos.length > 1 ? '' : 'none';
+    $('lb-next').style.display = lbPhotos.length > 1 ? '' : 'none';
+  }
+  $('lb-close').addEventListener('click', () => $('lightbox').classList.remove('open'));
+  $('lightbox').addEventListener('click', e => { if (e.target === $('lightbox')) $('lightbox').classList.remove('open'); });
+  $('lb-prev').addEventListener('click', () => { lbIdx = (lbIdx - 1 + lbPhotos.length) % lbPhotos.length; syncLightbox(); });
+  $('lb-next').addEventListener('click', () => { lbIdx = (lbIdx + 1) % lbPhotos.length; syncLightbox(); });
+
+  function renderSideBody() {
+    const body = $('scroll-body');
+    $('list-tools').style.display = activeTab === 'list' ? 'flex' : 'none';
+
+    if (activeTab === 'guide' && peek) {
+      const { photos, html } = renderPeekHtml(peek);
+      body.innerHTML = html;
+      body.scrollTop = 0;
+      body.querySelectorAll('[data-pidx]').forEach(el => el.addEventListener('click', () => openLightbox(photos, Number(el.dataset.pidx))));
+      const back = body.querySelector('[data-peek-back]');
+      if (back) back.addEventListener('click', () => { peek = null; if (peekSheetFrom && sheetMQ.matches) setSheet(peekSheetFrom); peekSheetFrom = null; selectStep(curIdx, true); });
+    } else if (activeTab === 'guide') {
+      if (!route[curIdx]) { body.innerHTML = ''; return; }
+      const it = route[curIdx], cat = CAT_MAP.get(it[2]);
+      const rich = (typeof RICH_DATA !== 'undefined' && RICH_DATA[it[0]]) || {};
+      const imgs = rich.i || [];
+      const cmts = rich.c || [];
+      const gsUrl = `https://www.gamersky.com/tools/map/gta6/?mapId=261&landmarkCatalogId=${it[1]}&landmarkId=${it[0]}`;
+
+      // Collect all zoomable photos (official + comment photos) for seamless gallery browsing
+      const allPhotos = imgs.map((u, idx) => ({ url: u, cap: `${it[4]} · 官方实景图 ${idx + 1}` }));
+      const cmtPhotoStart = allPhotos.length;
+      cmts.forEach(c => {
+        if (c[4]) c[4].forEach(u => allPhotos.push({ url: u, cap: `${it[4]} · 玩家「${c[0]}」实拍指引` }));
+      });
+
+      const photosHtml = imgs.length
+        ? `<div class="guide-sec">
+            <h4><span>📸 游民实景指引图（${imgs.length} 张 · 点击全屏放大）</span></h4>
+            <div class="photo-grid${imgs.length === 1 ? ' one' : ''}">
+              ${imgs.map((u, i) => `<div class="photo-card" data-pidx="${i}">
+                <img src="${E(u)}" referrerpolicy="no-referrer" alt="实景图${i+1}" loading="lazy" onerror="if(this.src.includes('/origin_'))this.src=this.src.replace('/origin_','/tiny_')">
+                <span class="p-idx">图 ${i+1}</span><span class="p-zoom">🔍 放大</span>
+              </div>`).join('')}
+            </div>
+          </div>`
+        : `<div class="guide-sec"><div class="cp-tip" style="color:var(--sub);border-color:var(--line)">📷 此点暂未收录官方附图，请参考下方文字与玩家热评。</div></div>`;
+
+      let cpCursor = cmtPhotoStart;
+      const cmtsHtml = cmts.length
+        ? cmts.map(c => {
+            const [author, likes, time, txt, cimgs] = c;
+            const pics = (cimgs || []).map(u => {
+              const pIdx = cpCursor++;
+              return `<img src="${E(u)}" referrerpolicy="no-referrer" alt="玩家实拍" loading="lazy" data-pidx="${pIdx}" onerror="if(this.src.includes('/origin_'))this.src=this.src.replace('/origin_','/small_')">`;
+            }).join('');
+            return `<div class="cmt-item">
+              <div class="cmt-head"><span class="cmt-author">${E(author)}</span><span class="cmt-meta">${likes > 0 ? `<span class="cmt-likes">👍 ${likes}</span>` : ''}<span>${E(time)}</span></span></div>
+              ${txt ? `<div class="cmt-txt">${highlightClue(txt)}</div>` : ''}
+              ${pics ? `<div class="cmt-pics">${pics}</div>` : ''}
+            </div>`;
+          }).join('')
+        : '<div style="font-size:13px;color:var(--muted);padding:8px 2px">此点暂无玩家指引评论。</div>';
+
+      body.innerHTML = `
+        <div class="cp-tip">💡 ${E(cat.hint)}</div>
+        <div class="guide-sec">
+          <h4><span>📝 官方位置文字指引</span></h4>
+          <div class="cp-desc">${highlightClue(it[7])}</div>
+        </div>
+        ${photosHtml}
+        ${discoveryHtml()}
+        <div class="guide-sec">
+          <h4><span>💬 玩家指引热评（共 ${rich.tc || cmts.length} 条）</span><a href="${E(gsUrl)}" target="_blank" rel="noopener" style="font-size:12px">查看全部/回复 ↗</a></h4>
+          ${cmtsHtml}
+        </div>
+      `;
+      body.scrollTop = 0;
+      body.querySelectorAll('[data-pidx]').forEach(el => el.addEventListener('click', () => {
+        openLightbox(allPhotos, Number(el.dataset.pidx));
+      }));
+      body.querySelectorAll('[data-disc]').forEach(el => el.addEventListener('click', () => {
+        const id = Number(el.dataset.disc), r = GS_EXTRA.find(x => x[0] === id);
+        if (r) showPeek(r, true);
+      }));
+    } else if (activeTab === 'list') {
+      const q = $('q-search').value.trim().toLowerCase(), cf = $('q-cat').value, onlyTodo = $('q-todo').checked;
+      const rows = [];
+      for (let i = 0; i < route.length; i++) {
+        const it = route[i], done = isDone(it);
+        if (onlyTodo && done) continue;
+        if (cf !== 'ALL' && it[2] !== cf) continue;
+        if (q && !`#${i+1} ${i+1} ${it[4]} ${it[3]} ${it[8]} ${it[7]} ${ACC[accessOf(it)].name}`.toLowerCase().includes(q)) continue;
+        const cat = CAT_MAP.get(it[2]), leg = i > 0 ? legBearingAndDist(i) : null;
+        const rich = (typeof RICH_DATA !== 'undefined' && RICH_DATA[it[0]]) || {};
+        const acc = accessOf(it), accTag = acc !== 'car' ? `<span class="acc-tag" style="color:${ACC[acc].color}">${ACC[acc].icon}${ACC[acc].short}</span>` : '';
+        rows.push(`<div class="row${i===curIdx?' cur':''}${done?' done':''}" data-ridx="${i}">
+          <div class="r-num">${i + 1}</div>
+          <input type="checkbox" class="r-chk" data-cidx="${i}"${done?' checked':''}>
+          <div class="r-main">
+            <div class="r-name">${hasCatIcon(it[1]) ? iconHtml(it[1], 18) : `<span class="cat-dot" style="background:${cat.color}"></span>${cat.icon}`} ${E(it[4])}${accTag} <span style="font-weight:600;font-size:11.5px;color:var(--cyan)">· ${E(it[8])}</span>${rich.i?.length?' <span style="font-size:11px">📷</span>':''}${rich.tc?` <span style="font-size:11px;color:var(--muted)">💬${rich.tc}</span>`:''}</div>
+            <div class="r-sub">${E(it[3])}${leg ? ` · ${leg.dir} ${leg.distText}` : ' · 起点'}</div>
+          </div>
+        </div>`);
+      }
+      body.innerHTML = rows.length ? rows.join('') : '<p style="color:var(--sub);text-align:center;padding:20px">没有匹配的点位。</p>';
+      const curRow = body.querySelector('.row.cur');
+      if (curRow && !q) curRow.scrollIntoView({ block: 'nearest' });
+    } else if (activeTab === 'segs') {
+      body.innerHTML = segments.map((seg, idx) => {
+        const sl = route.slice(seg.start, seg.end), d = sl.filter(isDone).length, pct = Math.round((d / sl.length) * 100);
+        const cMix = {}; for (const x of sl) cMix[x[2]] = (cMix[x[2]] || 0) + 1;
+        const mixTxt = Object.entries(cMix).map(([k, n]) => `${CAT_MAP.get(k).icon}${n}`).join(' ');
+        return `<div class="seg-card${d===sl.length?' done':''}" data-seg="${idx}">
+          <div class="seg-top"><span>${E(seg.title)}</span><span class="badge ${d===sl.length?'green':'cyan'}">${d} / ${sl.length}</span></div>
+          <div class="seg-sub">#${seg.start+1}→#${seg.end} · ${mixTxt}<br>途经：${E(seg.areas)}</div>
+          <div class="seg-bar"><i style="width:${pct}%"></i></div>
+        </div>`;
+      }).join('');
+      body.querySelectorAll('[data-seg]').forEach(el => el.addEventListener('click', () => {
+        const seg = segments[Number(el.dataset.seg)];
+        let target = seg.start;
+        for (let i = seg.start; i < seg.end; i++) { if (!isDone(route[i])) { target = i; break; } }
+        activeTab = 'guide'; syncTabs(); selectStep(target, true);
+      }));
+    } else {
+      body.innerHTML = CAT_DEFS.map(c => {
+        const on = activeCats.has(c.key);
+        const allInCat = ALL_ITEMS.filter(x => x[2] === c.key);
+        const inRoute = route.filter(x => x[2] === c.key);
+        const doneAll = allInCat.filter(isDone).length;
+        const target = c.key === 'cards' ? activeCardSets.size : c.target;
+        const cardSetsDone = c.key === 'cards' ? CARD_SETS.filter(s => ALL_ITEMS.filter(x => x[1] === s.id).every(isDone)).length : doneAll;
+        const met = cardSetsDone >= target;
+        const pct = Math.min(100, Math.round((cardSetsDone / Math.max(1, target)) * 100));
+        return `<div class="seg-card${met?' done':''}" style="${on?'':'opacity:.5;border-style:dashed'}" data-fcat="${c.key}">
+          <div class="seg-top"><span>${c.icon} ${E(c.name)} ${on?'':'<small style="color:var(--muted)">(未加入)</small>'}</span><span class="badge ${met?'green':'cyan'}">${c.key==='cards'?`${cardSetsDone}/15套 (${doneAll}张)`:`${doneAll} / ${target}`}</span></div>
+          <div class="seg-sub">${on ? `当前路线包含 ${inRoute.length} 点 · ` : ''}${E(c.hint)}</div>
+          <div class="seg-bar"><i style="width:${pct}%"></i></div>
+        </div>`;
+      }).join('');
+      body.querySelectorAll('[data-fcat]').forEach(el => el.addEventListener('click', () => {
+        const k = el.dataset.fcat; if (!activeCats.has(k)) return;
+        $('q-cat').value = k; activeTab = 'list'; syncTabs(); renderSideBody();
+      }));
+    }
+  }
+
+  function selectStep(idx, fly = true) {
+    peek = null;
+    curIdx = Math.max(0, Math.min(route.length - 1, idx));
+    renderCockpit();
+    if (useVectorEngine) syncVectorMapLayers(fly);
+    else renderFallbackMap(fly);
+    renderSideBody();
+  }
+
+  function renderAll(fly = false) {
+    renderConfigUI();
+    renderTopStats();
+    renderCockpit();
+    if (useVectorEngine) syncVectorMapLayers(fly);
+    else renderFallbackMap(fly);
+    renderSideBody();
+  }
+
+  // ==================== TOOLBAR & EVENTS ====================
+  $('z-reset').addEventListener('click', () => {
+    if (useVectorEngine && mbMap) mbMap.fitBounds([[-0.96, 0.335], [-0.465, 1.015]], { padding: 24, duration: 380 });
+    else { fbZoom = 1; applyFbSize(); fbView.scrollTo(0, 0); }
+  });
+  $('z-cur').addEventListener('click', () => {
+    if (!route[curIdx]) return;
+    const it = route[curIdx];
+    if (useVectorEngine && mbMap) mbMap.flyTo({ center: [it[5], it[6]], zoom: 14.5, duration: 480 });
+    else { fbZoom = 3; applyFbSize(); }
+  });
+  $('z-in').addEventListener('click', () => {
+    if (useVectorEngine && mbMap) mbMap.zoomIn({ duration: 220 });
+    else { fbZoom = Math.min(6, fbZoom * 1.4); applyFbSize(); }
+  });
+  $('z-out').addEventListener('click', () => {
+    if (useVectorEngine && mbMap) mbMap.zoomOut({ duration: 220 });
+    else { fbZoom = Math.max(1, fbZoom / 1.4); applyFbSize(); }
+  });
+  $('opt-line').addEventListener('change', () => useVectorEngine ? syncVectorMapLayers(false) : renderFallbackMap(false));
+  $('opt-hide-done').addEventListener('change', () => useVectorEngine ? syncVectorMapLayers(false) : renderFallbackMap(false));
+  $('btn-wide').addEventListener('click', () => {
+    const ws = document.querySelector('.workspace');
+    ws.classList.toggle('wide');
+    $('btn-wide').textContent = ws.classList.contains('wide') ? '🗗 还原' : '⛶ 大图';
+    setTimeout(() => { if (mbMap) mbMap.resize(); else applyFbSize(); }, 50);
+  });
+  window.addEventListener('resize', () => { if (mbMap) mbMap.resize(); else applyFbSize(); });
+
+  $('scroll-body').addEventListener('click', e => {
+    const chk = e.target.closest('input.r-chk');
+    if (chk) { setDone(route[Number(chk.dataset.cidx)], chk.checked); save(); renderAll(false); return; }
+    const row = e.target.closest('.row');
+    if (row) { activeTab = 'guide'; syncTabs(); selectStep(Number(row.dataset.ridx), true); }
+  });
+
+  function syncTabs() { document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === activeTab)); }
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => { activeTab = t.dataset.tab; syncTabs(); renderSideBody(); }));
+  $('q-search').addEventListener('input', renderSideBody);
+  $('q-cat').addEventListener('change', renderSideBody);
+  $('q-todo').addEventListener('change', renderSideBody);
+
+  $('btn-toggle-cfg').addEventListener('click', () => {
+    $('config-bar').classList.toggle('open');
+    setTimeout(() => { if (mbMap) mbMap.resize(); else applyFbSize(); }, 50);
+  });
+  const PRESETS = {
+    grand: { cats:['cards','waink','flamingo','hoop','med','playlist'], mode:'car', prune:true },
+    cards: { cats:['cards'], mode:'car', prune:false },
+    misc:  { cats:['waink','flamingo','hoop','mag','style','playlist'], mode:'car', prune:true },
+    sea:   { cats:['underwater'], mode:'boat', prune:false },
+    stunt: { cats:['jump','base'], mode:'car', prune:true },
+    crime: { cats:['gang','jewelry','bank'], mode:'car', prune:true }
+  };
+  document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
+    const p = PRESETS[b.dataset.preset];
+    activeCats = new Set(p.cats);
+    travelMode = p.mode; $('travel-mode').value = p.mode;
+    pruneEnabled = p.prune; $('opt-prune').checked = p.prune;
+    if (p.cats.includes('underwater') && !accOn.has('boat')) { accOn.add('boat'); state._accOn = [...accOn]; save(); }
+    renderConfigUI();
+  }));
+  $('p-acc').addEventListener('click', () => { if ($('p-acc').classList.contains('warn')) alert($('p-acc').title); });
+  $('opt-prune').addEventListener('change', () => { pruneEnabled = $('opt-prune').checked; renderConfigUI(); });
+
+  $('btn-recalc').addEventListener('click', () => {
+    if (!activeCats.size) { alert('请至少勾选 1 个收集分类！'); return; }
+    travelMode = $('travel-mode').value; startMode = $('start-mode').value; pruneEnabled = $('opt-prune').checked;
+    state._allCats = [...activeCats]; state._routeSets = [...activeCardSets];
+    state._allTravel = travelMode; state._allStart = startMode; state._allPrune = pruneEnabled ? 1 : 0;
+    save();
+    $('config-bar').classList.remove('open');
+    setTimeout(() => { if (mbMap) mbMap.resize(); computeFullRoute(startMode !== 'current'); }, 40);
+  });
+
+  window.addEventListener('keydown', e => {
+    if ($('lightbox').classList.contains('open')) {
+      if (e.key === 'Escape') $('lightbox').classList.remove('open');
+      else if (e.key === 'ArrowLeft') { lbIdx = (lbIdx - 1 + lbPhotos.length) % lbPhotos.length; syncLightbox(); }
+      else if (e.key === 'ArrowRight') { lbIdx = (lbIdx + 1) % lbPhotos.length; syncLightbox(); }
+      return;
+    }
+    if (e.target.matches('input,select,textarea')) return;
+    if (e.code === 'Space') { e.preventDefault(); completeAndNext(); }
+    else if (e.code === 'ArrowLeft' && curIdx > 0) { e.preventDefault(); selectStep(curIdx - 1, $('opt-follow').checked); }
+    else if (e.code === 'ArrowRight' && curIdx < route.length - 1) { e.preventDefault(); selectStep(curIdx + 1, $('opt-follow').checked); }
+  });
+
+  // ==================== MOBILE / TABLET: bottom sheet, layout vars, gestures ====================
+  const wsEl = document.querySelector('.workspace');
+  const sheetMQ = matchMedia('(max-width:700px) and (orientation:portrait), (max-width:1024px) and (orientation:portrait)');
+  let sheetMode = 'half', rzRaf = 0;
+  const resizeMapSoon = () => {
+    cancelAnimationFrame(rzRaf);
+    rzRaf = requestAnimationFrame(() => { if (mbMap) mbMap.resize(); else applyFbSize(); });
+  };
+  function sheetSizes() {
+    // heights of the bottom sheet; "full" still leaves a strip of map visible under the toolbar
+    const H = wsEl.clientHeight, tb = document.querySelector('.map-toolbar').offsetHeight;
+    const full = Math.max(220, H - tb - 110);
+    return { mini: Math.min(full, Math.max(150, Math.round(H * 0.3))), half: Math.min(full, Math.round(H * 0.52)), full };
+  }
+  function setSheet(mode, px) {
+    if (!sheetMQ.matches) { wsEl.style.removeProperty('--sheet-h'); resizeMapSoon(); return; }
+    if (mode) sheetMode = mode;
+    const S = sheetSizes();
+    wsEl.style.setProperty('--sheet-h', (px != null ? px : S[sheetMode]) + 'px');
+    $('sheet-lbl').textContent = sheetMode === 'full' ? '下拉收起' : sheetMode === 'mini' ? '上拉展开' : '上拉全屏 · 下拉收起';
+    resizeMapSoon();
+  }
+  function syncLayoutVars() {
+    document.documentElement.style.setProperty('--topbar-h', document.querySelector('.topbar').offsetHeight + 'px');
+    setSheet();
+  }
+  {
+    const h = $('sheet-handle');
+    let startY = 0, startH = 0, dragging = false, moved = false;
+    h.addEventListener('pointerdown', e => {
+      if (!sheetMQ.matches) return;
+      dragging = true; moved = false; startY = e.clientY; startH = $('side-pane').offsetHeight;
+      h.setPointerCapture(e.pointerId);
+    });
+    h.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const dy = startY - e.clientY;
+      if (Math.abs(dy) > 6) moved = true;
+      if (!moved) return;
+      const S = sheetSizes();
+      setSheet(null, Math.max(110, Math.min(S.full, startH + dy)));
+    });
+    const end = e => {
+      if (!dragging) return;
+      dragging = false;
+      const S = sheetSizes();
+      if (!moved) { setSheet(sheetMode === 'half' ? 'full' : 'half'); return; }
+      const hNow = $('side-pane').offsetHeight;
+      const best = Object.keys(S).reduce((a, b) => Math.abs(S[b] - hNow) < Math.abs(S[a] - hNow) ? b : a);
+      setSheet(best);
+    };
+    h.addEventListener('pointerup', end);
+    h.addEventListener('pointercancel', end);
+  }
+  sheetMQ.addEventListener ? sheetMQ.addEventListener('change', syncLayoutVars) : sheetMQ.addListener(syncLayoutVars);
+  window.addEventListener('resize', syncLayoutVars);
+  window.addEventListener('orientationchange', () => setTimeout(syncLayoutVars, 250));
+  $('cfg-close').addEventListener('click', () => { $('config-bar').classList.remove('open'); resizeMapSoon(); });
+  // Swipe left / right in the photo lightbox
+  {
+    let sx = 0, sy = 0;
+    $('lightbox').addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    $('lightbox').addEventListener('touchend', e => {
+      const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5 || lbPhotos.length < 2) return;
+      lbIdx = (lbIdx + (dx < 0 ? 1 : -1) + lbPhotos.length) % lbPhotos.length; syncLightbox();
+    });
+  }
+
+  // Boot!
+  syncLayoutVars();
+  initVectorMap();
+  renderConfigUI();
+  computeFullRoute(true);
+})();
+</script>
+</body>
+</html>

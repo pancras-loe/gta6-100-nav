@@ -1,0 +1,16 @@
+* text=auto
+*.sh  text eol=lf
+*.yml text eol=lf
+*.conf text eol=lf
+Dockerfile text eol=lf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+*.png binary
+*.jpg binary
+# generated data: keep out of diffs / language stats
+road_graph.js linguist-generated=true -diff
+street_nav_grid.js linguist-generated=true -diff
+all_100_data.js linguist-generated=true -diff
+all_100_rich.js linguist-generated=true -diff
+gs_extra.js linguist-generated=true -diff
+map-engine.js linguist-generated=true -diff

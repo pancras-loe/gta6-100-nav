@@ -1,0 +1,38 @@
+MIT License
+
+Copyright (c) 2027 gta6-100-nav contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+------------------------------------------------------------------------------
+SCOPE OF THIS LICENSE / 许可范围
+
+This license covers only the original code of this project (route solver,
+road-network extraction and build scripts, user interface, deployment files).
+
+It does NOT cover third-party data and assets shipped in or loaded by this
+repository, which remain the property of their respective owners:
+  - Grand Theft Auto VI and all related content: Rockstar Games / Take-Two Interactive.
+  - Collectible locations, descriptions, category icons, vector map tiles,
+    the offline base map, photos and player comments (all_100_data.js,
+    all_100_rich.js, gs_extra.js, img/cat-sprite.png, img/map.jpg and data
+    derived from them): gamersky.com and the original authors.
+  - map-engine.js: based on Mapbox GL JS v1.13 (BSD-3-Clause) and fflate (MIT).
+
+Non-commercial use only for the third-party content. / 第三方内容仅限非商业用途。

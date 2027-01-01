@@ -1,0 +1,15 @@
+# 用法：
+#   docker compose up -d        →  http://服务器IP:8765/
+# 更新到最新版：docker compose pull && docker compose up -d
+services:
+  gta6-nav:
+    image: ghcr.io/pancras-loe/gta6-100-nav:latest
+    # 或者在本仓库目录里自己构建：把上一行注释掉，取消下一行注释
+    # build: .
+    container_name: gta6-nav
+    ports:
+      - "8765:8080"
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp

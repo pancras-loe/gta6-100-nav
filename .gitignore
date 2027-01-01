@@ -1,0 +1,17 @@
+# local backups & caches
+_backup*/
+**/__pycache__/
+*.pyc
+.cache/
+tools/.cache/
+tools/cache/
+
+# OS / editor
+Thumbs.db
+Desktop.ini
+.DS_Store
+.vscode/
+.idea/
+
+# node (none needed, but just in case)
+node_modules/

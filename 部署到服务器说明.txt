@@ -1,0 +1,93 @@
+============================================================
+  部署到服务器（手机 / 平板 / 电脑浏览器都能直接打开）
+============================================================
+
+整个导航是纯静态网页：没有数据库，也没有后端接口，路线都在浏览器里计算。
+所以任何能放静态文件的地方都能部署。最省事的是方式零（Docker），也可以用下面的方式一或方式二。
+
+------------------------------------------------------------
+方式零：Docker 一条命令（推荐，镜像由 GitHub Actions 自动构建）
+------------------------------------------------------------
+  docker run -d --name gta6-nav -p 8765:8080 --restart unless-stopped ghcr.io/pancras-loe/gta6-100-nav:latest
+  （仓库：https://github.com/pancras-loe/gta6-100-nav）
+  访问 http://服务器IP:8765/ ；更新：docker pull 同名镜像后删除旧容器再 run 一次，或用仓库里的 docker-compose.yml：
+      docker compose pull && docker compose up -d
+  需要 HTTPS / 域名时，在前面再套一层 nginx、Caddy 或宝塔反向代理到 127.0.0.1:8765 即可。
+  不想用现成镜像：在仓库目录执行 docker build -t gta6-100-nav . 自己构建。
+
+【需要上传的文件】
+  index.html
+  manifest.webmanifest
+  map-engine.js  street_nav_grid.js  road_graph.js  all_100_data.js  all_100_rich.js  gs_extra.js
+  img/  整个文件夹（含分类图标 img/cat-sprite.png）
+  （使用说明.txt 可选）
+
+  不需要上传：tools/、_backup_before_route_opt/、server.js、server.ps1、*.bat、本说明。
+  若用方式二的 node server.js，则需要把 server.js 也传上去；它会自动拒绝访问上述不需要的文件。
+
+------------------------------------------------------------
+方式一：Nginx / 宝塔面板 / 对象存储 + CDN（推荐）
+------------------------------------------------------------
+把上面的文件放进网站根目录即可。Nginx 建议配置如下（放在 server { } 里）：
+
+    root /www/gta6-nav;            # 改成你的目录
+    index index.html;
+    charset utf-8;
+
+    # 压缩：首次加载从约 2.9MB 降到约 1.2MB，手机流量下差别明显
+    gzip on;
+    gzip_comp_level 6;
+    gzip_min_length 1024;
+    gzip_types application/javascript text/css application/json application/manifest+json image/svg+xml;
+
+    # 文件名没有版本号：允许缓存，但每次向服务器确认（没变化时只回 304，几乎不耗流量）
+    location / {
+        add_header Cache-Control "no-cache";
+        add_header Referrer-Policy "no-referrer";
+        try_files $uri $uri/ =404;
+    }
+    location ~* \.webmanifest$ { default_type application/manifest+json; add_header Cache-Control "no-cache"; }
+
+    # 不对外暴露的目录（如果误传了）
+    location ~ ^/(tools|_backup) { return 404; }
+
+阿里云 OSS / 腾讯云 COS / Cloudflare Pages / GitHub Pages 等也可以，直接上传文件并开启 gzip 即可。
+
+------------------------------------------------------------
+方式二：直接用自带的 server.js（需要服务器装有 Node.js 16+）
+------------------------------------------------------------
+  对外监听（不会尝试打开浏览器）：
+    HOST=0.0.0.0 PORT=8765 node server.js
+  或：
+    node server.js --host 0.0.0.0 --port 8765
+
+  长期运行建议用 pm2：
+    npm i -g pm2
+    pm2 start server.js --name gta6-nav -- --host 0.0.0.0 --port 8765
+    pm2 save
+
+  server.js 已内置：gzip 压缩、ETag/304 协商缓存、禁止访问 tools/ 等非页面文件。
+  如需 HTTPS，建议前面再放一层 Nginx 反向代理（proxy_pass http://127.0.0.1:8765;）并配置证书。
+
+------------------------------------------------------------
+手机 / 平板使用提示
+------------------------------------------------------------
+- 竖屏：上面是地图，下面是可拖动的面板（拖动顶部横条，或点一下在半屏/全屏间切换）。
+  横屏：左边地图，右边面板。转屏时自动切换。
+- 在浏览器菜单里选「添加到主屏幕」，之后从桌面图标打开会全屏显示，像 App 一样（建议网站使用 HTTPS）。
+- 收集进度保存在各自的浏览器里，换了域名、换了手机都不会自动同步。
+  可以用顶部的 💾 备份 / 📂 恢复 导出、导入进度文件。
+- 首次打开约需下载 1.2MB 脚本数据（已压缩）。超清底图瓦片和实景图会随着浏览逐步加载。
+
+------------------------------------------------------------
+注意
+------------------------------------------------------------
+- 超清矢量底图、实景图和玩家评论都是直接从游民星空的服务器加载的。如果对方调整了防盗链策略，这部分可能加载失败；
+  路网路线和文字攻略不受影响，也可以点「🛰️」按钮切换到内置的离线底图。
+- 这些图文内容的版权属于游民星空和原作者。公开部署前请自行评估，建议只在个人或小范围内分享使用。
+
+【更新游民的「发现」图层数据】
+  gs_extra.js 和 img/cat-sprite.png 由 tools/build_gamersky_extra.py 从游民地图接口生成（需要 Python 3 和 Pillow）：
+      python tools/build_gamersky_extra.py
+  游民新增点位后重新运行一次，再把这两个文件重新上传即可。参考点的实景图是打开详情时实时向游民接口读取的，
+  服务器本身不存图片。图标、文字与图片版权归游民星空及原作者所有，请勿用于商业用途。
