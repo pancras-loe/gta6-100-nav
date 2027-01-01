@@ -2,13 +2,17 @@
   部署到服务器（手机 / 平板 / 电脑浏览器都能直接打开）
 ============================================================
 
-整个导航是纯静态网页：没有数据库，也没有后端接口，路线都在浏览器里计算。
-所以任何能放静态文件的地方都能部署。最省事的是方式零（Docker），也可以用下面的方式一或方式二。
+路线都在浏览器里计算，页面本身是静态文件，任何能放静态文件的地方都能部署。
+多设备进度同步需要一个很小的后端接口（/api/sync），Docker 镜像和 server.js 自带；
+纯静态托管（方式一）没有这个接口，页面会自动隐藏同步按钮，进度只能用备份 / 恢复迁移。
+最省事的是方式零（Docker），也可以用下面的方式一或方式二。
 
 ------------------------------------------------------------
 方式零：Docker 一条命令（推荐，镜像由 GitHub Actions 自动构建）
 ------------------------------------------------------------
-  docker run -d --name gta6-nav -p 8765:8080 --restart unless-stopped ghcr.io/pancras-loe/gta6-100-nav:latest
+  docker run -d --name gta6-nav -p 8765:8080 --restart unless-stopped -v gta6-nav-data:/data ghcr.io/pancras-loe/gta6-100-nav:latest
+  同步的进度存在数据卷 gta6-nav-data 里（每个同步码一个 JSON 文件），更新镜像、重建容器都不会丢；
+  不需要同步功能加 -e SYNC=0。
   （仓库：https://github.com/pancras-loe/gta6-100-nav）
   访问 http://服务器IP:8765/ ；更新：docker pull 同名镜像后删除旧容器再 run 一次，或用仓库里的 docker-compose.yml：
       docker compose pull && docker compose up -d
@@ -18,7 +22,7 @@
 【需要上传的文件】
   index.html
   manifest.webmanifest
-  map-engine.js  street_nav_grid.js  road_graph.js  all_100_data.js  all_100_rich.js  gs_extra.js
+  sync.js  map-engine.js  street_nav_grid.js  road_graph.js  all_100_data.js  all_100_rich.js  gs_extra.js
   img/  整个文件夹（含分类图标 img/cat-sprite.png）
   （使用说明.txt 可选）
 
@@ -66,7 +70,8 @@
     pm2 start server.js --name gta6-nav -- --host 0.0.0.0 --port 8765
     pm2 save
 
-  server.js 已内置：gzip 压缩、ETag/304 协商缓存、禁止访问 tools/ 等非页面文件。
+  server.js 已内置：gzip 压缩、ETag/304 协商缓存、禁止访问 tools/ 等非页面文件，以及进度同步接口。
+  同步数据默认存在 server.js 旁边的 data/ 目录，可用 DATA_DIR=/某个目录 指定；SYNC=0 关闭同步。
   如需 HTTPS，建议前面再放一层 Nginx 反向代理（proxy_pass http://127.0.0.1:8765;）并配置证书。
 
 ------------------------------------------------------------
@@ -75,8 +80,8 @@
 - 竖屏：上面是地图，下面是可拖动的面板（拖动顶部横条，或点一下在半屏/全屏间切换）。
   横屏：左边地图，右边面板。转屏时自动切换。
 - 在浏览器菜单里选「添加到主屏幕」，之后从桌面图标打开会全屏显示，像 App 一样（建议网站使用 HTTPS）。
-- 收集进度保存在各自的浏览器里，换了域名、换了手机都不会自动同步。
-  可以用顶部的 💾 备份 / 📂 恢复 导出、导入进度文件。
+- 收集进度保存在浏览器里。用 Docker 或 server.js 部署时，点顶部 ☁️ 同步 开启云同步，
+  其他设备输入同步码（或打开同步链接）即可共用一份进度；纯静态托管时用 💾 备份 / 📂 恢复 导出、导入进度文件。
 - 首次打开约需下载 1.2MB 脚本数据（已压缩）。超清底图瓦片和实景图会随着浏览逐步加载。
 
 ------------------------------------------------------------

@@ -6,8 +6,8 @@ tools
 *.py
 *.bat
 *.ps1
-server.js
 *.md
 *.txt
 docker-compose.yml
 docs
+data

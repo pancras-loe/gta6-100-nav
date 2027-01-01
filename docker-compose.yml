@@ -1,6 +1,7 @@
 # 用法：
 #   docker compose up -d        →  http://服务器IP:8765/
 # 更新到最新版：docker compose pull && docker compose up -d
+# 多设备同步的进度保存在数据卷 gta6-nav-data 里，更新镜像、重建容器都不会丢。
 services:
   gta6-nav:
     image: ghcr.io/pancras-loe/gta6-100-nav:latest
@@ -13,3 +14,11 @@ services:
     read_only: true
     tmpfs:
       - /tmp
+    volumes:
+      - gta6-nav-data:/data
+    # 不需要同步功能时取消注释（页面会自动隐藏同步按钮）
+    # environment:
+    #   SYNC: "0"
+
+volumes:
+  gta6-nav-data:

@@ -4,7 +4,7 @@
 
 > ⚠️ **非官方粉丝工具**，与 Rockstar Games、Take-Two Interactive、游民星空均无任何关联。仅供个人学习交流，**禁止任何商业用途**。详见文末[版权与免责声明](#版权与免责声明)。
 
-一个纯静态网页：把 GTA6 的 100% 全收集点位（收藏卡、爽窥、火烈鸟、篮球框、冥想、杂志、造型、水下发现、特技等 18 大类 1368 点）排成一条**沿真实街道行驶、顺序最优**的路线，配合超清矢量地图、实景图和玩家指引，逐站导航。
+一个网页工具：把 GTA6 的 100% 全收集点位（收藏卡、爽窥、火烈鸟、篮球框、冥想、杂志、造型、水下发现、特技等 18 大类 1368 点）排成一条**沿真实街道行驶、顺序最优**的路线，配合超清矢量地图、实景图和玩家指引，逐站导航。
 
 ![全图路线总览](docs/screenshots/01-overview.jpg)
 
@@ -45,7 +45,7 @@
 - **分类图标**：每个点都用对应分类的图标显示。
 - **🔎 发现图层**：彩蛋、保险箱、随机黄盒、改款武器、宝藏等约 3600 个参考点。页面会提示"去下一站路上可顺便看看"，点开能看说明和实景图。
 - **按达标要求剪枝**：只保留 100% 达标必需的点，自动跳过最偏远的可选点。
-- **进度保存**：进度存在浏览器本地，可以导出、导入备份。
+- **进度保存与多设备同步**：进度存在浏览器本地，可以导出、导入备份。用 Docker 或 `server.js` 部署时，点顶部 ☁️ 同步 开启云同步：进度存到你自己的服务器上，换手机、换电脑时输入同步码（或打开同步链接）就能接着收集。两台设备都改过时会自动合并。
 - **多端适配**：手机、平板横竖屏都能用，也可以"添加到主屏幕"像 App 一样使用。
 
 ## 快速开始
@@ -54,20 +54,20 @@
 
 ```bash
 docker run -d --name gta6-nav -p 8765:8080 --restart unless-stopped \
-  ghcr.io/pancras-loe/gta6-100-nav:latest
+  -v gta6-nav-data:/data ghcr.io/pancras-loe/gta6-100-nav:latest
 ```
 
-启动后用浏览器访问 `http://服务器IP:8765/`。
+启动后用浏览器访问 `http://服务器IP:8765/`。同步的进度保存在数据卷 `gta6-nav-data` 里（每个同步码一个 JSON 文件），更新镜像、重建容器都不会丢。不需要同步功能可以加 `-e SYNC=0`，页面会自动隐藏同步按钮。
 
 也可以用仓库里的 [`docker-compose.yml`](docker-compose.yml)：执行 `docker compose up -d`。更新到最新版用 `docker compose pull && docker compose up -d`。
 
-镜像基于 nginx（非 root 运行），支持 amd64 和 arm64（树莓派、NAS 也能跑），只读文件系统也能运行，健康检查地址是 `/healthz`。
+镜像基于 Node.js 22 Alpine，运行零依赖的 `server.js`（非 root 运行），支持 amd64 和 arm64（树莓派、NAS 也能跑），只读文件系统也能运行，健康检查地址是 `/healthz`。
 
 要自己构建镜像：
 
 ```bash
 docker build -t gta6-100-nav .
-docker run -d -p 8765:8080 gta6-100-nav
+docker run -d -p 8765:8080 -v gta6-nav-data:/data gta6-100-nav
 ```
 
 ### 方式二：Windows 本地直接运行
@@ -78,7 +78,7 @@ docker run -d -p 8765:8080 gta6-100-nav
 
 ### 方式三：任意静态托管
 
-整个站点是纯静态文件，放到 nginx、GitHub Pages、Cloudflare Pages、对象存储等任何静态托管上都能用。所有路径都是相对路径，放在子路径下也可以。具体见 [部署到服务器说明.txt](部署到服务器说明.txt)。
+路线都在浏览器里计算，站点本身是静态文件，放到 nginx、GitHub Pages、Cloudflare Pages、对象存储等任何静态托管上都能用。所有路径都是相对路径，放在子路径下也可以。纯静态托管没有同步接口，同步按钮会自动隐藏，进度只能用备份 / 恢复迁移。具体见 [部署到服务器说明.txt](部署到服务器说明.txt)。
 
 ## 目录结构
 
@@ -91,8 +91,10 @@ docker run -d -p 8765:8080 gta6-100-nav
 | `all_100_data.js` / `all_100_rich.js` | 100% 收集点位、文字指引、实景图链接、玩家评论 |
 | `gs_extra.js` + `img/cat-sprite.png` | 发现图层的参考点和分类图标，由 `tools/build_gamersky_extra.py` 生成 |
 | `img/map.jpg` | 离线底图 |
-| `Dockerfile` / `deploy/` / `.github/workflows/` | 镜像构建、nginx 配置和自动化 CI |
-| `server.js` / `server.ps1` / `*.bat` | Windows 本地启动用 |
+| `sync.js` | 进度云同步（服务器提供 `/api/sync` 时启用） |
+| `server.js` | 零依赖 Node 服务器：静态文件 + 进度同步接口，Docker 镜像和本地启动都用它 |
+| `Dockerfile` / `deploy/` / `.github/workflows/` | 镜像构建、CI 检查和自动化构建 |
+| `server.ps1` / `*.bat` | Windows 本地启动用（没装 Node 时用 PowerShell，不带同步） |
 
 ## 更新数据
 

@@ -15,3 +15,6 @@ Desktop.ini
 
 # node (none needed, but just in case)
 node_modules/
+
+# synced progress written by server.js
+data/
