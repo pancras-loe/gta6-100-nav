@@ -83,7 +83,7 @@ h1,h2,h3,p{margin:0}
 .alt{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 12px;border-radius:13px;background:var(--raise);color:var(--ink);font-weight:700;font-size:14.5px;text-decoration:none}
 .alt:disabled{opacity:.4;cursor:default}
 .alt.err{box-shadow:inset 0 0 0 2px var(--red)}
-.body{flex:1;min-height:0;overflow:auto;padding:18px;display:grid;gap:22px;align-content:start;overscroll-behavior:contain}
+.body{flex:1;min-height:0;overflow:auto;padding:18px;display:grid;gap:22px;align-content:start;grid-auto-rows:max-content;overscroll-behavior:contain}
 .compact .panel{bottom:auto}.compact .body{display:none}.compact .acts{border:0}
 .grab{display:none}
 
@@ -99,10 +99,10 @@ h1,h2,h3,p{margin:0}
 mark{background:none;color:var(--warm);font-weight:800}
 .tip{color:var(--sub);font-size:14px}
 .cm{display:grid;gap:13px}
-.cm p{font-size:14.5px;white-space:pre-line;overflow-wrap:anywhere}
+.cm p{font-size:15.5px;white-space:pre-line;overflow-wrap:anywhere}
 .cm small{color:var(--sub);font-size:13px}
-.cm-pics{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.cm-pics button{width:92px;height:66px;border-radius:9px;overflow:hidden;cursor:zoom-in}
+.cm-pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0}
+.cm-pics button{aspect-ratio:16/10;border-radius:13px;background:var(--raise);overflow:hidden;cursor:zoom-in}
 .find{display:flex;align-items:center;gap:11px;width:100%;min-height:50px;border-radius:12px}
 .find>span:nth-child(2){flex:1;line-height:1.3}
 .find em{font-style:normal;font-size:13px;color:var(--find);font-weight:700;white-space:nowrap}
@@ -217,7 +217,7 @@ details[open] summary::after{transform:rotate(-135deg)}
 }
 /* Phone upright: task on top, actions in a sheet at the bottom */
 @media (max-width:700px) and (orientation:portrait){
-  :root{--gap:10px;--sheet:calc(226px + env(safe-area-inset-bottom))}
+  :root{--gap:10px;--sheet:clamp(300px,46dvh,400px)}
   .panel{left:0;right:0;top:auto;bottom:0;width:auto;height:var(--sheet);overflow:visible;border-radius:22px 22px 0 0;transition:height .18s}
   .panel.drag{transition:none}
   .ban{position:fixed;left:10px;right:10px;top:max(10px,env(safe-area-inset-top));padding:12px 14px;gap:7px;background:var(--panel);border-radius:20px;box-shadow:var(--shade)}
@@ -226,11 +226,18 @@ details[open] summary::after{transform:rotate(-135deg)}
   .grab{display:grid;justify-items:center;gap:3px;width:100%;padding:9px 0 7px;flex:none;color:var(--sub);font-size:13px;text-align:center;touch-action:none}
   .grab::before{content:"";width:44px;height:5px;border-radius:9px;background:var(--line)}
   .acts{padding:0 14px 10px;border:0}
-  .strip{position:static;flex:none;padding:0 10px 12px;border-radius:0;box-shadow:none}
+  .strip{display:none;order:9;position:static;flex:none;padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);border-radius:0;box-shadow:none}
+  .up .strip{display:flex}
   .strip button:nth-child(n+3){display:none}
   .strip .tile{--s:38px!important}
-  .body{padding:4px 14px calc(20px + env(safe-area-inset-bottom));visibility:hidden}
-  .up .body,.drag .body{visibility:visible}
+  .body{padding:2px 14px calc(16px + env(safe-area-inset-bottom));gap:18px}
+  .panel:not(.up) .body{gap:9px}
+  .panel:not(.up) .hint{display:none}
+  .panel:not(.up) .grab{padding:12px 0}.panel:not(.up) #sheet-lbl{position:absolute;opacity:0}
+  .panel:not(.up) .photos button{height:80px}
+  .panel:not(.up) .photos{display:flex;overflow-x:auto;scrollbar-width:none}
+  .panel:not(.up) .photos button{flex:0 0 130px;aspect-ratio:auto}
+  .panel:not(.up) .desc{font-size:15px;line-height:1.5}
   .hud{top:auto;right:auto;left:10px;bottom:calc(var(--sheet) + 12px);padding-left:14px}
   .hud .bar,.hud .ico span{display:none}
   .ctl{bottom:calc(var(--sheet) + 12px)}
@@ -238,14 +245,15 @@ details[open] summary::after{transform:rotate(-135deg)}
   .pop{bottom:calc(var(--sheet) + 12px)}
   .sheet-up .hud,.sheet-up .ctl{display:none}
   .pop #btn-wide{display:none}
-  #fallback-view{inset:120px 0 calc(226px + env(safe-area-inset-bottom)) 0}
+  #fallback-view{inset:120px 0 var(--sheet) 0}
   .hover-tip{display:none!important}
 }
 /* Phone on its side: one scrolling card on the left */
 @media (max-height:520px) and (orientation:landscape){
   :root{--gap:8px;--pw:min(340px,46vw)}
   .panel{display:block;overflow:auto;left:max(8px,env(safe-area-inset-left))}
-  .ban{padding:12px 14px 8px;gap:7px}.acts{padding:0 14px 12px}.body{overflow:visible;padding:14px}
+  .ban{padding:12px 14px 8px;gap:7px}.acts{padding:0 14px 12px}.body{overflow:visible;padding:12px 14px;gap:14px}
+  .photos{display:flex;overflow-x:auto;scrollbar-width:none}.photos button{flex:0 0 138px;height:86px;aspect-ratio:auto}
   .go{min-height:48px}
   .strip,.ctl .mouse{display:none}
   .ctl,.pop{bottom:8px}
@@ -288,7 +296,7 @@ details[open] summary::after{transform:rotate(-135deg)}
 <!-- Task card: what to do now, the big button, details. On phones .ban floats on top and the rest is a sheet -->
 <main class="panel" id="side-pane">
   <div class="ban" id="cockpit"></div>
-  <button class="grab" id="sheet-handle" type="button" aria-expanded="false"><span id="sheet-lbl">实景图和说明</span></button>
+  <button class="grab" id="sheet-handle" type="button" aria-expanded="false"><span id="sheet-lbl">上拉看更多</span></button>
   <div class="acts" id="acts"></div>
   <nav class="strip" id="strip" aria-label="接下来几站"></nav>
   <div class="body" id="scroll-body"></div>
@@ -2819,11 +2827,11 @@ Sync.boot(() => {
       }).join('')}</div>` : ''}<small>${E(author)}，${E(time)}${likes > 0 ? `，${likes} 人赞同` : ''}</small></div>`).join('');
       const acc = accessOf(it), auto = autoAccess(it), manual = !!ACC[state._acc[it[9]]];
       body.innerHTML = `
-        ${official.length ? photoGrid(official) : '<p class="tip">这个点没有实景图，请看文字和玩家提示。</p>'}
-        <div class="sec"><p class="desc">${clueHtml(it[7])}</p><p class="tip">${E(cat.hint)}</p></div>
-        ${discoveryHtml()}
+        ${photos.length ? photoGrid(official.length ? official : photos) : '<p class="tip">这个点没有实景图，请看文字和玩家提示。</p>'}
+        <div class="sec"><p class="desc">${clueHtml(it[7])}</p><p class="tip hint">${E(cat.hint)}</p></div>
         <section class="sec"><h3>玩家提示${rich.tc > cmts.length ? `<a href="${E(url)}" target="_blank" rel="noopener">看全部 ${rich.tc} 条</a>` : ''}</h3>
           ${cmtHtml ? `<div class="cm">${cmtHtml}</div>` : '<p class="tip">还没有玩家提示。</p>'}</section>
+        ${discoveryHtml()}
         <section class="sec"><h3>这个点怎么到</h3>
           <div class="chips">${ACC_KEYS.map(k => `<button type="button" class="chip${k === acc ? ' on' : ''}" data-setacc="${k}" aria-pressed="${k === acc}">${ACC[k].short}</button>`).join('')}</div>
           <p class="tip">${manual ? `你手动改过，自动判定是${ACC[auto.acc].short}。<button type="button" class="acc-reset" data-setacc="auto">恢复自动</button>` : E(auto.why ? `自动判定：${auto.why}。` : '自动判定，判错了可以在这里改。')}</p></section>
@@ -3016,7 +3024,7 @@ Sync.boot(() => {
     sheetUp = up && sheetMQ.matches;
     panel.style.height = sheetUp ? '74dvh' : '';
     panel.classList.toggle('up', sheetUp); document.body.classList.toggle('sheet-up', sheetUp);
-    $('sheet-lbl').textContent = sheetUp ? '收起' : '实景图和说明';
+    $('sheet-lbl').textContent = sheetUp ? '收起' : '上拉看更多';
     $('sheet-handle').setAttribute('aria-expanded', sheetUp);
     if (!sheetUp && sheetMQ.matches) $('scroll-body').scrollTop = 0;
   }
