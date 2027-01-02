@@ -47,6 +47,9 @@ h1,h2,h3,p{margin:0}
 .mb-beacon{display:grid;place-items:center;border-radius:50%;background:var(--pin);color:#fff;cursor:pointer;font-size:18px}
 .mb-beacon.cur{width:46px;height:46px;z-index:4;box-shadow:0 0 0 4px #ff5c8a,0 0 0 9px rgba(255,92,138,.3),0 6px 16px rgba(0,0,0,.5)}
 .mb-beacon.next{width:36px;height:36px;z-index:3;box-shadow:0 0 0 3px #20a599,0 4px 12px rgba(0,0,0,.45)}
+.mb-beacon.start{width:34px;height:34px;z-index:2;box-shadow:0 0 0 3px #fff,0 4px 12px rgba(0,0,0,.45)}
+.mb-beacon.start .mb-lbl{background:#3b2d4a;top:calc(100% + 5px)}
+.picking .mb-beacon,.picking .fb-pin{pointer-events:none}.picking .map-host,.picking .mapboxgl-canvas,.picking #fallback-view{cursor:crosshair!important}
 .mb-beacon.peek{width:46px;height:46px;border-radius:13px;z-index:5;box-shadow:0 0 0 4px #9b7bf0,0 0 0 9px rgba(155,123,240,.3)}
 .mb-lbl{position:absolute;top:calc(100% + 9px);left:50%;transform:translateX(-50%);padding:1px 9px;border-radius:99px;background:#c81e55;color:#fff;font-size:12.5px;font-weight:700;line-height:1.5;white-space:nowrap}
 .mb-beacon.next .mb-lbl{background:#0b7f76;top:calc(100% + 5px)}
@@ -272,6 +275,7 @@ details[open] summary::after{transform:rotate(-135deg)}
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 5L4 9l4 4M4 9h10a5 5 0 010 10h-4"/></symbol>
   <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.500v5M9 14.500v5"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V4M6 5h11l-2.500 4L17 13H6"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
@@ -304,6 +308,7 @@ details[open] summary::after{transform:rotate(-135deg)}
 
 <div class="hud">
   <b id="p-prog">0 / 0</b><div class="bar"><i id="p-bar" style="width:0"></i></div>
+  <button class="ico" id="btn-start" type="button" aria-label="换起点重排" title="从你现在的位置重新规划"><svg class="i"><use href="#i-flag"/></svg><span>换起点</span></button>
   <button class="ico" id="btn-list" type="button" aria-label="路线清单"><svg class="i"><use href="#i-list"/></svg><span>清单</span></button>
   <button class="ico" id="btn-toggle-cfg" type="button" aria-label="设置"><svg class="i"><use href="#i-gear"/></svg><span>设置</span></button>
 </div>
@@ -377,7 +382,8 @@ details[open] summary::after{transform:rotate(-135deg)}
         <option value="vc">从罪恶城市中心出发</option>
         <option value="north">从北部卡拉加山出发</option>
         <option value="west">从西部盖尔霍恩港出发</option>
-        <option value="current">从当前站出发</option>
+        <option value="current">从当前站出发，只排没做的</option>
+        <option value="point">从地图上选的位置出发，只排没做的</option>
       </select>
       <p class="sub"><span id="p-road"></span><span id="p-pruned"></span></p>
     </section>
@@ -407,6 +413,7 @@ details[open] summary::after{transform:rotate(-135deg)}
   <footer><button class="go" id="btn-recalc" type="button">按这些设置重排路线</button></footer>
 </aside>
 
+<div class="toast" id="pick" role="status" hidden><span>点地图上你现在的位置</span><button type="button" id="pick-cur">用当前站</button><button type="button" id="pick-x">取消</button></div>
 <div class="toast" id="toast" role="status" hidden><span id="toast-txt"></span><button type="button" id="toast-undo">撤销</button></div>
 
 <div class="loading-mask" id="loading-mask"><div>正在沿真实道路计算最短路线</div><small id="loading-sub">通常要几秒</small></div>
@@ -519,7 +526,7 @@ Sync.boot(() => {
 
   // ==================== CLOUD SYNC UI ====================
   // Route-shaping settings need a full route rebuild, so a remote change to them reloads the page
-  const ROUTE_KEYS = ['_allCats', '_routeSets', '_allPrune', '_allTravel', '_allStart', '_accOn', '_acc'];
+  const ROUTE_KEYS = ['_allCats', '_routeSets', '_allPrune', '_allTravel', '_allStart', '_from', '_accOn', '_acc'];
   let syncModalOpen = false;
   Sync.attach({
     getState: () => state,
@@ -1305,6 +1312,7 @@ Sync.boot(() => {
   let mbMap = null;
   let mbReady = false;
   let curMarker = null, nextMarker = null, peekMarker = null;
+  let startMarker = null, picking = false;   // picking: the next tap on the map chooses where the route starts
 
   function initVectorMap() {
     if (!useVectorEngine || !window.mapboxgl) {
@@ -1521,7 +1529,7 @@ Sync.boot(() => {
         });
         mbMap.on('click', 'extra-icon', e => {
           const f = e.features && e.features[0];
-          if (!f || routeHit(e)) return;
+          if (!f || picking || routeHit(e)) return;
           tip.style.display = 'none';
           showPeek(GS_EXTRA[f.properties.k], false);
         });
@@ -1553,8 +1561,14 @@ Sync.boot(() => {
         });
         ['pins-circle', 'pins-icon'].forEach(L => mbMap.on('click', L, e => {
           const f = e.features && e.features[0];
-          if (f) { tip.style.display = 'none'; selectStep(Number(f.properties.idx), false); }
+          if (f && !picking) { tip.style.display = 'none'; selectStep(Number(f.properties.idx), false); }
         }));
+        mbMap.on('click', e => {
+          if (!picking) return;
+          const f = mbMap.queryRenderedFeatures(e.point, { layers: ['pins-icon', 'pins-circle'] })[0];
+          if (f) planFromStop(route[Number(f.properties.idx)], 'point');
+          else planFrom(e.lngLat.lng, e.lngLat.lat, '地图上选的位置', 0, 'point');
+        });
         mbMap.on('zoom', () => {
           $('z-label').textContent = `缩放级别 ${mbMap.getZoom().toFixed(1)}`;
         });
@@ -1672,6 +1686,7 @@ Sync.boot(() => {
     return { acc: 'car', why: '' };
   }
   function accessOf(it) {
+    if (it[0] < 0) return 'car';   // the chosen starting spot
     const o = state._acc[it[9]];
     return ACC[o] ? o : autoAccess(it).acc;
   }
@@ -1849,7 +1864,8 @@ Sync.boot(() => {
       : `<p class="tip">${det.failed ? '实景图读取失败，请检查网络。' : '这个点没有实景图。'}${det.video ? '游民原页有视频。' : ''}</p>`;
     return { photos, html: `${photosHtml}
       <p class="desc">${r[5] ? clueHtml(r[5]) : '没有文字说明，请看图或到游民查看。'}</p>
-      <a class="alt" href="${E(gsUrl(r[1], r[0]))}" target="_blank" rel="noopener">在游民看评论和视频</a>` };
+      <div class="two"><button type="button" class="alt" data-plan>${ic('flag')}从这里重排</button>
+        <a class="alt" href="${E(gsUrl(r[1], r[0]))}" target="_blank" rel="noopener">看评论和视频</a></div>` };
   }
   const photoGrid = list => `<div class="photos${list.length === 1 ? ' one' : ''}">${list.map((p, i) => `<button type="button" data-pidx="${i}" aria-label="放大第 ${i + 1} 张">
     <img src="${E(p.thumb || p.url)}" referrerpolicy="no-referrer" alt="实景图 ${i + 1}" loading="lazy" onerror="if(this.src.includes('/origin_'))this.src=this.src.replace('/origin_','/tiny_')"></button>`).join('')}</div>`;
@@ -1857,11 +1873,11 @@ Sync.boot(() => {
   // "顺路可看": reference points along the way to the next stop
   function discoveryHtml() {
     if (!HAS_GS || !gsShow || !gsOn.size || !route[curIdx]) return '';
-    const next = nextTodo(), last = next < 0;
-    const coords = last ? [[route[curIdx][5], route[curIdx][6]]] : legCoordsLngLat(curIdx, next);
+    const way = legHere(), last = !way;
+    const coords = way || [[route[curIdx][5], route[curIdx][6]]];
     const found = discoveriesNear(coords, last ? 400 : 240, 14);
     if (!found.length) return '';
-    return `<section class="sec"><h3>${last ? '这一站附近可以看看' : '去下一站的路上可以顺便看'}</h3>
+    return `<section class="sec"><h3>${last ? '这一站附近可以看看' : '去这一站的路上可以顺便看'}</h3>
       <div>${found.map(({ r, d, along }) => `<button type="button" class="find" data-disc="${r[0]}"><span class="tile" style="--c:var(--find);--s:38px">${iconHtml(r[1], 24)}</span>
         <span>${E(r[2])}${r[2] !== gsCatName(r[1]) ? `<br><small class="sub">${E(gsCatName(r[1]))}</small>` : ''}</span>
         <em>${last ? fmtM(d * UNIT_M) : `离路 ${fmtM(d * UNIT_M)}`}</em></button>`).join('')}</div></section>`;
@@ -1871,14 +1887,15 @@ Sync.boot(() => {
   let route = [], legPaths = [], segments = [];
   let legBetween = () => null;   // (from, to) route indexes: the way between any two stops, set by the solver
   let lastStop = null;           // the stop most recently completed or skipped; if completed it stays on the map, so a mis-tap can be taken back
+  // Where a route planned "from here" begins: idx = its first stop (completed stops are listed before it),
+  // item / leg = the chosen spot and the way to that stop, when the spot is not itself a stop
+  const NO_PLAN = { idx: 0, item: null, leg: null };
+  let plan = NO_PLAN, startSerial = 0, afterPlan = null;
+  const fromHere = () => (startMode === 'current' || startMode === 'point') && Array.isArray(state._from) ? state._from : null;
   let prunedCount = 0, curIdx = 0, listTab = 'list';
   let excludedItems = [], pendingFocusId = null;
 
-  function pickStartIndex(pts, mode, forcedId) {
-    if (mode === 'current' && forcedId) {
-      const idx = pts.findIndex(p => p[0] === forcedId);
-      if (idx >= 0) return idx;
-    }
+  function pickStartIndex(pts, mode) {
     let best = 0, bestS = Infinity;
     for (let i = 0; i < pts.length; i++) {
       const x = pts[i][5], y = pts[i][6];
@@ -2167,11 +2184,19 @@ Sync.boot(() => {
     mask.classList.add('show');
     setTimeout(() => {
       const t0 = performance.now();
-      const forcedId = route[curIdx] ? route[curIdx][0] : null;
       const selected = ALL_ITEMS.filter(inSelectedCats);
       let pool = selected.filter(it => accOn.has(accessOf(it)));
       excludedItems = selected.filter(it => !accOn.has(accessOf(it)));
-      prunedCount = 0;
+      prunedCount = 0; plan = NO_PLAN;
+      // Planned from a chosen spot: what was already completed then is listed first and left out of the search.
+      // Stops completed since stay in, so a reload gives the same order again.
+      const from = fromHere(), prefix = [];
+      if (from && pool.length) {
+        const before = new Map(from[4].map((id, k) => [id, k])), isPrefix = it => before.has(it[0]) && isDone(it);
+        prefix.push(...pool.filter(isPrefix).sort((a, b) => before.get(a[0]) - before.get(b[0])));
+        pool = pool.filter(it => !isPrefix(it));
+        if (!pool.some(it => it[0] === from[3])) pool.push([--startSerial, 0, '', '', from[2], from[0], from[1], '', '', '_start']);
+      }
       if (!pool.length) {
         route = []; legPaths = []; segments = [];
         mask.classList.remove('show');
@@ -2229,17 +2254,18 @@ Sync.boot(() => {
       if (pruneEnabled) {
         const dFnAll = (i, j) => fullMat[i * fullN + j];
         const anchors = [];
-        for (let i = 0; i < pool.length; i++) if (!CAT_MAP.get(pool[i][2]).prunable) anchors.push(i);
+        for (let i = 0; i < pool.length; i++) if (pool[i][0] > 0 && !CAT_MAP.get(pool[i][2]).prunable) anchors.push(i);
         const keepMask = new Uint8Array(pool.length); keepMask.fill(1);
         for (const catKey of activeCats) {
           const def = CAT_MAP.get(catKey);
           if (!def || !def.prunable) continue;
           const idxs = [];
           for (let i = 0; i < pool.length; i++) if (pool[i][2] === catKey) idxs.push(i);
-          if (idxs.length <= def.target) continue;
+          const before = prefix.filter(it => it[2] === catKey).length;
+          if (idxs.length + before <= def.target) continue;
           const doneIdxs = idxs.filter(i => isDone(pool[i]));
           const todoIdxs = idxs.filter(i => !isDone(pool[i]));
-          const needTodo = Math.max(0, def.target - doneIdxs.length);
+          const needTodo = Math.max(0, def.target - before - doneIdxs.length);
           if (todoIdxs.length <= needTodo) continue;
           const scored = todoIdxs.map(i => {
             let score = 0;
@@ -2259,6 +2285,7 @@ Sync.boot(() => {
               }
               score = (d1 + d2 + d3) / 3;
             }
+            if (from && pool[i][0] === from[3]) score = -1;   // never drop the stop we start at
             return { i, score };
           });
           scored.sort((a, b) => a.score - b.score);
@@ -2276,7 +2303,7 @@ Sync.boot(() => {
         for (let a = 0; a < n; a++) { const ra = keepIdx[a] * fullN, oa = a * n; for (let b = 0; b < n; b++) M[oa + b] = fullMat[ra + keepIdx[b]]; }
       }
       const dist = (i, j) => M[i * n + j];
-      const start = pickStartIndex(pool, startMode, forcedId);
+      const start = from ? pool.findIndex(it => it[0] < 0 || it[0] === from[3]) : pickStartIndex(pool, startMode);
       const used = new Uint8Array(n); let order = [start]; used[start] = 1;
       for (let step = 1; step < n; step++) {
         const cur = order[step - 1];
@@ -2313,7 +2340,7 @@ Sync.boot(() => {
         return astarFine(a[5], a[6], b[5], b[6], needsHeli(a, b) || sameHouse(a, b) ? 'heli' : travelMode);
       };
       const legOf = (i, j) => {
-        const key = i * n + j;
+        const key = i * 8192 + j;
         if (legCache.has(key)) return legCache.get(key);
         const a = pool[i], b = pool[j];
         let leg = directLeg(i, j);
@@ -2348,11 +2375,14 @@ Sync.boot(() => {
       }
       order = orderInsideHouses(collectOnTheWay(bestOrder, pool, legOf), pool, legOf);
 
-      route = order.map(i => pool[i]);
-      const placed = order;
+      const spot = pool[order[0]][0] < 0 ? order.shift() : -1;
+      const placed = [...prefix.map((it, k) => n + k), ...order];
+      for (const it of prefix) { pool.push(it); mates.push([]); }
+      plan = { idx: prefix.length, item: spot >= 0 ? pool[spot] : null, leg: spot >= 0 && order.length ? legOf(spot, order[0]) : null };
+      route = placed.map(i => pool[i]);
       legBetween = (i, j) => legOf(placed[i], placed[j]);
-      legPaths = [];
-      for (let k = 1; k < n; k++) legPaths.push(legOf(order[k - 1], order[k]));
+      legPaths = [];   // ways between stops completed before this plan are only worked out when shown
+      for (let k = 1; k < placed.length; k++) legPaths.push(k > prefix.length ? legOf(placed[k - 1], placed[k]) : null);
 
       buildSegments();
       updateCatDropdown();
@@ -2369,6 +2399,7 @@ Sync.boot(() => {
       $('loading-sub').textContent = `上次用了 ${((performance.now() - t0) / 1000).toFixed(1)} 秒`;
       mask.classList.remove('show');
       renderAll(fly);
+      if (afterPlan) { const f = afterPlan; afterPlan = null; f(); }
     }, 25);
   }
 
@@ -2405,9 +2436,10 @@ Sync.boot(() => {
   }
 
   function legBearingAndDist(idx, from = idx - 1) {
-    const lp = idx >= 0 && from >= 0 ? legAt(from, idx) : null;
+    const first = idx === plan.idx && from < idx && (plan.item || idx > 0);   // reached from the chosen spot, not from the stop listed before
+    const lp = first ? plan.leg : idx >= 0 && from >= 0 ? legAt(from, idx) : null;
     if (!lp) return { dir: '从这里出发', distText: '', badge: '', roadM: 0 };
-    const a = route[from], b = route[idx];
+    const a = first ? plan.item : route[from], b = route[idx];
     const dx = b[5] - a[5], dy = b[6] - a[6];
     const euclidM = Math.hypot(dx, dy) * 15000;
     const roadM = Math.max(20, Math.round(lp.cells * CELL_METERS / 10) * 10);
@@ -2439,9 +2471,9 @@ Sync.boot(() => {
   }
 
   // ==================== SYNC MAP LAYERS (VECTOR + FALLBACK) ====================
-  const legAt = (i, j) => j === i + 1 ? legPaths[i] : legBetween(i, j);
-  function legCoordsLngLat(i, j = i + 1) {
-    const a = route[i], b = route[j], lp = legAt(i, j);
+  const legAt = (i, j) => (j === i + 1 && legPaths[i]) || legBetween(i, j);
+  const legCoordsLngLat = (i, j = i + 1) => lineLngLat(route[i], route[j], legAt(i, j));
+  function lineLngLat(a, b, lp) {
     const coords = [[a[5], a[6]]];
     if (lp && lp.world && lp.pts) {
       for (let k = 1; k < lp.pts.length - 1; k++) coords.push(worldToLngLat(lp.pts[k][0], lp.pts[k][1]));
@@ -2470,7 +2502,7 @@ Sync.boot(() => {
   function trailIdx() {
     const k = lastStop ? route.indexOf(lastStop) : -1;
     if (k >= 0 && k !== curIdx && isDone(lastStop)) return k;
-    for (let i = (k >= 0 ? Math.min(k, curIdx) : curIdx) - 1; i >= 0; i--) if (isDone(route[i])) return i;
+    for (let i = (k >= 0 ? Math.min(k, curIdx) : curIdx) - 1; i >= (curIdx >= plan.idx ? plan.idx : 0); i--) if (isDone(route[i])) return i;
     return -1;
   }
   // The stop before the current one as the map shows it: completed stops further back are skipped over
@@ -2479,20 +2511,35 @@ Sync.boot(() => {
     for (let i = curIdx - 1; i >= 0; i--) if (i === t || !isDone(route[i])) return i;
     return curIdx - 1;
   }
-  // What the map draws. Completed stops and lines are left out, except the last one walked
+  // Where the player sets out from to reach the current stop: the stop before it, or the one just completed
+  // when the route went back to an earlier stop that had been skipped
+  function fromIdx() {
+    const t = trailIdx();
+    return t > curIdx && !isDone(route[curIdx]) ? t : prevIdx();
+  }
+  // The way to the current stop (drawn bold, and what the map zooms to); null at the very start
+  function legHere() {
+    if (!route[curIdx]) return null;
+    const from = fromIdx();
+    if (curIdx === plan.idx && from < curIdx) return plan.leg ? lineLngLat(plan.item, route[curIdx], plan.leg) : null;
+    return from >= 0 ? legCoordsLngLat(from, curIdx) : null;
+  }
+  // What the map draws. Completed stops and lines are left out, except the last one completed
   function mapRoute() {
     const all = $('opt-show-done').checked, trail = trailIdx(), next = nextTodo();
     const lines = { done: [], todo: [], active: [] };
     if ($('opt-line').checked && route.length > 1) {
-      if (next >= 0) lines.active.push(legCoordsLngLat(curIdx, next));
+      const here = legHere(), from = fromIdx();
+      if (here) lines.active.push(here);
+      if (plan.leg && curIdx !== plan.idx && !isDone(route[plan.idx])) lines.todo.push(lineLngLat(plan.item, route[plan.idx], plan.leg));
       let a = -1;
       for (let b = 0; b < route.length; b++) {
-        if (isDone(route[b]) && b !== curIdx && !(b === trail && trail < curIdx)) continue;
-        if (a >= 0 && a !== curIdx && b !== trail) lines[a === trail ? 'done' : 'todo'].push(legCoordsLngLat(a, b));
+        if (isDone(route[b]) && b !== curIdx) continue;
+        if (a >= 0 && !(a === from && b === curIdx)) lines.todo.push(legCoordsLngLat(a, b));
         a = b;
       }
       if (all) for (let i = 0; i < route.length - 1; i++) {
-        if (i !== curIdx && i !== trail && isDone(route[i]) && (isDone(route[i + 1]) || i + 1 === curIdx)) lines.done.push(legCoordsLngLat(i));
+        if (i + 1 !== plan.idx && !(i === from && i + 1 === curIdx) && isDone(route[i]) && isDone(route[i + 1])) lines.done.push(legCoordsLngLat(i));
       }
     }
     return { all, next, lines, shows: i => all || i === curIdx || i === trail || !isDone(route[i]) };
@@ -2550,6 +2597,13 @@ Sync.boot(() => {
       el.addEventListener('click', ev => { ev.stopPropagation(); selectStep(curIdx, false); });
       curMarker = new window.mapboxgl.Marker({ element: el }).setLngLat([it[5], it[6]]).addTo(mbMap);
     }
+    if (startMarker) { startMarker.remove(); startMarker = null; }
+    if (plan.item && route[plan.idx] && !isDone(route[plan.idx])) {
+      const el = document.createElement('div');
+      el.className = 'mb-beacon start'; el.title = `起点：${plan.item[4]}`;
+      el.innerHTML = `${ic('flag')}<span class="mb-lbl">起点</span>`;
+      startMarker = new window.mapboxgl.Marker({ element: el }).setLngLat([plan.item[5], plan.item[6]]).addTo(mbMap);
+    }
     if (route[next]) {
       const it = route[next];
       const el = document.createElement('div');
@@ -2561,9 +2615,15 @@ Sync.boot(() => {
     }
 
     if (flyToCur && route[curIdx]) {
-      const it = route[curIdx];
-      const z = mbMap.getZoom();
-      mbMap.easeTo({ center: [it[5], it[6]], zoom: z < 13.5 ? 15.4 : z, offset: mapOffset(), duration: 420 });
+      // Show the whole way from the last stop: close up for a short hop, zoomed out for a long one
+      const it = route[curIdx], box = new window.mapboxgl.LngLatBounds([it[5], it[6]], [it[5], it[6]]);
+      for (const c of legHere() || []) box.extend(c);
+      const pad = mapPadding();
+      for (const k in pad) pad[k] += sheetMQ.matches ? 26 : 50;   // room for the markers and their labels
+      if (sheetMQ.matches && innerHeight > 740) pad.bottom += 48;       // the progress bar floats there
+      const cam = mbMap.cameraForBounds(box, { padding: pad, maxZoom: 15.4 });
+      if (cam) mbMap.easeTo({ ...cam, duration: 600 });
+      else mbMap.easeTo({ center: [it[5], it[6]], zoom: 14, offset: mapOffset(), duration: 600 });
     }
   }
 
@@ -2590,7 +2650,8 @@ Sync.boot(() => {
       return `${k ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`;
     }).join('')).join('')}" fill="none" stroke="${color}" stroke-width="${w}"/>`;
     svg.innerHTML = fbLine(lines.done, '#4f9d5e', 3) + fbLine(lines.todo, 'rgba(34,211,238,0.75)', 3) + fbLine(lines.active, '#ff3d77', 5);
-    pins.innerHTML = route.map((it, i) => {
+    const sp = plan.item && !isDone(route[plan.idx] || plan.item) ? coordToPx(plan.item[5], plan.item[6]) : null;
+    pins.innerHTML = (sp ? `<i class="fb-pin" title="起点" style="--c:#3b2d4a;width:18px;height:18px;border-width:3px;left:${sp[2].toFixed(2)}%;top:${sp[3].toFixed(2)}%"></i>` : '') + route.map((it, i) => {
       const d = isDone(it);
       if (!shows(i)) return '';
       const cat = CAT_MAP.get(it[2]), acc = accessOf(it);
@@ -2679,11 +2740,11 @@ Sync.boot(() => {
     }
     const doneTotal = route.filter(isDone).length;
     let totalCells = 0;
-    for (const lp of legPaths) if (lp) totalCells += lp.cells;
+    for (const lp of [plan.leg, ...legPaths]) if (lp) totalCells += lp.cells;
     const km = (totalCells * CELL_METERS / 1000).toFixed(1);
     $('p-prog').textContent = `${doneTotal} / ${route.length}`;
     $('p-bar').style.width = (route.length ? doneTotal / route.length * 100 : 0) + '%';
-    $('p-road').textContent = `全程约 ${km} 公里`;
+    $('p-road').textContent = `${fromHere() ? `从“${state._from[2]}”算起` : '全程'}约 ${km} 公里`;
     $('p-pruned').textContent = prunedCount > 0 ? `，已跳过 ${prunedCount} 个偏远点。` : '。';
     const warns = excludedItems.length ? accWarnings() : [], pa = $('p-acc');
     pa.hidden = !warns.length;
@@ -2720,7 +2781,7 @@ Sync.boot(() => {
       $('acts').innerHTML = `<button type="button" class="go" data-act="settings">${ic('gear')}打开设置</button>`;
       return;
     }
-    const it = route[curIdx], cat = CAT_MAP.get(it[2]), done = isDone(it), leg = legBearingAndDist(curIdx, prevIdx()), nx = nextTodo();
+    const it = route[curIdx], cat = CAT_MAP.get(it[2]), done = isDone(it), leg = legBearingAndDist(curIdx, fromIdx()), nx = nextTodo();
     const name = it[4] === taskOf(it)[1] || it[4] === it[3] ? it[3] : it[4];
     $('cockpit').innerHTML = taskHead(tileHtml(it[1], cat.color, 54, cat.icon), taskOf(it)[0], name) + `<div class="where">
       <span>第 <b>${curIdx + 1}</b> 站</span><span><b>${E(leg.dir)}${leg.roadM ? ' ' + fmtM(leg.roadM) : ''}</b></span>
@@ -2835,7 +2896,8 @@ Sync.boot(() => {
         <section class="sec"><h3>这个点怎么到</h3>
           <div class="chips">${ACC_KEYS.map(k => `<button type="button" class="chip${k === acc ? ' on' : ''}" data-setacc="${k}" aria-pressed="${k === acc}">${ACC[k].short}</button>`).join('')}</div>
           <p class="tip">${manual ? `你手动改过，自动判定是${ACC[auto.acc].short}。<button type="button" class="acc-reset" data-setacc="auto">恢复自动</button>` : E(auto.why ? `自动判定：${auto.why}。` : '自动判定，判错了可以在这里改。')}</p></section>
-        <a class="alt" href="${E(url)}" target="_blank" rel="noopener">打开游民原页</a>`;
+        <div class="two"><button type="button" class="alt" data-plan>${ic('flag')}从这里重排</button>
+          <a class="alt" href="${E(url)}" target="_blank" rel="noopener">打开游民原页</a></div>`;
     }
     body._photos = photos;
     body.scrollTop = top; bodyKey = key;
@@ -2843,7 +2905,8 @@ Sync.boot(() => {
   }
   $('scroll-body').addEventListener('click', e => {
     const p = e.target.closest('[data-pidx]'), d = e.target.closest('[data-disc]'), a = e.target.closest('[data-setacc]');
-    if (p) openLightbox($('scroll-body')._photos, Number(p.dataset.pidx));
+    if (e.target.closest('[data-plan]')) { if (peek) planFrom(peek[3], peek[4], peek[2], 0, 'point'); else planFromStop(route[curIdx], 'current'); }
+    else if (p) openLightbox($('scroll-body')._photos, Number(p.dataset.pidx));
     else if (d) { const r = GS_EXTRA.find(x => x[0] === Number(d.dataset.disc)); if (r) showPeek(r, true); }
     else if (a && route[curIdx]) setAccess(route[curIdx], a.dataset.setacc);
   });
@@ -2992,12 +3055,54 @@ Sync.boot(() => {
 
   $('btn-recalc').addEventListener('click', () => {
     if (!activeCats.size) { showToast('至少选一种收集内容'); return; }
-    travelMode = $('travel-mode').value; startMode = $('start-mode').value; pruneEnabled = $('opt-prune').checked;
+    const mode = $('start-mode').value, old = state._from;
+    closeDrawers();
+    if (mode === 'current' && route[curIdx]) { planFromStop(route[curIdx], mode); return; }
+    if (mode === 'point') {
+      if (startMode === 'point' && old) planFrom(old[0], old[1], old[2], old[3], mode); else setPicking(true);
+      return;
+    }
+    startMode = mode; delete state._from; lastStop = null;
+    applySettings();
+    setTimeout(() => computeFullRoute(true, true), 40);
+  });
+
+  // ==================== PLAN FROM HERE ====================
+  function applySettings() {
+    travelMode = $('travel-mode').value; pruneEnabled = $('opt-prune').checked; $('start-mode').value = startMode;
     state._allCats = [...activeCats]; state._routeSets = [...activeCardSets];
     state._allTravel = travelMode; state._allStart = startMode; state._allPrune = pruneEnabled ? 1 : 0;
     save();
-    closeDrawers();
-    setTimeout(() => computeFullRoute(startMode !== 'current', true), 40);
+  }
+  function setPicking(on) {
+    picking = on; $('pick').hidden = !on; document.body.classList.toggle('picking', on);
+    if (!on) return;
+    $('toast').hidden = true; $('layers').hidden = true; closeDrawers(); setSheet(false);
+  }
+  const planFromStop = (it, mode) => planFrom(it[5], it[6], it[4], it[0], mode);
+  // New route over what is ticked and not done yet, starting at the given spot (id: the stop there, or 0)
+  function planFrom(lng, lat, name, id, mode) {
+    setPicking(false);
+    if (!activeCats.size) { showToast('至少选一种收集内容'); return; }
+    if (!ALL_ITEMS.some(it => inSelectedCats(it) && accOn.has(accessOf(it)) && !isDone(it))) { showToast('勾选的内容都做完了'); return; }
+    const old = { mode: startMode, from: state._from, at: route[curIdx] ? route[curIdx][0] : null, last: lastStop };
+    const listed = new Set(route), done = [...route, ...ALL_ITEMS.filter(it => !listed.has(it))].filter(isDone).map(it => it[0]);
+    startMode = mode; state._from = [lng, lat, name, id, done]; lastStop = null;
+    closePeek(); applySettings();
+    afterPlan = () => showToast(`已从“${name}”重排，还有 ${route.filter(it => !isDone(it)).length} 站`, () => {
+      startMode = old.mode; lastStop = old.last; pendingFocusId = old.at;
+      if (old.from) state._from = old.from; else delete state._from;
+      applySettings(); computeFullRoute(true, true);
+    });
+    computeFullRoute(true, true);
+  }
+  $('btn-start').addEventListener('click', () => setPicking(!picking));
+  $('pick-x').addEventListener('click', () => setPicking(false));
+  $('pick-cur').addEventListener('click', () => { if (route[curIdx]) planFromStop(route[curIdx], 'current'); else setPicking(false); });
+  $('fb-map').addEventListener('click', e => {
+    if (!picking) return;
+    const b = $('fb-map').getBoundingClientRect();
+    planFrom(BOUNDS[0] + (e.clientX - b.left) / b.width * (BOUNDS[2] - BOUNDS[0]), BOUNDS[3] - (e.clientY - b.top) / b.height * (BOUNDS[3] - BOUNDS[1]), '地图上选的位置', 0, 'point');
   });
 
   window.addEventListener('keydown', e => {
@@ -3008,10 +3113,11 @@ Sync.boot(() => {
       return;
     }
     if (e.key === 'Escape') {
-      if (drawer) closeDrawers(); else if (!$('layers').hidden) $('btn-layers').click(); else if (peek) selectStep(curIdx, true);
+      if (picking) setPicking(false); else if (drawer) closeDrawers(); else if (!$('layers').hidden) $('btn-layers').click(); else if (peek) selectStep(curIdx, true);
       return;
     }
-    if (drawer || e.target.matches('input,select,textarea')) return;
+    if (picking && e.code === 'Space' && !$('pick').contains(e.target)) e.preventDefault();   // would press 换起点 again
+    if (drawer || picking || e.target.matches('input,select,textarea')) return;
     if (e.code === 'Space') { e.preventDefault(); if (peek) selectStep(curIdx, true); else completeAndNext(); }
     else if (e.code === 'ArrowLeft' && curIdx > 0) { e.preventDefault(); selectStep(prevIdx(), $('opt-follow').checked); }
     else if (e.code === 'ArrowRight' && curIdx < route.length - 1) { e.preventDefault(); selectStep(curIdx + 1, $('opt-follow').checked); }
