@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f1e2b">
+<meta name="theme-color" content="#1a1422">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -16,463 +16,401 @@
 <title>GTA 6 100%全收集 · 超清矢量地图 + 实景图文热评 + 真实路网导航</title>
 <style>
 :root{
-  --bg:#0a141d;--bg2:#0f1e2b;--card:#132535;--card2:#193145;--ink:#edf6fa;--sub:#9ab5c3;--muted:#6d8b9a;
-  --line:#244155;--line2:#335872;--cyan:#22d3ee;--pink:#ff4d94;--gold:#f5b82e;--green:#22c55e;--red:#f87171;--purple:#a78bfa;
-  --shadow:0 8px 28px rgba(0,0,0,.38);
+  --bg:#1a1422;--panel:#251c31;--raise:#32273f;--line:#44364f;--ink:#fdf3ec;--sub:#c3b2c4;
+  --cur:#ff5c8a;--on:#2b0a17;--next:#3cc7b8;--find:#b79bff;--find-on:#1d1038;--done:#7cc58a;--warm:#ffc27a;--red:#ff8f8f;
+  --pin:#1b1226;--shade:0 10px 30px rgba(12,5,20,.45);--gap:16px;--pw:400px;color-scheme:dark
 }
 :root[data-theme="light"]{
-  --bg:#f3f8fa;--bg2:#e8f1f5;--card:#ffffff;--card2:#f0f6f8;--ink:#0f232d;--sub:#496370;--muted:#758e9b;
-  --line:#d2e2e8;--line2:#b5cdd6;--cyan:#0891b2;--pink:#d81b60;--gold:#b45309;--green:#15803d;--red:#dc2626;--purple:#6d28d9;
-  --shadow:0 6px 20px rgba(15,35,45,.08);
+  --bg:#f6e9df;--panel:#fffaf6;--raise:#fbeee5;--line:#e6d1c6;--ink:#2c1a33;--sub:#705b73;
+  --cur:#d92a62;--on:#fff;--next:#0b7f76;--find:#6b46c9;--find-on:#fff;--done:#2f7d45;--warm:#9a5200;--red:#c22b2b;
+  --shade:0 10px 28px rgba(80,35,60,.18);color-scheme:light
 }
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.6 "PingFang SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif}
-body{display:flex;flex-direction:column;height:100vh;overflow:hidden}
-a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 "MiSans","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 button,input,select{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;text-align:inherit;cursor:pointer}
+a{color:var(--next)}
+h1,h2,h3,p{margin:0}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--next);outline-offset:2px}
+.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ci{display:block;flex:none;background-image:url(img/cat-sprite.png);background-repeat:no-repeat}
+.tile{display:grid;place-items:center;flex:none;width:var(--s,44px);height:var(--s,44px);border-radius:calc(var(--s,44px)*.27);background:var(--pin);box-shadow:inset 0 0 0 2px var(--c);font-size:calc(var(--s,44px)*.5);line-height:1}
+.sub{color:var(--sub);font-size:13.5px}
 
-/* Top Bar */
-.topbar{flex:none;background:var(--bg2);border-bottom:1px solid var(--line);padding:7px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;z-index:40}
-.brand{font-weight:900;font-size:15.5px;display:flex;align-items:center;gap:7px;white-space:nowrap}
-.brand span{background:linear-gradient(135deg,var(--pink),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
-.stat-pills{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.pill{font-size:12px;font-weight:800;padding:4px 9px;border-radius:999px;background:var(--card);border:1px solid var(--line);white-space:nowrap}
-.pill b{color:var(--cyan)}
-.pill.ok{border-color:var(--green);background:color-mix(in srgb,var(--green) 14%,var(--card))}
-.pill.ok b{color:var(--green)}
-.top-actions{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.btn{padding:6px 10px;border-radius:9px;border:1px solid var(--line2);background:var(--card);cursor:pointer;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px;transition:.14s;white-space:nowrap}
-.btn:hover{border-color:var(--cyan);background:var(--card2);text-decoration:none}
-.btn.primary{border:0;background:linear-gradient(135deg,var(--pink),#e11d74);color:#fff;font-weight:800}
-.btn.primary:hover{filter:brightness(1.08)}
-.btn.success{border:0;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;font-weight:800}
-.btn.success:hover{filter:brightness(1.08)}
-.btn.cyan{border:0;background:linear-gradient(135deg,#0891b2,#0e7490);color:#fff;font-weight:800}
-.select{padding:5px 9px;border-radius:8px;border:1px solid var(--line2);background:var(--card);font-size:12.5px;font-weight:700}
-
-/* Config Drawer */
-.config-bar{flex:none;background:var(--bg2);border-bottom:2px solid var(--line2);padding:12px 14px;display:none;max-height:72vh;overflow:auto;z-index:35}
-.config-bar.open{display:block}
-.cfg-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-.cat-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin-bottom:10px}
-.cat-chip{display:flex;flex-direction:column;gap:2px;padding:7px 9px;border-radius:9px;border:1px solid var(--line);background:var(--card);cursor:pointer;user-select:none;transition:.12s}
-.cat-chip:hover{border-color:var(--cyan)}
-.cat-chip.on{border-color:var(--c,var(--cyan));background:color-mix(in srgb,var(--c,var(--cyan)) 14%,var(--card))}
-.cat-chip .ch{display:flex;align-items:center;justify-content:space-between;gap:4px;font-weight:800;font-size:12.5px}
-.cat-chip .cm{font-size:11px;color:var(--sub);display:flex;justify-content:space-between;gap:4px}
-.cat-chip .chint{font-size:10.5px;color:var(--muted);line-height:1.25}
-details.sub-drawer{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0}
-details.sub-drawer summary{cursor:pointer;font-weight:800;font-size:13px}
-.set-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:8px}
-.set-chip{padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card2);cursor:pointer;font-size:12px;user-select:none}
-.set-chip.on{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,var(--card))}
-.set-chip.skipped{opacity:.55;border-style:dashed}
-.set-chip .sh{display:flex;justify-content:space-between;font-weight:800}
-.set-chip .sn{font-size:10.5px;color:var(--sub)}
-
-/* Main Split Workspace */
-.workspace{display:grid;grid-template-columns:minmax(0,1fr) 480px;grid-template-rows:minmax(0,1fr);flex:1;min-height:0;overflow:hidden}
-.workspace.wide{grid-template-columns:minmax(0,1fr) 360px}
-
-/* Left: HD Vector Map Pane */
-.map-pane{display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden;border-right:1px solid var(--line);background:#267c9b;position:relative}
-.map-toolbar{flex:none;background:var(--card);border-bottom:1px solid var(--line);padding:6px 10px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;z-index:10}
-.chk-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:var(--card2);font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
-.chk-pill input{margin:0;accent-color:var(--cyan)}
-/* Point access (🚗 car / 🚤 boat / 🚁 heli) */
-.acc-group{display:inline-flex;align-items:center;gap:4px;padding-left:6px;border-left:1px solid var(--line)}
-.acc-group .acc-lbl{font-size:11.5px;font-weight:800;color:var(--sub)}
-.chk-pill.acc{border-color:var(--ac)}
-.chk-pill.acc input{accent-color:var(--ac)}
-.chk-pill.acc.off{opacity:.55;border-style:dashed}
-.chk-pill.acc b{color:var(--ac)}
-.pill.warn{border-color:#f59e0b;cursor:pointer}
-.pill.warn b{color:#f59e0b}
-.cp-acc{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:12px;margin:2px 0 8px;color:var(--sub)}
-.acc-sw{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden}
-.acc-sw button{border:0;border-right:1px solid var(--line2);background:var(--card);color:var(--ink);padding:3px 8px;font-size:12px;font-weight:700;cursor:pointer}
-.acc-sw button:last-child{border-right:0}
-.acc-sw button.on{background:var(--ac);color:#fff}
-.acc-why{font-size:11.5px;color:var(--muted)}
-.acc-reset{border:0;background:none;color:var(--cyan);font-size:11.5px;font-weight:700;cursor:pointer;padding:0}
-.acc-tag{font-size:11px;font-weight:800;padding:0 5px;border-radius:6px;border:1px solid currentColor;margin-left:4px}
-.map-host{flex:1;min-height:0;position:relative;overflow:hidden;background:#267c9b}
-#hd-map{position:absolute;inset:0;width:100%;height:100%}
-.mapboxgl-canvas{outline:none}
-
-/* Pulsing HTML markers for Current & Next on HD Mapbox */
-.mb-beacon{display:grid;place-items:center;border-radius:50%;color:#fff;font-weight:900;cursor:pointer;user-select:none}
-.mb-beacon.cur{width:34px;height:34px;background:var(--pink);border:3px solid #fff;font-size:12px;box-shadow:0 0 0 6px rgba(255,77,148,.45),0 4px 14px rgba(0,0,0,.75);animation:pulse 1.5s infinite}
-.mb-beacon.next{width:26px;height:26px;background:#06b6d4;border:2.5px solid #fff;font-size:11px;box-shadow:0 0 0 4px rgba(34,211,238,.4),0 2px 10px rgba(0,0,0,.65)}
-@keyframes pulse{0%,100%{box-shadow:0 0 0 5px rgba(255,77,148,.55),0 4px 14px rgba(0,0,0,.8)}50%{box-shadow:0 0 0 13px rgba(255,77,148,.08),0 4px 14px rgba(0,0,0,.8)}}
-
-.hover-tip{position:absolute;z-index:15;pointer-events:none;background:rgba(10,20,29,.92);color:#fff;padding:5px 9px;border-radius:8px;font-size:12px;font-weight:700;border:1px solid rgba(255,255,255,.22);white-space:nowrap;display:none;transform:translate(-50%,-135%);box-shadow:0 4px 14px rgba(0,0,0,.5)}
-
-/* Offline Fallback Static Map */
-#fallback-view{position:absolute;inset:0;overflow:auto;display:none;padding:10px 10px 44px;background:#1b627d;cursor:grab}
+/* Map: fills the screen, everything else floats on it */
+.map-host{position:fixed;inset:0;overflow:hidden;background:#2b86a8}
+#hd-map{position:absolute;inset:0}
+.mapboxgl-canvas{outline:0}
+.hover-tip{position:absolute;z-index:5;pointer-events:none;display:none;transform:translate(-50%,-135%);padding:5px 11px;border-radius:10px;background:var(--panel);box-shadow:var(--shade);font-size:13.5px;font-weight:700;white-space:nowrap}
+.mb-beacon{display:grid;place-items:center;border-radius:50%;background:var(--pin);color:#fff;cursor:pointer;font-size:18px}
+.mb-beacon.cur{width:46px;height:46px;z-index:4;box-shadow:0 0 0 4px #ff5c8a,0 0 0 9px rgba(255,92,138,.3),0 6px 16px rgba(0,0,0,.5)}
+.mb-beacon.next{width:36px;height:36px;z-index:3;box-shadow:0 0 0 3px #20a599,0 4px 12px rgba(0,0,0,.45)}
+.mb-beacon.peek{width:46px;height:46px;border-radius:13px;z-index:5;box-shadow:0 0 0 4px #9b7bf0,0 0 0 9px rgba(155,123,240,.3)}
+.mb-lbl{position:absolute;top:calc(100% + 9px);left:50%;transform:translateX(-50%);padding:1px 9px;border-radius:99px;background:#c81e55;color:#fff;font-size:12.5px;font-weight:700;line-height:1.5;white-space:nowrap}
+.mb-beacon.next .mb-lbl{background:#0b7f76;top:calc(100% + 5px)}
+.mb-beacon.peek .mb-lbl{background:#6b46c9}
+/* Offline static map, kept clear of the floating panel */
+#fallback-view{position:absolute;inset:0 0 0 calc(var(--pw) + var(--gap));overflow:auto;display:none;padding:10px;cursor:grab}
 #fallback-view.active{display:flex}
-#fb-map{position:relative;flex:none;margin:auto;box-shadow:0 6px 24px rgba(0,0,0,.45);border-radius:6px}
+#fb-map{position:relative;flex:none;margin:auto}
 #fb-map img{width:100%;height:100%;display:block;pointer-events:none;border-radius:6px}
-#fb-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
-#fb-pins{position:absolute;inset:0;z-index:3;pointer-events:none}
-.fb-pin{position:absolute;pointer-events:auto;transform:translate(-50%,-50%);border-radius:50%;border:1.5px solid #fff;background:var(--c,#0ea5e9);width:12px;height:12px;padding:0;cursor:pointer}
-.fb-pin:has(.ci){width:18px;height:18px;display:grid;place-items:center;background:rgba(15,23,42,.55);border-width:1px}
+#fb-svg,#fb-pins{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.fb-pin{position:absolute;pointer-events:auto;transform:translate(-50%,-50%);border-radius:50%;border:1.5px solid #fff;background:var(--c);width:12px;height:12px}
+.fb-pin:has(.ci){width:20px;height:20px;display:grid;place-items:center;background:var(--pin);border-width:1px}
 .fb-pin .ci{pointer-events:none}
-.fb-pin.done{background:#16a34a !important;opacity:.4}
-.fb-pin.cur{width:24px;height:24px;background:var(--pink) !important;border:3px solid #fff;z-index:10}
+.fb-pin.done{opacity:.4}
+.fb-pin.cur{width:28px;height:28px;border:3px solid #ff5c8a;z-index:10}
+.loading-mask{position:fixed;inset:0;z-index:25;display:none;place-content:center;justify-items:center;gap:6px;padding:20px;text-align:center;background:rgba(20,10,28,.72);color:#fff;font-size:17px;font-weight:700}
+.loading-mask.show{display:grid}
+.loading-mask small{font-weight:400;font-size:14px}
 
-.map-legend{position:absolute;left:12px;bottom:10px;z-index:12;background:rgba(10,20,29,.86);backdrop-filter:blur(6px);color:#fff;padding:6px 11px;border-radius:10px;font-size:11.5px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid rgba(255,255,255,.15);pointer-events:none}
-.lg-dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:4px;vertical-align:middle}
-.loading-mask{position:absolute;inset:0;z-index:30;background:rgba(10,20,29,.76);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:#fff;font-weight:800;font-size:15px}
-.loading-mask.show{display:flex}
+/* Task card */
+.panel{position:fixed;z-index:10;left:var(--gap);top:var(--gap);bottom:var(--gap);width:var(--pw);display:flex;flex-direction:column;overflow:hidden;background:var(--panel);border-radius:22px;box-shadow:var(--shade)}
+.ban{padding:18px 18px 12px;display:grid;gap:12px;flex:none}
+.task{display:flex;align-items:center;gap:13px}
+.task h1{font-size:23px;line-height:1.15;font-weight:800}
+.task p{line-height:1.35;margin-top:3px;overflow-wrap:anywhere}
+.peek-note{color:var(--find);font-weight:800;font-size:13.5px}
+.where{display:flex;flex-wrap:wrap;gap:3px 14px;color:var(--sub);font-size:14px}
+.where b{color:var(--ink)}.where .ok{color:var(--done);font-weight:700}.where .warn{color:var(--warm);font-weight:700}
+.acts{padding:0 18px 16px;display:grid;gap:8px;flex:none;border-bottom:1px solid var(--line)}
+.go{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:54px;padding:6px 12px;border-radius:15px;background:var(--cur);color:var(--on);font-weight:800;font-size:17px;text-align:center}
+.go.back{background:var(--find);color:var(--find-on)}
+.go:hover,.alt:hover{filter:brightness(1.07)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.alt{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 12px;border-radius:13px;background:var(--raise);color:var(--ink);font-weight:700;font-size:14.5px;text-decoration:none}
+.alt:disabled{opacity:.4;cursor:default}
+.alt.err{box-shadow:inset 0 0 0 2px var(--red)}
+.body{flex:1;min-height:0;overflow:auto;padding:18px;display:grid;gap:22px;align-content:start;overscroll-behavior:contain}
+.compact .panel{bottom:auto}.compact .body{display:none}.compact .acts{border:0}
+.grab{display:none}
 
-/* Right: Driving Cockpit + Rich Detail + Tabs */
-.side-pane{display:flex;flex-direction:column;height:100%;min-height:0;background:var(--bg);overflow:hidden}
-.cockpit{padding:12px 15px;background:linear-gradient(160deg,var(--card),var(--bg2));border-bottom:2px solid var(--line);flex:none}
-.cp-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:4px}
-.step-tag{font-size:12.5px;font-weight:900;padding:3px 9px;border-radius:999px;background:var(--pink);color:#fff}
-.badge{font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px;border:1px solid var(--line2);background:var(--card2);white-space:nowrap}
-.badge.cyan{border-color:var(--cyan);color:var(--cyan)}
-.badge.gold{border-color:var(--gold);color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--card))}
-.badge.green{border-color:var(--green);color:var(--green);background:color-mix(in srgb,var(--green) 14%,var(--card))}
-.badge.red{border-color:var(--red);color:var(--red);background:color-mix(in srgb,var(--red) 12%,var(--card))}
-.cp-title{margin:2px 0 4px;font-size:18px;font-weight:900;line-height:1.25}
-.cp-navline{font-size:12.5px;color:var(--cyan);font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.cp-btns{display:grid;grid-template-columns:1fr;gap:6px}
-.cp-big-go{padding:10px 14px;font-size:14.5px;border-radius:10px;justify-content:center;width:100%}
-.cp-sub-btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.cp-sub-btns .btn{justify-content:center;padding:6px 8px;font-size:12px}
-.next-preview{margin-top:7px;padding:6px 9px;border-radius:8px;background:color-mix(in srgb,var(--cyan) 9%,var(--card));border:1px dashed color-mix(in srgb,var(--cyan) 45%,var(--line));font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer}
-.next-preview:hover{background:color-mix(in srgb,var(--cyan) 16%,var(--card))}
+/* Details of the stop */
+.sec{display:grid;gap:9px}
+.sec h3{font-size:14.5px;font-weight:800;display:flex;justify-content:space-between;gap:10px}
+.sec h3 a{font-weight:400;font-size:13.5px}
+.photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.photos.one{grid-template-columns:minmax(0,1fr)}
+.photos button{border-radius:13px;overflow:hidden;background:var(--raise);aspect-ratio:16/10;cursor:zoom-in}
+.photos img,.cm-pics img{width:100%;height:100%;object-fit:cover;display:block}
+.desc{font-size:16px;line-height:1.65;overflow-wrap:anywhere}
+mark{background:none;color:var(--warm);font-weight:800}
+.tip{color:var(--sub);font-size:14px}
+.cm{display:grid;gap:13px}
+.cm p{font-size:14.5px;white-space:pre-line;overflow-wrap:anywhere}
+.cm small{color:var(--sub);font-size:13px}
+.cm-pics{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.cm-pics button{width:92px;height:66px;border-radius:9px;overflow:hidden;cursor:zoom-in}
+.find{display:flex;align-items:center;gap:11px;width:100%;min-height:50px;border-radius:12px}
+.find>span:nth-child(2){flex:1;line-height:1.3}
+.find em{font-style:normal;font-size:13px;color:var(--find);font-weight:700;white-space:nowrap}
+.find:hover,.row:hover,.cat:hover{background:var(--raise)}
+.acc-reset{color:var(--next);font-weight:700;min-height:32px}
 
-.tabs{display:flex;border-bottom:1px solid var(--line);background:var(--bg2);flex:none}
-.tab{flex:1;padding:8px 5px;border:0;background:transparent;cursor:pointer;font-weight:800;font-size:12.5px;color:var(--sub);border-bottom:2.5px solid transparent;white-space:nowrap}
-.tab.on{color:var(--ink);border-bottom-color:var(--pink);background:var(--card)}
+/* Next few stops */
+.strip{position:fixed;z-index:9;left:calc(var(--pw) + var(--gap)*2);right:var(--gap);bottom:var(--gap);display:flex;gap:4px;padding:8px;background:var(--panel);border-radius:18px;box-shadow:var(--shade);overflow:hidden}
+.strip:empty{display:none}
+.strip button{flex:1 1 0;display:flex;align-items:center;gap:10px;padding:5px 8px;border-radius:13px;line-height:1.3;font-size:14px;font-weight:700}
+.strip button:first-child,.strip button:hover{background:var(--raise)}
+.strip button>span:last-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.strip small{display:block;font-size:13px;font-weight:400;color:var(--sub)}
 
-.list-tools{padding:7px 10px;border-bottom:1px solid var(--line);background:var(--bg2);display:flex;gap:6px;align-items:center;flex-wrap:wrap;flex:none}
-.search-in{flex:1;min-width:110px;padding:5px 9px;border-radius:8px;border:1px solid var(--line2);background:var(--card);font-size:12.5px}
-.search-in:focus{outline:2px solid var(--cyan);border-color:transparent}
+/* Progress + menus, map controls */
+.hud{position:fixed;z-index:9;top:var(--gap);right:var(--gap);display:flex;align-items:center;gap:2px;padding:4px 5px 4px 16px;background:var(--panel);border-radius:16px;box-shadow:var(--shade);white-space:nowrap}
+.hud .bar{width:110px;margin:0 8px 0 10px}
+.bar{height:6px;border-radius:9px;background:var(--raise);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--done)}
+.ico{display:flex;align-items:center;justify-content:center;gap:7px;min-width:44px;height:44px;padding:0 11px;border-radius:13px;flex:none;font-weight:700;font-size:14.5px;position:relative}
+.ico:hover{background:var(--raise)}
+.ico.warn::after{content:"";position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:50%;background:var(--warm)}
+.ctl{position:fixed;z-index:8;right:var(--gap);bottom:calc(var(--gap) + 92px);display:flex;flex-direction:column;background:var(--panel);border-radius:14px;box-shadow:var(--shade);overflow:hidden}
+.ctl button{width:46px;height:46px;display:grid;place-items:center}
+.ctl button:hover,.ctl button.on{background:var(--raise)}
+.ctl button+button{border-top:1px solid var(--line)}
+.pop{position:fixed;z-index:12;right:calc(var(--gap) + 56px);bottom:calc(var(--gap) + 92px);width:264px;padding:10px 16px;background:var(--panel);border-radius:18px;box-shadow:var(--shade)}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;font-weight:700;cursor:pointer}
+.tog input,.sw{appearance:none;margin:0;width:46px;height:28px;border-radius:99px;background:var(--raise);box-shadow:inset 0 0 0 1px var(--line);flex:none;position:relative;cursor:pointer}
+.tog input::after,.sw::after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;top:3px;left:3px;background:var(--sub);transition:left .12s}
+.tog input:checked,.on>.sw{background:var(--next)}
+.tog input:checked::after,.on>.sw::after{left:21px;background:#fff}
+.pop .two{margin:6px 0}
 
-.scroll-body{flex:1;min-height:0;overflow:auto;padding:10px 12px}
+/* Drawers: route list, settings */
+.scrim{position:fixed;inset:0;z-index:29;width:100%;background:rgba(15,6,24,.55)}
+.drawer{position:fixed;z-index:30;top:0;right:0;bottom:0;width:min(560px,100%);display:flex;flex-direction:column;background:var(--panel);box-shadow:var(--shade);padding-top:env(safe-area-inset-top)}
+.drawer>header{display:flex;align-items:center;gap:10px;padding:12px 12px 8px 20px;flex:none}
+.drawer h2{flex:1;font-size:21px}
+.drawer .in{flex:1;min-height:0;overflow:auto;padding:6px 20px 28px;display:grid;gap:26px;align-content:start;overscroll-behavior:contain}
+.drawer>footer{flex:none;padding:12px 20px max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.seg{display:flex;margin:0 20px 10px;padding:4px;border-radius:13px;background:var(--raise);flex:none}
+.seg button{flex:1;min-height:40px;border-radius:10px;text-align:center;font-weight:700;color:var(--sub)}
+.seg .on{background:var(--panel);color:var(--ink)}
+.list-tools{display:grid;gap:8px;padding:0 20px 8px;flex:none}
+.list-tools>div{display:flex;gap:12px;align-items:center}
+.list-tools div .field{flex:1;width:auto}.list-tools .tog{flex:none;min-height:44px;white-space:nowrap}
+.field{width:100%;min-height:46px;padding:0 13px;border-radius:13px;border:1px solid var(--line);background:var(--raise);font-size:16px}
+#list-body{gap:0}#list-body.cards{gap:8px}
+.row{display:flex;align-items:center;gap:12px;min-height:60px;border-radius:12px;cursor:pointer;content-visibility:auto;contain-intrinsic-size:auto 60px}
+.row .r-main{flex:1;line-height:1.35;padding:6px 0}
+.row b{font-size:15px}
+.row.cur b{color:var(--cur)}
+.row.done .r-main,.row.done .tile{opacity:.5}
+.r-chk{appearance:none;width:30px;height:30px;margin:0 8px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--sub);flex:none;cursor:pointer}
+.r-chk:checked{background:var(--done) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2312301a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.500l4 4L18 8'/%3E%3C/svg%3E");box-shadow:none}
+.card{display:grid;gap:6px;width:100%;padding:13px 15px;border-radius:15px;background:var(--raise);cursor:pointer}
+.card .top{display:flex;align-items:center;gap:11px}
+.card .top>b{flex:1;line-height:1.3}
+.card .bar{background:var(--line)}
+.card.off{opacity:.55}
+.num{font-weight:800;color:var(--next);white-space:nowrap}.num.ok{color:var(--done)}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;background:var(--raise);font-weight:700;font-size:14.5px;color:var(--sub)}
+.chip:has(.ci){padding-left:8px}
+.chip .ci{background-color:var(--pin);border-radius:7px}
+.chip small{font-weight:400;color:var(--sub)}
+.chip.on{box-shadow:inset 0 0 0 2px var(--next);color:var(--ink)}
+.cat{display:flex;align-items:center;gap:12px;width:100%;min-height:66px;padding:8px 0;border-bottom:1px solid var(--line)}
+.cat>span:nth-child(2){flex:1;line-height:1.35}
+.cat b{display:block}
+details summary{min-height:46px;display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:800;font-size:14.5px;list-style:none}
+details summary::after{content:"";margin-left:auto;width:9px;height:9px;border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(45deg)}
+details[open] summary::after{transform:rotate(-135deg)}
+#p-acc{color:var(--warm);font-size:14px}
 
-/* Rich Guide Panel (Gamersky-style Photos + Text + Comments!) */
-.guide-sec{margin-bottom:14px}
-.guide-sec h4{margin:0 0 8px;font-size:13.5px;font-weight:900;color:var(--sub);display:flex;align-items:center;justify-content:space-between;gap:8px}
-.cp-tip{font-size:12px;color:var(--gold);font-weight:700;margin-bottom:8px;padding:6px 9px;border-radius:8px;background:color-mix(in srgb,var(--gold) 11%,var(--card));border:1px solid color-mix(in srgb,var(--gold) 35%,var(--line))}
-.cp-desc{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--cyan);border-radius:9px;padding:10px 12px;font-size:13.5px;line-height:1.6}
-.cp-desc mark{background:color-mix(in srgb,var(--gold) 30%,transparent);color:var(--ink);font-weight:800;padding:0 3px;border-radius:4px}
-
-.photo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.photo-grid.one{grid-template-columns:1fr}
-.photo-card{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--card2);cursor:zoom-in}
-.photo-card img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;transition:transform .2s}
-.photo-card:hover img{transform:scale(1.03)}
-.photo-card .p-idx{position:absolute;top:6px;left:6px;background:rgba(0,0,0,.68);color:#fff;font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px}
-.photo-card .p-zoom{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.68);color:#fff;font-size:11px;padding:2px 7px;border-radius:6px}
-
-.cmt-item{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 11px;margin-bottom:8px}
-.cmt-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:5px}
-.cmt-author{font-weight:800;color:var(--cyan)}
-.cmt-meta{color:var(--muted);display:flex;gap:8px;align-items:center}
-.cmt-likes{color:var(--pink);font-weight:800}
-.cmt-txt{font-size:13px;line-height:1.55;white-space:pre-line;word-break:break-word}
-.cmt-pics{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
-.cmt-pics img{width:96px;height:72px;object-fit:cover;border-radius:7px;border:1px solid var(--line2);cursor:zoom-in;transition:.15s}
-.cmt-pics img:hover{border-color:var(--cyan);transform:scale(1.04)}
-
-/* Route List & Segment Cards */
-.row{display:flex;align-items:flex-start;gap:8px;padding:7px 9px;border-radius:9px;border:1px solid var(--line);background:var(--card);margin-bottom:5px;cursor:pointer;transition:.12s}
-.row:hover{border-color:var(--line2);background:var(--card2)}
-.row.cur{border-color:var(--pink);background:color-mix(in srgb,var(--pink) 11%,var(--card));box-shadow:0 0 0 1px var(--pink)}
-.row.done{opacity:.55;border-color:color-mix(in srgb,var(--green) 35%,var(--line))}
-.row.done .r-name{text-decoration:line-through}
-.r-num{min-width:34px;height:25px;border-radius:7px;background:var(--card2);border:1px solid var(--line2);font-weight:900;font-size:11.5px;display:grid;place-items:center;flex:none}
-.row.cur .r-num{background:var(--pink);color:#fff;border-color:var(--pink)}
-.row.done .r-num{background:var(--green);color:#fff;border-color:var(--green)}
-.r-chk{width:17px;height:17px;accent-color:var(--green);margin-top:3px;flex:none;cursor:pointer}
-.r-main{flex:1;min-width:0}
-.r-name{font-weight:800;font-size:13px;line-height:1.3;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-.r-sub{font-size:11.5px;color:var(--sub);margin-top:2px;line-height:1.35}
-.cat-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
-/* 游民 category icons (one sprite sheet) */
-.ci{display:inline-block;flex:none;vertical-align:-4px;background-image:url(img/cat-sprite.png);background-repeat:no-repeat}
-/* Discovery layer: catalog picker, "on the way" list, peek card */
-.gs-group{margin:8px 0 2px;font-size:12px;font-weight:900;color:var(--sub)}
-.gs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
-.gs-chip{display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card2);cursor:pointer;font-size:12px;font-weight:700;user-select:none;opacity:.55}
-.gs-chip.on{opacity:1;border-color:var(--cyan);background:color-mix(in srgb,var(--cyan) 12%,var(--card))}
-.gs-chip .n{margin-left:auto;color:var(--muted);font-size:11px}
-.disc-list{display:flex;flex-direction:column;gap:5px}
-.disc-item{display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:9px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:12.5px}
-.disc-item:hover{border-color:var(--cyan);background:var(--card2)}
-.disc-item .dn{font-weight:800;line-height:1.3}
-.disc-item .dm{font-size:11px;color:var(--sub)}
-.disc-item .dd{margin-left:auto;font-size:11px;color:var(--cyan);font-weight:800;white-space:nowrap}
-.peek-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-.peek-head .pt{font-size:16px;font-weight:900;line-height:1.3}
-.peek-back{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
-.badge.peek{border-color:var(--purple);color:var(--purple)}
-
-.seg-card{padding:10px 11px;border-radius:10px;border:1px solid var(--line);background:var(--card);margin-bottom:7px;cursor:pointer;transition:.12s}
-.seg-card:hover{border-color:var(--cyan);background:var(--card2)}
-.seg-card.done{border-color:var(--green);opacity:.72}
-.seg-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;font-size:13px}
-.seg-sub{font-size:11.5px;color:var(--sub);margin-top:3px}
-.seg-bar{height:6px;background:var(--card2);border-radius:999px;margin-top:6px;overflow:hidden}
-.seg-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--green));transition:width .2s}
-
-/* Full-screen Photo Lightbox with prev/next */
-.lightbox{position:fixed;inset:0;z-index:200;background:rgba(4,9,15,.94);display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px}
-.lightbox.open{display:flex}
-.lightbox img{max-width:92vw;max-height:80vh;border-radius:10px;box-shadow:0 12px 48px rgba(0,0,0,.8);object-fit:contain}
-.lb-bar{display:flex;align-items:center;gap:12px;color:#fff;font-size:14px;font-weight:700}
-.lb-btn{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-weight:800}
-.lb-btn:hover{background:rgba(255,255,255,.28)}
-.lb-close{position:fixed;top:16px;right:20px;width:42px;height:42px;padding:0;font-size:20px;display:grid;place-items:center}
-
-/* ==================== RESPONSIVE: phones / tablets, portrait / landscape ==================== */
-body{height:100vh;height:100dvh;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
-.topbar{padding-top:max(7px,env(safe-area-inset-top));padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
-.config-bar{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
-.lbl-s,.hint-touch,.sheet-handle,.cfg-close{display:none}
-/* Cloud sync dialog */
-.btn.sync-err{border-color:var(--red)}
-.sync-modal{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
-.sync-modal[hidden]{display:none}
-.sync-card{background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:14px;box-shadow:var(--shadow);width:min(420px,100%);padding:18px;font-size:13.5px;line-height:1.6}
-.sync-card h3{margin:0 0 8px;font-size:16px}
-.sync-card p{margin:6px 0;color:var(--sub)}
-.sync-code{font:800 20px/1.3 ui-monospace,Consolas,monospace;letter-spacing:1px;text-align:center;padding:10px;margin:10px 0;border:1px dashed var(--line2);border-radius:10px;background:var(--bg2);user-select:all;word-break:break-all}
+.toast{position:fixed;z-index:40;left:50%;top:max(16px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;align-items:center;gap:16px;max-width:calc(100vw - 24px);padding:6px 18px;border-radius:13px;background:var(--ink);color:var(--bg);font-weight:700;white-space:nowrap}
+.toast button{min-height:40px;text-decoration:underline}
+.lightbox{position:fixed;inset:0;z-index:200;display:none;place-content:center;justify-items:center;gap:12px;padding:max(16px,env(safe-area-inset-top)) 16px 16px;background:rgba(15,6,24,.95)}
+.lightbox.open{display:grid}
+.lightbox img{max-width:100%;max-height:78vh;border-radius:12px;object-fit:contain}
+.lb-bar{display:flex;align-items:center;justify-content:center;gap:12px;color:#fff}
+.lb-btn{min-width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:rgba(255,255,255,.16);color:#fff;flex:none}
+.lb-close{position:fixed;top:max(14px,env(safe-area-inset-top));right:14px}
+.sync-modal{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:16px;background:rgba(15,6,24,.6)}
+.sync-card{width:min(430px,100%);padding:22px;border-radius:20px;background:var(--panel);box-shadow:var(--shade)}
+.sync-card h3{font-size:19px;margin-bottom:8px}
+.sync-card p{color:var(--sub);margin:6px 0}
+.sync-code{font:800 20px/1.3 ui-monospace,Consolas,monospace;text-align:center;padding:12px;margin:12px 0;border-radius:13px;background:var(--raise);user-select:all;word-break:break-all}
 .sync-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.sync-row .btn{flex:1;justify-content:center}
-.sync-in{flex:2;min-width:0;padding:7px 10px;border-radius:9px;border:1px solid var(--line2);background:var(--bg2);color:var(--ink);font:700 14px ui-monospace,Consolas,monospace}
-.sync-st{font-size:12.5px;color:var(--muted)}
-.sync-st.err{color:var(--red)}
-.topbar::-webkit-scrollbar,.map-toolbar::-webkit-scrollbar{display:none}
+.sync-row .btn{flex:1;min-height:46px;padding:0 14px;border-radius:13px;background:var(--raise);font-weight:700;text-align:center;white-space:nowrap}
+.sync-row .btn.primary{background:var(--cur);color:var(--on)}
+.sync-in{flex:2;min-height:46px;padding:0 12px;border-radius:13px;border:1px solid var(--line);background:var(--raise);font:700 16px ui-monospace,Consolas,monospace}
+.sync-st{font-size:14px;color:var(--sub)}.sync-st.err{color:var(--red)}
+@media (pointer:coarse){.kbd{display:none}}
+.kbd{font-weight:400;font-size:13px;opacity:.75}
 
-/* Touch screens: bigger hit targets, no keyboard hints, no iOS zoom-on-focus */
-@media (pointer:coarse){
-  .btn{min-height:36px}
-  .chk-pill{min-height:34px}
-  .tab{padding:10px 5px}
-  .search-in,.select{font-size:16px}
-  .acc-sw button{padding:6px 10px}
-  .r-chk{width:22px;height:22px}
-  .kbd,.hint-mouse{display:none}
-  .hint-touch{display:inline}
-  .photo-card:hover img{transform:none}
+/* Tablet, small laptop */
+@media (max-width:1280px){.strip button:nth-child(n+4){display:none}}
+@media (max-width:1100px){
+  :root{--pw:340px}
 }
-
-@media (max-width:1280px){
-  .workspace{grid-template-columns:minmax(0,1fr) clamp(340px,36vw,480px)}
-  .cat-grid,.set-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:900px) and (orientation:landscape){.strip{display:none}.ctl,.pop{bottom:var(--gap)}}
+@media (min-width:701px) and (max-width:1100px) and (orientation:portrait){
+  .panel{top:auto;right:var(--gap);width:auto;height:47%;display:grid;grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr)}
+  .ban{grid-area:1/1}.acts{grid-area:2/1;border:0}.body{grid-area:1/2/4/3;border-left:1px solid var(--line)}
+  .strip{grid-area:3/1;position:static;flex-direction:column;padding:4px 10px 10px;border-top:1px solid var(--line);border-radius:0;box-shadow:none}
+  .strip button{flex:0 0 54px}.strip button:nth-child(4){display:flex}
+  .ctl,.pop{bottom:calc(47% + 30px)}
+  .compact .panel{height:auto;bottom:var(--gap);grid-template:auto auto/minmax(0,1fr) minmax(0,1fr)}.compact .acts{grid-area:1/2;padding-top:18px}.compact .strip{display:none}.compact .ctl,.compact .pop{bottom:170px}
+  #fallback-view{inset:0 0 47% 0}
 }
-
-/* Compact chrome: phones (any orientation) and portrait tablets */
-@media (max-width:700px), (max-height:520px), (max-width:1024px) and (orientation:portrait){
-  .topbar{flex-wrap:nowrap;gap:6px;padding-top:max(5px,env(safe-area-inset-top));padding-bottom:5px;padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right));overflow-x:auto;scrollbar-width:none}
-  .brand{font-size:18px}
-  .brand-txt{display:none}
-  .stat-pills{flex-wrap:nowrap}
-  .stat-pills .pill:not(#p-prog):not(#p-acc){display:none}
-  .top-actions{flex-wrap:nowrap}
-  .lbl{display:none}
-  .lbl-s{display:inline}
-  .map-toolbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:5px 8px}
-  .map-toolbar>*{flex:none}
-  #z-in,#z-out,#btn-wide,#z-label{display:none}
-  .map-legend{display:none}
-  .cfg-close{display:inline-flex}
-  .config-bar.open{position:fixed;left:0;right:0;top:var(--topbar-h,48px);bottom:0;max-height:none;z-index:80;padding-bottom:calc(20px + env(safe-area-inset-bottom));box-shadow:var(--shadow)}
-  .cat-grid,.set-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .config-bar .cfg-row .select{max-width:100%}
-  #btn-recalc{margin-left:0 !important;width:100%;justify-content:center}
-  /* the whole side panel scrolls; tabs stay pinned */
-  .side-pane{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-  .side-pane .scroll-body{flex:none;overflow:visible;min-height:60%}
-  .tabs{position:sticky;top:0;z-index:5}
-  .list-tools{position:sticky;top:41px;z-index:4}
-  .cockpit{padding:9px 12px}
-  .cp-title{font-size:16.5px}
-  .lightbox{padding:12px;padding-top:max(12px,env(safe-area-inset-top))}
-  .lightbox img{max-width:100%;max-height:74vh}
-  .lb-close{top:max(12px,env(safe-area-inset-top));right:12px}
+/* Phone upright: task on top, actions in a sheet at the bottom */
+@media (max-width:700px) and (orientation:portrait){
+  :root{--gap:10px;--sheet:calc(226px + env(safe-area-inset-bottom))}
+  .panel{left:0;right:0;top:auto;bottom:0;width:auto;height:var(--sheet);overflow:visible;border-radius:22px 22px 0 0;transition:height .18s}
+  .panel.drag{transition:none}
+  .ban{position:fixed;left:10px;right:10px;top:max(10px,env(safe-area-inset-top));padding:12px 14px;gap:7px;background:var(--panel);border-radius:20px;box-shadow:var(--shade)}
+  .task h1{font-size:21px}
+  .task p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .grab{display:grid;justify-items:center;gap:3px;width:100%;padding:9px 0 7px;flex:none;color:var(--sub);font-size:13px;text-align:center;touch-action:none}
+  .grab::before{content:"";width:44px;height:5px;border-radius:9px;background:var(--line)}
+  .acts{padding:0 14px 10px;border:0}
+  .strip{position:static;flex:none;padding:0 10px 12px;border-radius:0;box-shadow:none}
+  .strip button:nth-child(n+3){display:none}
+  .strip .tile{--s:38px!important}
+  .body{padding:4px 14px calc(20px + env(safe-area-inset-bottom));visibility:hidden}
+  .up .body,.drag .body{visibility:visible}
+  .hud{top:auto;right:auto;left:10px;bottom:calc(var(--sheet) + 12px);padding-left:14px}
+  .hud .bar,.hud .ico span{display:none}
+  .ctl{bottom:calc(var(--sheet) + 12px)}
+  .ctl .mouse{display:none}
+  .pop{bottom:calc(var(--sheet) + 12px)}
+  .sheet-up .hud,.sheet-up .ctl{display:none}
+  .pop #btn-wide{display:none}
+  #fallback-view{inset:120px 0 calc(226px + env(safe-area-inset-bottom)) 0}
+  .hover-tip{display:none!important}
 }
-
-/* Portrait (phone + tablet): map on top, draggable bottom sheet below */
-@media (max-width:700px) and (orientation:portrait), (max-width:1024px) and (orientation:portrait){
-  .workspace,.workspace.wide{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) var(--sheet-h,48%)}
-  .map-pane{border-right:0}
-  .side-pane{border-top:1px solid var(--line2);border-radius:16px 16px 0 0;box-shadow:0 -6px 22px rgba(0,0,0,.35);padding-bottom:env(safe-area-inset-bottom);position:relative;z-index:20}
-  .sheet-handle{display:flex;position:sticky;top:0;z-index:6;flex-direction:column;align-items:center;gap:1px;padding:6px 0 3px;background:var(--card);cursor:grab;touch-action:none;user-select:none;border-radius:16px 16px 0 0}
-  .sheet-handle i{width:42px;height:5px;border-radius:99px;background:var(--line2)}
-  .sheet-handle span{font-size:10.5px;color:var(--muted);font-weight:700;line-height:1.3}
-  .tabs{top:32px}
-  .list-tools{top:73px}
-  /* toolbar: view controls on row 1, 🚗/🚤/🚁 access switches on their own row */
-  .map-toolbar{flex-wrap:wrap;overflow:visible;gap:4px;row-gap:5px}
-  .map-toolbar .btn{padding:5px 7px}
-  .map-toolbar .chk-pill{padding:4px 6px;gap:3px}
-  .acc-group{flex-basis:100%;border-left:0;padding-left:0;order:10}
-  .acc-group .chk-pill.acc{flex:1;justify-content:center}
-  .workspace.dragging{transition:none}
-}
-
-/* Landscape phones: map left, scrolling panel right */
+/* Phone on its side: one scrolling card on the left */
 @media (max-height:520px) and (orientation:landscape){
-  .workspace,.workspace.wide{grid-template-columns:minmax(0,1fr) clamp(290px,42vw,420px)}
-  .map-pane{padding-left:env(safe-area-inset-left)}
-  .side-pane{padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom)}
-  .cockpit{padding:7px 10px}
-  .cp-title{font-size:15px}
-  .cp-big-go{padding:7px 10px;font-size:13.5px}
-  .next-preview{display:none}
-  /* fade at the right edge hints that the toolbar scrolls sideways */
-  .map-toolbar{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:40px}
+  :root{--gap:8px;--pw:min(340px,46vw)}
+  .panel{display:block;overflow:auto;left:max(8px,env(safe-area-inset-left))}
+  .ban{padding:12px 14px 8px;gap:7px}.acts{padding:0 14px 12px}.body{overflow:visible;padding:14px}
+  .go{min-height:48px}
+  .strip,.ctl .mouse{display:none}
+  .ctl,.pop{bottom:8px}
+  .pop{max-height:calc(100dvh - 16px);overflow:auto}
+  .hud .bar{width:60px}
 }
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.500l5 5L20 6.500"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-fwd" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-skip" viewBox="0 0 24 24"><path d="M5 5l8 7-8 7zM18 5v14"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 5L4 9l4 4M4 9h10a5 5 0 010 10h-4"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.500v5M9 14.500v5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-aim" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M12 9a3 3 0 100 6 3 3 0 000-6z"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4L3 6.500v13L9 17l6 3 6-2.500v-13L15 7zM9 4v13M15 7v13"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></symbol>
+</defs></svg>
 
-<header class="topbar">
-  <div class="brand">🧭 <span class="brand-txt">GTA 6 100%超清矢量路网导航</span></div>
-  <div class="stat-pills">
-    <span class="pill" id="p-prog">路线进度 <b>0 / 0</b></span>
-    <span class="pill" id="p-road">实路总里程 <b>—</b></span>
-    <span class="pill" id="p-pruned">已剪枝省去 <b>0 点</b></span>
-    <span class="pill" id="p-acc" style="display:none"></span>
-  </div>
-  <div class="top-actions">
-    <button class="btn primary" id="btn-toggle-cfg">⚙️<span class="lbl"> 选收集内容 / 剪枝 / 交通</span><span class="lbl-s"> 设置</span></button>
-    <button class="btn" id="btn-theme">☀️<span class="lbl"> 浅色</span></button>
-    <button class="btn" id="btn-export" title="备份进度">💾<span class="lbl"> 备份</span></button>
-    <button class="btn" id="btn-import" title="恢复进度">📂<span class="lbl"> 恢复</span></button>
-    <button class="btn" id="btn-sync" title="进度云同步：多台设备共用一份进度" hidden>☁️<span class="lbl"> 同步</span></button>
-    <input type="file" id="import-file" accept=".json" hidden>
-  </div>
-</header>
-
-<section class="config-bar" id="config-bar">
-  <div class="cfg-row">
-    <b style="font-size:13px">🚀 一键顺路套餐：</b>
-    <button class="btn cfg-close" id="cfg-close" type="button">✕ 收起设置</button>
-    <button class="btn cyan" data-preset="grand">🚗 陆地100%大合集（15套卡+爽窥+火烈鸟+篮球+冥想）</button>
-    <button class="btn" data-preset="cards">🃏 仅 15/18 套收藏卡</button>
-    <button class="btn" data-preset="misc">🦩 非卡片收集包（爽窥+火烈鸟+篮球+杂志+造型+歌单）</button>
-    <button class="btn" data-preset="sea">🚤 水下发现33专项（自动切航海模式）</button>
-    <button class="btn" data-preset="stunt">🚗 陆地特技（飞车+跳伞）</button>
-    <button class="btn" data-preset="crime">💰 差事清图（帮派+珠宝+银行+发薪日）</button>
-  </div>
-  <div class="cat-grid" id="cat-grid"></div>
-  <details class="sub-drawer" id="cards-drawer">
-    <summary>🃏 自定义 15/18 套收藏卡组合（当前已选 <b id="cfg-cards-cnt">15</b> / 18 套 · 默认跳过最散的红心杰克/九幺九/鼠脸侠，点此展开换套）</summary>
-    <div class="set-grid" id="set-grid"></div>
-  </details>
-  <details class="sub-drawer" id="gs-drawer">
-    <summary>🔎 地图「发现」图层：彩蛋 / 保险箱 / 黄盒 / 宝藏 / 改款武器 / 出众载具……（只在地图上显示，不加入路线 · 已选 <b id="gs-on-cnt">0</b> 类 <b id="gs-pt-cnt">0</b> 点）</summary>
-    <div class="cfg-row" style="margin:8px 0 2px">
-      <button class="btn" type="button" data-gspreset="rec">⭐ 推荐组合</button>
-      <button class="btn" type="button" data-gspreset="all">全部</button>
-      <button class="btn" type="button" data-gspreset="none">清空</button>
-      <span style="font-size:11.5px;color:var(--muted)">数据同步自游民星空互动地图；点地图上的图标可看详情和实景图</span>
-    </div>
-    <div id="gs-picker"></div>
-  </details>
-  <div class="cfg-row" style="margin-top:10px;margin-bottom:0;padding-top:10px;border-top:1px solid var(--line)">
-    <label class="chk-pill" style="border-color:var(--gold);color:var(--gold)">
-      <input type="checkbox" id="opt-prune" checked>
-      ✨ 按 100% 最低要求自动剔除偏远可跳过点（火烈鸟弃25、爽窥弃8、篮球弃10）
-    </label>
-    <select class="select" id="travel-mode">
-      <option value="car">🚗 陆路开车模式（自动绕湖、绕河、走实景桥梁！）</option>
-      <option value="boat">🚤 航海/水路模式（沿水域巡航，避开陆地山脉）</option>
-      <option value="heli">🚁 直升机模式（直线飞行，无视河流湖泊）</option>
-    </select>
-    <select class="select" id="start-mode">
-      <option value="sw">🏝️ 西南端礁岛起跑（零英里空军基地 · 推荐）</option>
-      <option value="se">🏖️ 大洋海滩/罪恶东岸起跑</option>
-      <option value="vc">🏙️ 罪恶城市中心起跑</option>
-      <option value="north">⛰️ 最北卡拉加山起跑</option>
-      <option value="west">⚓ 西部盖尔霍恩港起跑</option>
-      <option value="current">📍 从当前选中点起跑重算</option>
-    </select>
-    <button class="btn primary" id="btn-recalc" style="margin-left:auto;padding:7px 16px;font-size:13.5px">🧭 立即计算真实路网最短路线</button>
-  </div>
-</section>
-
-<div class="workspace">
-  <!-- LEFT: RAZOR-SHARP VECTOR HD MAP (GAMERSKY ENGINE) -->
-  <div class="map-pane">
-    <div class="map-toolbar">
-      <button class="btn primary" id="z-reset">🗺️<span class="lbl"> 完整全图</span><span class="lbl-s"> 全图</span></button>
-      <button class="btn cyan" id="z-cur">🎯<span class="lbl"> 街区特写</span><span class="lbl-s"> 当前</span></button>
-      <button class="btn" id="z-in">➕ 放大</button>
-      <button class="btn" id="z-out">➖ 缩小</button>
-      <span class="badge" id="z-label">矢量超清 Z10</span>
-      <label class="chk-pill"><input type="checkbox" id="opt-follow" checked><span class="lbl"> 切站自动飞镜</span><span class="lbl-s"> 跟随</span></label>
-      <label class="chk-pill"><input type="checkbox" id="opt-line" checked><span class="lbl"> 实路连线</span><span class="lbl-s"> 连线</span></label>
-      <label class="chk-pill"><input type="checkbox" id="opt-hide-done"><span class="lbl"> 隐藏已完</span><span class="lbl-s"> 藏已完</span></label>
-      <span class="acc-group" id="acc-group" title="按抵达方式筛选路线里的点位（取消勾选即从路线中剔除，地图上以虚线圈标出）。点位卡片里可手动改归类。"></span>
-      <button class="btn" id="btn-engine" style="margin-left:auto" title="网络断开时可切换离线静态底图">🛰️<span class="lbl"> 矢量超清</span></button>
-      <button class="btn" id="btn-wide">⛶ 大图</button>
-    </div>
-    <div class="map-host">
-      <div id="hd-map"></div>
-      <div class="hover-tip" id="hover-tip"></div>
-      <!-- Offline static fallback -->
-      <div id="fallback-view">
-        <div id="fb-map">
-          <img src="img/map.jpg" alt="离线底图" width="1240" height="1724">
-          <svg id="fb-svg" viewBox="0 0 1240 1724" preserveAspectRatio="none"></svg>
-          <div id="fb-pins"></div>
-        </div>
-      </div>
-    </div>
-    <div class="map-legend">
-      <span><i class="lg-dot" style="background:var(--pink)"></i>当前目标</span>
-      <span><i class="lg-dot" style="background:var(--cyan)"></i>下一站</span>
-      <span><i class="lg-dot" style="background:var(--gold)"></i>金色虚线=实路绕湖过桥</span>
-      <span><i class="lg-dot" style="background:var(--green)"></i>已完成</span>
-      <span style="opacity:.82" class="hint-mouse">滚轮无极缩放(Z9–Z18建筑级) · 拖拽平移 · Space 完成切下一站</span><span style="opacity:.82" class="hint-touch">双指缩放 · 单指拖动 · 点图钉切站</span>
-    </div>
-    <div class="loading-mask" id="loading-mask">
-      <div>🧭 正在基于矢量道路中心线图（区分立交桥上桥下）计算沿马路/高架/过桥最短路线...</div>
-      <div style="font-size:12.5px;opacity:.8" id="loading-sub">首次解码约需 0.8 ~ 1.8 秒（建筑与水体自动避让）</div>
+<div class="map-host">
+  <div id="hd-map"></div>
+  <!-- Offline static fallback -->
+  <div id="fallback-view">
+    <div id="fb-map">
+      <img src="img/map.jpg" alt="离线底图" width="1240" height="1724">
+      <svg id="fb-svg" viewBox="0 0 1240 1724" preserveAspectRatio="none"></svg>
+      <div id="fb-pins"></div>
     </div>
   </div>
-
-  <!-- RIGHT: DRIVING COCKPIT + GAMERSKY-STYLE PHOTOS & COMMENTS + TABS -->
-  <aside class="side-pane" id="side-pane">
-    <div class="sheet-handle" id="sheet-handle" role="button" aria-label="拖动或点击调整面板高度"><i></i><span id="sheet-lbl">上拉展开</span></div>
-    <div class="cockpit" id="cockpit"></div>
-
-    <div class="tabs">
-      <button class="tab on" data-tab="guide">📸<span class="lbl"> 图文&amp;热评</span><span class="lbl-s"> 图文</span> (<span id="tab-cmt-cnt">0</span>)</button>
-      <button class="tab" data-tab="list">📋 顺序 (<span id="tab-list-cnt">0</span>)</button>
-      <button class="tab" data-tab="segs">🛣️ 赛段</button>
-      <button class="tab" data-tab="cats">📊 达标</button>
-    </div>
-
-    <div class="list-tools" id="list-tools" style="display:none">
-      <input type="search" class="search-in" id="q-search" placeholder="🔍 搜序号/名称/街区/密码/船只/直升机...">
-      <select class="select" id="q-cat" style="padding:4px 7px;font-size:12px;max-width:128px">
-        <option value="ALL">全部已选分类</option>
-      </select>
-      <label class="chk-pill"><input type="checkbox" id="q-todo"> 只看未完</label>
-    </div>
-
-    <div class="scroll-body" id="scroll-body"></div>
-  </aside>
+  <div class="hover-tip" id="hover-tip"></div>
 </div>
 
-<!-- Lightbox with multi-photo gallery navigation -->
-<div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
-  <button class="lb-btn lb-close" id="lb-close" aria-label="关闭">✕</button>
-  <img id="lb-img" referrerpolicy="no-referrer" src="" alt="">
+<!-- Task card: what to do now, the big button, details. On phones .ban floats on top and the rest is a sheet -->
+<main class="panel" id="side-pane">
+  <div class="ban" id="cockpit"></div>
+  <button class="grab" id="sheet-handle" type="button" aria-expanded="false"><span id="sheet-lbl">实景图和说明</span></button>
+  <div class="acts" id="acts"></div>
+  <nav class="strip" id="strip" aria-label="接下来几站"></nav>
+  <div class="body" id="scroll-body"></div>
+</main>
+
+<div class="hud">
+  <b id="p-prog">0 / 0</b><div class="bar"><i id="p-bar" style="width:0"></i></div>
+  <button class="ico" id="btn-list" type="button" aria-label="路线清单"><svg class="i"><use href="#i-list"/></svg><span>清单</span></button>
+  <button class="ico" id="btn-toggle-cfg" type="button" aria-label="设置"><svg class="i"><use href="#i-gear"/></svg><span>设置</span></button>
+</div>
+
+<div class="ctl">
+  <button class="mouse" id="z-in" type="button" aria-label="放大" title="放大"><svg class="i"><use href="#i-plus"/></svg></button>
+  <button class="mouse" id="z-out" type="button" aria-label="缩小" title="缩小"><svg class="i"><use href="#i-minus"/></svg></button>
+  <button id="z-cur" type="button" aria-label="回到当前站" title="回到当前站"><svg class="i"><use href="#i-aim"/></svg></button>
+  <button id="z-reset" type="button" aria-label="看全图" title="看全图"><svg class="i"><use href="#i-map"/></svg></button>
+  <button id="btn-layers" type="button" aria-label="地图显示" title="地图显示" aria-expanded="false"><svg class="i"><use href="#i-layers"/></svg></button>
+</div>
+<div class="pop" id="layers" hidden>
+  <label class="tog" id="gs-tog">彩蛋等参考点<input type="checkbox" id="opt-gs"></label>
+  <label class="tog">路线连线<input type="checkbox" id="opt-line" checked></label>
+  <label class="tog">显示已完成的点和线<input type="checkbox" id="opt-show-done"></label>
+  <label class="tog">切站时地图跟随<input type="checkbox" id="opt-follow" checked></label>
+  <div class="two"><button class="alt" id="btn-engine" type="button">离线底图</button><button class="alt" id="btn-wide" type="button">收起详情</button></div>
+  <p class="sub" id="z-label"></p>
+</div>
+
+<button class="scrim" id="scrim" type="button" aria-label="关闭" hidden></button>
+
+<aside class="drawer" id="list-drawer" role="dialog" aria-label="路线清单" hidden>
+  <header><h2>路线清单</h2><button class="ico" type="button" data-close aria-label="关闭"><svg class="i"><use href="#i-x"/></svg></button></header>
+  <div class="seg">
+    <button type="button" class="tab on" data-tab="list">顺序</button>
+    <button type="button" class="tab" data-tab="segs">分段</button>
+    <button type="button" class="tab" data-tab="cats">达标</button>
+  </div>
+  <div class="list-tools" id="list-tools">
+    <input type="search" class="field" id="q-search" placeholder="搜序号、名称、街区、密码">
+    <div><select class="field" id="q-cat" aria-label="按分类筛选"><option value="ALL">全部已选分类</option></select><label class="tog">只看未完<input type="checkbox" id="q-todo"></label></div>
+  </div>
+  <div class="in" id="list-body"></div>
+</aside>
+
+<aside class="drawer" id="config-bar" role="dialog" aria-label="设置" hidden>
+  <header><h2>设置</h2><button class="ico" type="button" data-close aria-label="关闭"><svg class="i"><use href="#i-x"/></svg></button></header>
+  <div class="in">
+    <section class="sec">
+      <h3>我现在能用的交通工具</h3>
+      <div class="chips" id="acc-group"></div>
+      <p class="sub">没选中的工具才能到的点会先移出路线，改动立即生效。</p>
+      <p id="p-acc" hidden></p>
+    </section>
+    <section class="sec">
+      <h3>一键套餐</h3>
+      <div class="chips">
+        <button class="chip" type="button" data-preset="grand">陆地 100% 大合集</button>
+        <button class="chip" type="button" data-preset="cards">只收卡</button>
+        <button class="chip" type="button" data-preset="misc">卡片以外的收集</button>
+        <button class="chip" type="button" data-preset="sea">水下发现 33 处</button>
+        <button class="chip" type="button" data-preset="stunt">飞车和跳伞</button>
+        <button class="chip" type="button" data-preset="crime">帮派、珠宝和银行</button>
+      </div>
+    </section>
+    <section><h3 class="sub">收集哪些</h3><div id="cat-grid"></div>
+      <details id="cards-drawer"><summary>选哪几套收藏卡（已选 <span id="cfg-cards-cnt">15</span> / 18 套）</summary><div class="chips" id="set-grid"></div></details>
+      <label class="tog"><span>跳过偏远的可选点<br><small class="sub" style="font-weight:400">只留 100% 达标需要的数量</small></span><input type="checkbox" id="opt-prune" checked></label>
+    </section>
+    <section class="sec">
+      <h3>怎么排路线</h3>
+      <select class="field" id="travel-mode" aria-label="行驶方式">
+        <option value="car">开车，沿道路和桥走</option>
+        <option value="boat">开船，沿水路走</option>
+        <option value="heli">直升机，全程直线飞</option>
+      </select>
+      <select class="field" id="start-mode" aria-label="从哪里开始">
+        <option value="sw">从西南礁岛出发（推荐）</option>
+        <option value="se">从大洋海滩出发</option>
+        <option value="vc">从罪恶城市中心出发</option>
+        <option value="north">从北部卡拉加山出发</option>
+        <option value="west">从西部盖尔霍恩港出发</option>
+        <option value="current">从当前站出发</option>
+      </select>
+      <p class="sub"><span id="p-road"></span><span id="p-pruned"></span></p>
+    </section>
+    <details id="gs-drawer">
+      <summary>地图上的参考点（已选 <span id="gs-on-cnt">0</span> 类，<span id="gs-pt-cnt">0</span> 个）</summary>
+      <div class="sec">
+        <p class="sub">彩蛋、保险箱、宝藏等，只在地图上显示，不加入路线。</p>
+        <div class="chips">
+          <button class="chip" type="button" data-gspreset="rec">推荐组合</button>
+          <button class="chip" type="button" data-gspreset="all">全部</button>
+          <button class="chip" type="button" data-gspreset="none">清空</button>
+        </div>
+        <div class="sec" id="gs-picker"></div>
+      </div>
+    </details>
+    <section class="sec">
+      <h3>进度与外观</h3>
+      <div class="two">
+        <button class="alt" id="btn-sync" type="button" hidden>多设备同步</button>
+        <button class="alt" id="btn-theme" type="button">切换浅色</button>
+        <button class="alt" id="btn-export" type="button">备份进度</button>
+        <button class="alt" id="btn-import" type="button">恢复进度</button>
+      </div>
+      <input type="file" id="import-file" accept=".json" hidden>
+    </section>
+  </div>
+  <footer><button class="go" id="btn-recalc" type="button">按这些设置重排路线</button></footer>
+</aside>
+
+<div class="toast" id="toast" role="status" hidden><span id="toast-txt"></span><button type="button" id="toast-undo">撤销</button></div>
+
+<div class="loading-mask" id="loading-mask"><div>正在沿真实道路计算最短路线</div><small id="loading-sub">通常要几秒</small></div>
+
+<!-- Photo viewer -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="实景图">
+  <button class="lb-btn lb-close" id="lb-close" type="button" aria-label="关闭"><svg class="i"><use href="#i-x"/></svg></button>
+  <img id="lb-img" referrerpolicy="no-referrer" alt="">
   <div class="lb-bar">
-    <button class="lb-btn" id="lb-prev">⬅ 上一张</button>
+    <button class="lb-btn" id="lb-prev" type="button" aria-label="上一张"><svg class="i"><use href="#i-back"/></svg></button>
     <span id="lb-cap"></span>
-    <button class="lb-btn" id="lb-next">下一张 ➡</button>
+    <button class="lb-btn" id="lb-next" type="button" aria-label="下一张"><svg class="i"><use href="#i-fwd"/></svg></button>
   </div>
 </div>
 
@@ -503,7 +441,17 @@ Sync.boot(() => {
   try { state = JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch (e) { state = {}; }
   const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} Sync.changed(); };
 
+  const ic = n => `<svg class="i"><use href="#i-${n}"/></svg>`;
   const CAT_MAP = new Map(CAT_DEFS.map(c => [c.key, c]));
+  // What the player actually does at a stop, and a short type name for map labels
+  const TASKS = {
+    cards: ['找收藏卡', '收藏卡'], waink: ['用手机扫描', '爽窥'], flamingo: ['打火烈鸟', '火烈鸟'], hoop: ['投进篮筐', '篮球框'],
+    mag: ['找杂志 / 书', '杂志'], style: ['解锁造型', '造型'], med: ['冥想', '冥想'], playlist: ['扫歌单海报', '歌单'],
+    underwater: ['潜水探索', '水下'], jump: ['完成飞车特技', '特技'], base: ['定点跳伞', '跳伞'], gang: ['清理帮派据点', '据点'],
+    jewelry: ['砸抢店铺', '砸抢'], bank: ['抢银行', '银行'], uniq: ['猎杀独特动物', '动物'], drone: ['无人机计时赛', '无人机'],
+    race: ['完成竞速赛', '竞速'], pool_golf: ['打球赢对手', '球类']
+  };
+  const taskOf = it => TASKS[it[2]] || [CAT_MAP.get(it[2]).name, CAT_MAP.get(it[2]).name];
   const MAIN_SET_NAMES = [
     '后院美式狂热','快感歌舞舞者','洛圣都颤栗队',
     '罪恶城火烈鸟队','罪恶城蓝枭队','罪恶城海牛队',
@@ -531,7 +479,7 @@ Sync.boot(() => {
 
   // Theme
   document.documentElement.setAttribute('data-theme', state._theme || 'dark');
-  const syncTheme = () => { $('btn-theme').innerHTML = document.documentElement.getAttribute('data-theme') === 'dark' ? '☀️<span class="lbl"> 浅色</span>' : '🌙<span class="lbl"> 深色</span>'; };
+  const syncTheme = () => { $('btn-theme').textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? '切换浅色' : '切换深色'; };
   syncTheme();
   $('btn-theme').addEventListener('click', () => {
     const n = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
@@ -588,28 +536,28 @@ Sync.boot(() => {
   function renderSync() {
     const b = $('btn-sync');
     b.hidden = !Sync.available;
-    b.classList.toggle('sync-err', !!(Sync.code && Sync.lastErr));
-    b.innerHTML = (Sync.code ? (Sync.lastErr ? '⚠️' : '☁️') : '☁️') + `<span class="lbl"> ${Sync.code ? '已同步' : '同步'}</span>`;
+    b.classList.toggle('err', !!(Sync.code && Sync.lastErr));
+    b.textContent = Sync.code ? (Sync.lastErr ? '同步出错' : '同步已开启') : '多设备同步';
     b.title = Sync.code ? (Sync.lastErr ? `同步出错：${Sync.lastErr}` : `进度云同步已开启（${fmtAgo(Sync.lastOk)}）`) : '进度云同步：多台设备共用一份进度';
     if (!syncModalOpen) return;
-    const st = Sync.lastErr ? `<span class="sync-st err">⚠️ ${E(Sync.lastErr)}，联网后会自动重试</span>` : `<span class="sync-st">✅ ${fmtAgo(Sync.lastOk)}</span>`;
+    const st = Sync.lastErr ? `<span class="sync-st err">${E(Sync.lastErr)}，联网后会自动重试</span>` : `<span class="sync-st">${fmtAgo(Sync.lastOk)}</span>`;
     $('sync-card').innerHTML = Sync.code ? `
-      <h3 id="sync-title">☁️ 进度云同步已开启</h3>
-      <p>在其他设备上打开本站，点 ☁️ 同步，输入下面的同步码即可共用这份进度。也可以把同步链接发到手机上直接打开。</p>
+      <h3 id="sync-title">进度云同步已开启</h3>
+      <p>在其他设备上打开本站，在设置里点“多设备同步”，输入下面的同步码即可共用这份进度。也可以把同步链接发到手机上直接打开。</p>
       <div class="sync-code">${E(Sync.display)}</div>
       <div>${st}</div>
       <div class="sync-row">
-        <button class="btn cyan" id="sync-copy-link" type="button">🔗 复制同步链接</button>
-        <button class="btn" id="sync-copy-code" type="button">📋 复制同步码</button>
+        <button class="btn cyan" id="sync-copy-link" type="button">复制同步链接</button>
+        <button class="btn" id="sync-copy-code" type="button">复制同步码</button>
       </div>
       <div class="sync-row">
-        <button class="btn" id="sync-now" type="button">🔄 立即同步</button>
-        <button class="btn" id="sync-off" type="button">⛔ 本机停止同步</button>
+        <button class="btn" id="sync-now" type="button">立即同步</button>
+        <button class="btn" id="sync-off" type="button">本机停止同步</button>
         <button class="btn" id="sync-close" type="button">关闭</button>
       </div>
-      <p style="font-size:12px;margin-top:12px">同步码就是这份进度的钥匙，别发到公开场合。勾选完成、设置改动都会在几秒内上传；切回页面时会拉取其他设备的改动。</p>`
+      <p style="font-size:13px;margin-top:12px">同步码就是这份进度的钥匙，别发到公开场合。勾选完成、设置改动都会在几秒内上传；切回页面时会拉取其他设备的改动。</p>`
     : `
-      <h3 id="sync-title">☁️ 进度云同步</h3>
+      <h3 id="sync-title">进度云同步</h3>
       <p>进度会保存到这台服务器上。换手机、换电脑时输入同步码就能接着收集，不用再导出、导入备份。</p>
       <div class="sync-row"><button class="btn primary" id="sync-on" type="button">开启同步（上传本机进度）</button></div>
       <p style="margin-top:14px">已经在别的设备开启过？输入那边显示的同步码：</p>
@@ -620,10 +568,10 @@ Sync.boot(() => {
       <div class="sync-st" id="sync-msg"></div>
       <div class="sync-row"><button class="btn" id="sync-close" type="button">关闭</button></div>`;
   }
-  const openSync = () => { syncModalOpen = true; $('sync-modal').hidden = false; renderSync(); };
-  const closeSync = () => { syncModalOpen = false; $('sync-modal').hidden = true; };
+  const openSync = () => { syncModalOpen = true; $('sync-modal').hidden = false; renderSync(); $('sync-close').focus({ preventScroll: true }); };
+  const closeSync = () => { syncModalOpen = false; $('sync-modal').hidden = true; $('btn-sync').focus({ preventScroll: true }); };
   const copyText = (t, btn) => {
-    const done = () => { const o = btn.textContent; btn.textContent = '✅ 已复制'; setTimeout(() => { btn.textContent = o; }, 1500); };
+    const done = () => { const o = btn.textContent; btn.textContent = '已复制'; setTimeout(() => { btn.textContent = o; }, 1500); };
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(done, () => prompt('复制下面的内容：', t));
     else prompt('复制下面的内容：', t);
   };
@@ -640,7 +588,7 @@ Sync.boot(() => {
     else if (id === 'sync-join') {
       const msg = $('sync-msg'); msg.className = 'sync-st'; msg.textContent = '正在关联…';
       try { await Sync.join($('sync-in').value); renderSync(); }
-      catch (err) { msg.className = 'sync-st err'; msg.textContent = '⚠️ ' + (err.message || '关联失败'); }
+      catch (err) { msg.className = 'sync-st err'; msg.textContent = '' + (err.message || '关联失败'); }
     }
   });
   $('sync-modal').addEventListener('keydown', e => {
@@ -1160,6 +1108,44 @@ Sync.boot(() => {
     return snapCache.get(it[0]);
   }
 
+  // Neighbouring stops (same house, across the street) are walked in a straight line instead of being routed
+  // out to the street centerline and back. Returns the walking cost in world units (weighted like any other
+  // off-road stretch), or Infinity if the hop is too long or crosses water / a highway. Somewhat longer hops
+  // count double, i.e. are only walked when the street is a 2x detour, and must not run through a building.
+  const WALK_MAX = 90, WALK_FAR = 160;   // world units (~58 m / ~100 m)
+  function walkCost(ax, ay, bx, by) {
+    const d = Math.hypot(bx - ax, by - ay);
+    if (d > WALK_FAR || waterCellsOnLine(ax, ay, bx, by) || crossesHighway(ax, ay, bx, by)) return Infinity;
+    if (d <= WALK_MAX) return d * RG_OFFROAD_W;
+    return buildingBetween(ax, ay, bx, by, d) ? Infinity : d * 2;
+  }
+  // Building cells on the line, ignoring the houses the two stops themselves are in
+  function buildingBetween(ax, ay, bx, by, d) {
+    for (let t = 32; t < d - 32; t += 6) {
+      const cx = Math.floor((ax + (bx - ax) * t / d - STREET_GRID.bx0) / STREET_GRID.span);
+      const cy = Math.floor((ay + (by - ay) * t / d - STREET_GRID.by0) / STREET_GRID.span);
+      if (fineGrid[cy * FW + cx] === 2) return true;
+    }
+    return false;
+  }
+  function crossesHighway(ax, ay, bx, by) {
+    const g = RG;
+    const c0 = Math.max(0, Math.floor((Math.min(ax, bx) - g.X0) / g.BS)), c1 = Math.min(g.BW - 1, Math.floor((Math.max(ax, bx) - g.X0) / g.BS));
+    const r0 = Math.max(0, Math.floor((Math.min(ay, by) - g.Y0) / g.BS)), r1 = Math.min(g.BH - 1, Math.floor((Math.max(ay, by) - g.Y0) / g.BS));
+    const side = (px, py, qx, qy, x, y) => (qx - px) * (y - py) - (qy - py) * (x - px);
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+      const b = r * g.BW + c;
+      for (let s = g.bCnt[b]; s < g.bCnt[b + 1]; s++) {
+        const i = g.bSeg[s];
+        if (g.ecls[g.segEdge[i]] !== 3) continue;
+        const px = g.px[i], py = g.py[i], qx = g.px[i + 1], qy = g.py[i + 1];
+        if (side(ax, ay, bx, by, px, py) * side(ax, ay, bx, by, qx, qy) <= 0 &&
+            side(px, py, qx, qy, ax, ay) * side(px, py, qx, qy, bx, by) <= 0) return true;
+      }
+    }
+    return false;
+  }
+
   // Replace the coarse pairwise estimates in dMat (cells) with along-road costs for car-reachable stops:
   // one bounded Dijkstra per stop (radius RG_TSP_RADIUS). Pairs farther apart keep the coarse estimate,
   // rescaled by the typical road/coarse ratio so both kinds of entries stay comparable.
@@ -1168,6 +1154,7 @@ Sync.boot(() => {
   function refineDistWithRoads(items, dMat) {
     if (!RG) return;
     const g = RG, N = items.length, S = STREET_GRID.span, R = RG_TSP_RADIUS;
+    const pos = items.map(it => lngLatToWorld(it[5], it[6]));
     const snaps = new Array(N), attach = new Map(), byEdge = new Map();
     const addAttach = (node, i, c) => { let a = attach.get(node); if (!a) attach.set(node, a = []); a.push(i, c); };
     for (let i = 0; i < N; i++) {
@@ -1207,7 +1194,7 @@ Sync.boot(() => {
       }
       for (let j = i + 1; j < N; j++) {
         if (!snaps[j] || best[j] === Infinity) continue;
-        const v = best[j] / S, old = dMat[i * N + j];
+        const v = Math.min(best[j], walkCost(pos[i][0], pos[i][1], pos[j][0], pos[j][1])) / S, old = dMat[i * N + j];
         if (old > 30) ratios.push(v / old);
         dMat[i * N + j] = v; dMat[j * N + i] = v;
         exact[i * N + j] = exact[j * N + i] = 1;
@@ -1232,11 +1219,13 @@ Sync.boot(() => {
     const direct = Math.hypot(bx - ax, by - ay);
     const sa = rgSnap(ax, ay), sb = rgSnap(bx, by);
     if (!sa || !sb) return null;
+    const walk = walkCost(ax, ay, bx, by);
     // Both points sit off-road and closer to each other than to any street: just walk over
-    if (direct < (sa.d + sb.d) * 0.9) return null;
+    if (walk === Infinity && direct < (sa.d + sb.d) * 0.9) return null;
     const g = RG, ca = g.comp[g.eu[sa.k]], cb = g.comp[g.eu[sb.k]];
     if (ca !== cb) return rgIslandHop(ax, ay, bx, by, sa, sb, ca, cb, direct);
     const r = rgRoute(sa, sb);
+    if (walk <= (r ? r.len : 0) + (sa.d + sb.d) * RG_OFFROAD_W) return { cells: direct / STREET_GRID.span, waterSteps: 0, pts: null, walk: true, scaleDiv: 1 };
     if (!r) return null;
     const total = r.len + sa.d + sb.d;
     // Huge detour vs. straight line (e.g. just across a canal with no bridge nearby) -> grid A* decides
@@ -1247,11 +1236,36 @@ Sync.boot(() => {
     return { cells: total / STREET_GRID.span, waterSteps: water * 4, pts, world: true, scaleDiv: 1 };
   }
 
+  // A stop that needs a helicopter is flown to and from in a straight line. For ordering, only hops between two
+  // helicopter stops count as straight flights; getting in or out keeps the ground estimate plus a fixed extra,
+  // so neighbouring helicopter stops are collected in one trip and never serve as a shortcut across the map.
+  const HELI_SWITCH = 60;       // STREET_GRID cells (~0.6 km)
+  const needsHeli = (a, b) => accessOf(a) === 'heli' || accessOf(b) === 'heli';
+  function applyHeliCosts(items, dMat) {
+    const N = items.length, heli = items.map(it => accessOf(it) === 'heli');
+    for (let i = 0; i < N; i++) {
+      if (!heli[i]) continue;
+      const [ax, ay] = lngLatToWorld(items[i][5], items[i][6]);
+      for (let j = 0; j < N; j++) {
+        if (j === i || (heli[j] && j < i)) continue;
+        let v = dMat[i * N + j] + HELI_SWITCH;
+        if (heli[j]) {
+          const [bx, by] = lngLatToWorld(items[j][5], items[j][6]);
+          v = Math.hypot(bx - ax, by - ay) / STREET_GRID.span;
+        }
+        dMat[i * N + j] = v; dMat[j * N + i] = v;
+      }
+    }
+  }
+
   function astarFine(x1, y1, x2, y2, mode) {
     const [sx, sy] = toCell(x1, y1, 1);
     const [tx, ty] = toCell(x2, y2, 1);
     const euclidCells = Math.hypot(tx - sx, ty - sy);
-    if (mode === 'heli' || euclidCells <= 1.5) return { cells: euclidCells, waterSteps: 0, pts: null, scaleDiv: 1 };
+    if (mode === 'heli' || euclidCells <= 1.5) {   // 'heli' = straight line
+      const [ax, ay] = lngLatToWorld(x1, y1), [bx, by] = lngLatToWorld(x2, y2);
+      return { cells: Math.hypot(bx - ax, by - ay) / STREET_GRID.span, waterSteps: 0, pts: null, scaleDiv: 1 };
+    }
     if (mode === 'car') {
       const g = roadGraphLeg(x1, y1, x2, y2);
       if (g) return g;
@@ -1279,9 +1293,10 @@ Sync.boot(() => {
   }
 
   // ==================== GAMERSKY HD VECTOR MAPBOX ENGINE ====================
+  const sheetMQ = matchMedia('(max-width:700px) and (orientation:portrait)');   // phone upright: card = bottom sheet
   let mbMap = null;
   let mbReady = false;
-  let curMarker = null, nextMarker = null;
+  let curMarker = null, nextMarker = null, peekMarker = null;
 
   function initVectorMap() {
     if (!useVectorEngine || !window.mapboxgl) {
@@ -1331,7 +1346,7 @@ Sync.boot(() => {
         const msg = String(ev && ev.error && ev.error.message || '');
         if (!tileErrShown && (/Worker|SecurityError|LMV1|Failed to fetch/i.test(msg))) {
           tileErrShown = true;
-          $('z-label').textContent = '⚠️ 需通过本地服务加载矢量图';
+          $('z-label').textContent = '需通过本地服务加载矢量图';
           if (location.protocol === 'file:') {
             const tip = $('hover-tip');
             tip.style.display = 'block';
@@ -1387,7 +1402,6 @@ Sync.boot(() => {
         mbMap.addSource('pins-src', { type: 'geojson', data: emptyFC });
         mbMap.addSource('pins-off', { type: 'geojson', data: emptyFC });
         mbMap.addSource('gs-extra', { type: 'geojson', data: emptyFC });
-        mbMap.addSource('peek-src', { type: 'geojson', data: emptyFC });
 
         // 🔎 discovery layer (browse only), drawn under the route; icons avoid overlapping each other
         mbMap.addLayer({
@@ -1401,26 +1415,27 @@ Sync.boot(() => {
           },
           paint: { 'icon-opacity': 0.85 }
         });
-        mbMap.addLayer({
-          id: 'peek-ring', type: 'circle', source: 'peek-src',
-          paint: { 'circle-color': '#a855f7', 'circle-opacity': 0.18, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 10, 14, 17, 17, 22],
-                   'circle-stroke-color': '#c084fc', 'circle-stroke-width': 3 }
+        // white casing keeps the route readable on land, water and roads alike
+        const casing = (id, source, w0, w1) => mbMap.addLayer({
+          id, type: 'line', source, layout: { 'line-cap': 'round', 'line-join': 'round' },
+          paint: { 'line-color': '#ffffff', 'line-opacity': 0.85, 'line-width': ['interpolate', ['linear'], ['zoom'], 9, w0, 15, w1] }
         });
-
+        casing('route-todo-case', 'route-todo', 3.4, 7.5);
         mbMap.addLayer({
           id: 'route-done-line', type: 'line', source: 'route-done',
           layout: { 'line-cap': 'round', 'line-join': 'round' },
-          paint: { 'line-color': '#22c55e', 'line-opacity': 0.42, 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 2, 15, 4] }
+          paint: { 'line-color': '#4f9d5e', 'line-opacity': 0.75, 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 2, 15, 4] }
         });
         mbMap.addLayer({
           id: 'route-todo-line', type: 'line', source: 'route-todo',
           layout: { 'line-cap': 'round', 'line-join': 'round' },
-          paint: { 'line-color': '#22d3ee', 'line-opacity': 0.78, 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 2.2, 15, 4.5] }
+          paint: { 'line-color': '#1c8f9c', 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 2.2, 15, 4.5] }
         });
+        casing('route-active-case', 'route-active', 6, 10.5);
         mbMap.addLayer({
           id: 'route-active-line', type: 'line', source: 'route-active',
           layout: { 'line-cap': 'round', 'line-join': 'round' },
-          paint: { 'line-color': '#f5b82e', 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 4, 15, 6.5], 'line-dasharray': [2.2, 1.5] }
+          paint: { 'line-color': '#ff3d77', 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 4, 15, 7] }
         });
 
         // 3a. Points excluded by the 🚗/🚤/🚁 access filter: hollow rings, not numbered
@@ -1494,7 +1509,7 @@ Sync.boot(() => {
           const f = e.features && e.features[0];
           if (!f || routeHit(e)) return;
           const r = GS_EXTRA[f.properties.k];
-          showTip(e, `🔎 ${r[2] === gsCatName(r[1]) ? r[2] : gsCatName(r[1]) + '：' + r[2]}（参考点，不在路线中，点击查看）`);
+          showTip(e, `${r[2] === gsCatName(r[1]) ? r[2] : gsCatName(r[1]) + '：' + r[2]}（参考点，不在路线中，点击查看）`);
         });
         mbMap.on('click', 'extra-icon', e => {
           const f = e.features && e.features[0];
@@ -1523,7 +1538,7 @@ Sync.boot(() => {
           const f = e.features && e.features[0];
           if (!f) return;
           const p = f.properties;
-          tip.textContent = `未加入路线（${ACC[p.acc].icon}${ACC[p.acc].name}）：${p.emo} ${p.name}（${p.area}）· 勾选工具栏「${ACC[p.acc].icon}」即可加入`;
+          tip.textContent = `未加入路线（${ACC[p.acc].icon}${ACC[p.acc].name}）：${p.emo} ${p.name}（${p.area}）· 在设置里选中${ACC[p.acc].short}即可加入`;
           tip.style.left = e.point.x + 'px';
           tip.style.top = e.point.y + 'px';
           tip.style.display = 'block';
@@ -1533,12 +1548,12 @@ Sync.boot(() => {
           if (f) { tip.style.display = 'none'; selectStep(Number(f.properties.idx), false); }
         }));
         mbMap.on('zoom', () => {
-          $('z-label').textContent = `矢量超清 Z${mbMap.getZoom().toFixed(1)}`;
+          $('z-label').textContent = `缩放级别 ${mbMap.getZoom().toFixed(1)}`;
         });
 
         // Fit whole Leonida cleanly on startup
-        mbMap.fitBounds([[-0.96, 0.335], [-0.465, 1.015]], { padding: 24, duration: 0 });
-        syncVectorMapLayers(false);
+        mbMap.fitBounds(ALL_BOUNDS, { padding: mapPadding(), duration: 0 });
+        syncVectorMapLayers(route.length > 0);
         loadSpriteIntoMap(() => { gsLayerKey = ''; syncVectorMapLayers(false); });
       });
     } catch (e) {
@@ -1550,7 +1565,7 @@ Sync.boot(() => {
     useVectorEngine = false;
     $('hd-map').style.display = 'none';
     $('fallback-view').classList.add('active');
-    $('btn-engine').innerHTML = '🖼️<span class="lbl"> 离线底图</span>';
+    $('btn-engine').textContent = '矢量地图';
     applyFbSize();
     renderFallbackMap(false);
   }
@@ -1559,14 +1574,14 @@ Sync.boot(() => {
     useVectorEngine = true;
     $('fallback-view').classList.remove('active');
     $('hd-map').style.display = 'block';
-    $('btn-engine').innerHTML = '🛰️<span class="lbl"> 矢量超清</span>';
+    $('btn-engine').textContent = '离线底图';
     if (!mbMap) initVectorMap();
     else { mbMap.resize(); syncVectorMapLayers(false); }
   }
   $('btn-engine').addEventListener('click', () => useVectorEngine ? switchToFallback() : switchToVector());
 
   // ==================== POINT ACCESS: 🚗 car / 🚤 boat / 🚁 heli ====================
-  // Auto rule: underwater category -> boat; guide/comments say "only by helicopter" -> heli;
+  // Auto rule: underwater category -> boat; guide/comments say "only by helicopter", or inside a prison (HELI_ZONES) -> heli;
   // point on open water, or on an island with no bridge to the main road network -> boat; else car.
   // The user can override any point from its cockpit card (stored in state._acc).
   const ACC = {
@@ -1576,6 +1591,8 @@ Sync.boot(() => {
   };
   const ACC_KEYS = ['car', 'boat', 'heli'];
   const HELI_ONLY_RE = /(?<!不)(只能|需要|必须)(开|坐|用|乘|驾驶)?直升(飞)?机|没有?路[^。！\n]{0,12}直升(飞)?机/;
+  // Guarded compounds entered by helicopter unless the user overrides the point: [name, x0, y0, x1, y1] in world units
+  const HELI_ZONES = [['哈姆雷特惩教所（监狱）', 13300, 19080, 13800, 19360]];
   if (!state._acc || typeof state._acc !== 'object') state._acc = {};
   let accOn = new Set((Array.isArray(state._accOn) && state._accOn.length ? state._accOn : ACC_KEYS).filter(k => ACC[k]));
   if (!accOn.size) accOn = new Set(ACC_KEYS);
@@ -1624,8 +1641,10 @@ Sync.boot(() => {
     const rich = (typeof RICH_DATA !== 'undefined' && RICH_DATA[it[0]]) || {};
     const txt = [it[7] || '', ...(rich.c || []).map(c => c[3] || '')].join('\n');
     if (HELI_ONLY_RE.test(txt)) return { acc: 'heli', why: '攻略/评论注明只能直升机抵达' };
-    if (!landLab) buildLandLabels();
     const [wx, wy] = lngLatToWorld(it[5], it[6]);
+    const zone = HELI_ZONES.find(z => wx >= z[1] && wy >= z[2] && wx <= z[3] && wy <= z[4]);
+    if (zone) return { acc: 'heli', why: `位于${zone[0]}内，默认乘直升机进入` };
+    if (!landLab) buildLandLabels();
     const cx = Math.floor((wx - STREET_GRID.bx0) / STREET_GRID.span), cy = Math.floor((wy - STREET_GRID.by0) / STREET_GRID.span);
     if (cx < 1 || cy < 1 || cx >= FW - 1 || cy >= FH - 1) return { acc: 'car', why: '' };
     let wet = 0;
@@ -1672,7 +1691,6 @@ Sync.boot(() => {
   let gsShow = state._gsShow !== undefined ? !!state._gsShow : true;
   let spriteReady = false;
   let gsWorld = null;               // lazily: world coords of GS_EXTRA
-  let peekSheetFrom = null;         // phone sheet size to restore when leaving the peek card
   let peek = null;                  // GS_EXTRA row shown in the side panel instead of the current stop
   const gsCountOn = () => HAS_GS ? GS_EXTRA.reduce((n, r) => n + (gsOn.has(r[1]) ? 1 : 0), 0) : 0;
   const gsUrl = (cid, id) => `https://www.gamersky.com/tools/map/gta6/?mapId=261&landmarkCatalogId=${cid}&landmarkId=${id}`;
@@ -1746,25 +1764,18 @@ Sync.boot(() => {
     return p;
   }
 
-  // Leave the reference-point card: back to the current stop, phone sheet back to its earlier size
-  function closePeek() {
-    if (!peek) return;
-    peek = null;
-    if (peekSheetFrom && sheetMQ.matches) setSheet(peekSheetFrom);
-    peekSheetFrom = null;
-  }
+  // Leave the reference-point card: back to the current stop
+  function closePeek() { peek = null; }
 
   function showPeek(r, fly = true) {
     peek = r;
-    activeTab = 'guide';
-    syncTabs();
+    closeDrawers();
+    renderCockpit();
     renderSideBody();
     if (useVectorEngine) syncVectorMapLayers(false);
-    let resized = false;
-    if (sheetMQ.matches && sheetMode !== 'full') { peekSheetFrom = sheetMode; setSheet('full'); resized = true; }
-    if ((fly || resized) && useVectorEngine && mbMap)   // after a sheet resize, re-centre once the map has its new size
-      setTimeout(() => mbMap.easeTo({ center: [r[3], r[4]], zoom: fly ? Math.max(mbMap.getZoom(), 14.5) : mbMap.getZoom(), duration: 420 }), resized ? 320 : 0);
-    fetchGsDetail(r[0]).then(() => { if (peek === r && activeTab === 'guide') renderSideBody(); });
+    if (fly && useVectorEngine && mbMap)
+      mbMap.easeTo({ center: [r[3], r[4]], zoom: Math.max(mbMap.getZoom(), 14.5), offset: mapOffset(), duration: 420 });
+    fetchGsDetail(r[0]).then(() => { if (peek === r) renderSideBody(); });
   }
 
   // Discovery layer data: only rebuilt when the category set / toggle / sprite changes
@@ -1790,9 +1801,9 @@ Sync.boot(() => {
     box.innerHTML = GS_GROUPS.map(([g, ids]) => {
       const chips = ids.filter(id => GS_CATS[id] && GS_CATS[id][2] > 0).map(id => {
         const [name, , n] = GS_CATS[id];
-        return `<div class="gs-chip${gsOn.has(Number(id)) ? ' on' : ''}" data-gscid="${id}" title="${E(name)}：${n} 个参考点">${iconHtml(id, 20)}<span>${E(name)}</span><span class="n">${n}</span></div>`;
+        return `<button type="button" class="chip${gsOn.has(Number(id)) ? ' on' : ''}" data-gscid="${id}" aria-pressed="${gsOn.has(Number(id))}">${iconHtml(id, 26)}${E(name)}<small>${n}</small></button>`;
       }).join('');
-      return chips ? `<div class="gs-group">${E(g)}</div><div class="gs-grid">${chips}</div>` : '';
+      return chips ? `<h3>${E(g)}</h3><div class="chips">${chips}</div>` : '';
     }).join('');
     $('gs-on-cnt').textContent = gsOn.size;
     $('gs-pt-cnt').textContent = gsCountOn();
@@ -1800,7 +1811,7 @@ Sync.boot(() => {
   function gsChanged() {
     state._gsOn = [...gsOn]; save();
     renderGsPicker(); updateGsLayer();
-    if (activeTab === 'guide') renderSideBody();
+    renderSideBody();
   }
   if (HAS_GS) {
     $('gs-picker').addEventListener('click', e => {
@@ -1825,43 +1836,34 @@ Sync.boot(() => {
   function renderPeekHtml(r) {
     const det = gsDetailDone.get(r[0]);
     const photos = det && det.imgs ? det.imgs.map((u, i) => ({ url: u.replace('/tiny_', '/origin_'), thumb: u, cap: `${r[2]} · 游民实景图 ${i + 1}` })) : [];
-    const cur = route[curIdx];
-    const here = cur ? Math.hypot(...((a, b) => [a[0] - b[0], a[1] - b[1]])(lngLatToWorld(r[3], r[4]), lngLatToWorld(cur[5], cur[6]))) * UNIT_M : 0;
-    const photosHtml = !det
-      ? '<div class="cp-tip" style="color:var(--sub);border-color:var(--line)">⏳ 正在从游民地图读取实景图…</div>'
-      : photos.length
-        ? `<h4><span>📸 游民实景图（${photos.length} 张 · 点击放大）</span></h4><div class="photo-grid${photos.length === 1 ? ' one' : ''}">${photos.map((p, i) => `<div class="photo-card" data-pidx="${i}">
-            <img src="${E(p.thumb)}" referrerpolicy="no-referrer" alt="实景图${i + 1}" loading="lazy"><span class="p-idx">图 ${i + 1}</span><span class="p-zoom">🔍 放大</span></div>`).join('')}</div>`
-        : `<div class="cp-tip" style="color:var(--sub);border-color:var(--line)">${det.failed ? '📡 读取实景图失败（需联网），可点下方链接到游民查看。' : '📷 游民暂无此点附图。'}${det.video ? ' 🎬 此点有视频，请到游民观看。' : ''}</div>`;
-    return { photos, html: `
-      <div class="peek-back">
-        <span class="badge peek">🔎 参考点位 · 不在路线中</span>
-        ${cur ? `<button class="btn" type="button" data-peek-back>↩ 返回第 ${curIdx + 1} 站（距此约 ${fmtM(here)}）</button>` : ''}
-      </div>
-      <div class="peek-head">${iconHtml(r[1], 30)}<div><div class="pt">${E(r[2])}</div><div style="font-size:12px;color:var(--sub)">${r[2] !== gsCatName(r[1]) ? E(gsCatName(r[1])) : '游民参考点'}${r[6] ? ' · ⭐ 游民精选' : ''}</div></div></div>
-      <div class="guide-sec"><h4><span>📝 游民位置说明</span></h4><div class="cp-desc">${r[5] ? highlightClue(r[5]) : '<span style="color:var(--muted)">（游民未写文字说明，看图或到游民查看）</span>'}</div></div>
-      <div class="guide-sec">${photosHtml}</div>
-      <div class="guide-sec"><a href="${E(gsUrl(r[1], r[0]))}" target="_blank" rel="noopener">在游民地图查看评论 / 视频 ↗</a></div>` };
+    const photosHtml = !det ? '<p class="tip">正在读取实景图…</p>'
+      : photos.length ? photoGrid(photos)
+      : `<p class="tip">${det.failed ? '实景图读取失败，请检查网络。' : '这个点没有实景图。'}${det.video ? '游民原页有视频。' : ''}</p>`;
+    return { photos, html: `${photosHtml}
+      <p class="desc">${r[5] ? clueHtml(r[5]) : '没有文字说明，请看图或到游民查看。'}</p>
+      <a class="alt" href="${E(gsUrl(r[1], r[0]))}" target="_blank" rel="noopener">在游民看评论和视频</a>` };
   }
+  const photoGrid = list => `<div class="photos${list.length === 1 ? ' one' : ''}">${list.map((p, i) => `<button type="button" data-pidx="${i}" aria-label="放大第 ${i + 1} 张">
+    <img src="${E(p.thumb || p.url)}" referrerpolicy="no-referrer" alt="实景图 ${i + 1}" loading="lazy" onerror="if(this.src.includes('/origin_'))this.src=this.src.replace('/origin_','/tiny_')"></button>`).join('')}</div>`;
 
   // "顺路可看": reference points along the way to the next stop
   function discoveryHtml() {
     if (!HAS_GS || !gsShow || !gsOn.size || !route[curIdx]) return '';
-    const last = curIdx >= route.length - 1;
-    const coords = last ? [[route[curIdx][5], route[curIdx][6]]] : legCoordsLngLat(curIdx);
+    const next = nextTodo(), last = next < 0;
+    const coords = last ? [[route[curIdx][5], route[curIdx][6]]] : legCoordsLngLat(curIdx, next);
     const found = discoveriesNear(coords, last ? 400 : 240, 14);
     if (!found.length) return '';
-    return `<div class="guide-sec">
-      <h4><span>🔎 ${last ? '本站附近' : '去下一站路上'}可顺便看看（${found.length}）</span></h4>
-      <div class="disc-list">${found.map(({ r, d, along }) => `<div class="disc-item" data-disc="${r[0]}">
-        ${iconHtml(r[1], 24)}<div><div class="dn">${E(r[2])}${r[6] ? ' ⭐' : ''}</div>${r[2] !== gsCatName(r[1]) ? `<div class="dm">${E(gsCatName(r[1]))}</div>` : ''}</div>
-        <span class="dd">${last ? '距本站 ' + fmtM(d * UNIT_M) : `途中 ${fmtM(along * UNIT_M)} · 离路 ${fmtM(d * UNIT_M)}`}</span></div>`).join('')}</div>
-    </div>`;
+    return `<section class="sec"><h3>${last ? '这一站附近可以看看' : '去下一站的路上可以顺便看'}</h3>
+      <div>${found.map(({ r, d, along }) => `<button type="button" class="find" data-disc="${r[0]}"><span class="tile" style="--c:var(--find);--s:38px">${iconHtml(r[1], 24)}</span>
+        <span>${E(r[2])}${r[2] !== gsCatName(r[1]) ? `<br><small class="sub">${E(gsCatName(r[1]))}</small>` : ''}</span>
+        <em>${last ? fmtM(d * UNIT_M) : `离路 ${fmtM(d * UNIT_M)}`}</em></button>`).join('')}</div></section>`;
   }
 
   // ==================== STATE & ROUTE SOLVER ====================
   let route = [], legPaths = [], segments = [];
-  let prunedCount = 0, curIdx = 0, activeTab = 'guide';
+  let legBetween = () => null;   // (from, to) route indexes: the way between any two stops, set by the solver
+  let lastStop = null;           // the stop most recently completed or skipped; if completed it stays on the map, so a mis-tap can be taken back
+  let prunedCount = 0, curIdx = 0, listTab = 'list';
   let excludedItems = [], pendingFocusId = null;
 
   function pickStartIndex(pts, mode, forcedId) {
@@ -1884,7 +1886,275 @@ Sync.boot(() => {
     return best;
   }
 
-  function computeFullRoute(jumpToFirstTodo = true) {
+  // Shorten an open path over cost matrix M (n x n, symmetric); order[0] stays first. Iterated local search:
+  // 2-opt + Or-opt on near neighbours, then repeatedly swap two adjacent runs at a random place, repair locally
+  // and keep the result unless it got longer. Seeded and iteration-bounded, so every device gets the same order
+  // (the time limit is only a safety net for very slow ones).
+  function improveOrder(M, n, order, iters = 20000, budgetMs = 5000) {
+    if (n < 4) return order;
+    // Close the path into a loop through a dummy stop that is free to reach and glued to the start
+    const N = n + 1, D = new Float64Array(N * N), EPS = 1e-4, GLUE = -1e6;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) D[i * N + j] = M[i * n + j];
+    D[n * N + order[0]] = D[order[0] * N + n] = GLUE;
+    const K = Math.min(10, n - 1), near = new Int32Array(N * K);
+    for (let i = 0; i < n; i++) {
+      const c = [];
+      for (let j = 0; j < n; j++) if (j !== i) c.push(j);
+      c.sort((x, y) => D[i * N + x] - D[i * N + y] || x - y);
+      for (let k = 0; k < K; k++) near[i * K + k] = c[k];
+    }
+    let tour = Int32Array.from([...order, n]), tmp = new Int32Array(N);
+    const pos = new Int32Array(N);
+    const index = () => { for (let i = 0; i < N; i++) pos[tour[i]] = i; };
+    index();
+    const at = i => tour[i >= N ? i - N : i < 0 ? i + N : i];
+    const queue = [], queued = new Uint8Array(N);
+    const touch = c => { if (!queued[c]) { queued[c] = 1; queue.push(c); } };
+    const reverse = (i, j) => {             // reverse the run of positions i..j (may wrap around)
+      let len = (j - i + N) % N + 1;
+      if (len * 2 > N) { const t = i; i = (j + 1) % N; j = (t - 1 + N) % N; len = N - len; }
+      for (let k = len >> 1; k > 0; k--) {
+        const x = tour[i], y = tour[j];
+        tour[i] = y; pos[y] = i; tour[j] = x; pos[x] = j;
+        if (++i === N) i = 0;
+        if (--j < 0) j = N - 1;
+      }
+    };
+    // Try to improve around stop a; returns the (negative) change in length, 0 if nothing helps
+    const improveAt = a => {
+      if (a === n) return 0;
+      for (const dir of [1, -1]) {
+        const pa = pos[a], sa = at(pa + dir), dA = D[a * N + sa];
+        for (let k = 0; k < K; k++) {
+          const c = near[a * K + k], dc = D[a * N + c];
+          if (dc >= dA) break;
+          const sc = at(pos[c] + dir), delta = dc + D[sa * N + sc] - dA - D[c * N + sc];
+          if (delta < -EPS) {
+            if (dir === 1) reverse(pos[sa], pos[c]); else reverse(pos[a], pos[sc]);
+            touch(a); touch(sa); touch(c); touch(sc);
+            return delta;
+          }
+        }
+        // Move the run a..e (1-3 stops extending in direction dir) so that a ends up next to c
+        for (let L = 1; L <= 3 && L < N - 2; L++) {
+          const e = at(pa + dir * (L - 1)), p = at(pa - dir), q = at(pa + dir * L);
+          const gain = D[p * N + a] + D[e * N + q] - D[p * N + q];
+          for (let k = 0; k < K; k++) {
+            const c = near[a * K + k], dc = D[a * N + c];
+            if (dc >= gain) break;
+            if (((pos[c] - pa) * dir + N) % N < L) continue;         // c is inside the run
+            for (const side of [1, -1]) {
+              const f = at(pos[c] + side);
+              if (((pos[f] - pa) * dir + N) % N < L) continue;
+              const delta = dc + D[e * N + f] - D[c * N + f] - gain;
+              if (delta >= -EPS) continue;
+              const run = [];
+              for (let m = 0; m < L; m++) run.push(at(pa + dir * m)); // a..e
+              if (side === -1) run.reverse();                         // f, e..a, c  /  c, a..e, f
+              const before = side === 1 ? c : f;
+              let w = 0;
+              for (let i = 0; i < N; i++) {
+                const v = tour[i];
+                if (run.includes(v)) continue;
+                tmp[w++] = v;
+                if (v === before) for (const r of run) tmp[w++] = r;
+              }
+              [tour, tmp] = [tmp, tour]; index();
+              touch(a); touch(e); touch(p); touch(q); touch(c); touch(f);
+              return delta;
+            }
+          }
+        }
+      }
+      return 0;
+    };
+    const settle = () => {
+      let sum = 0;
+      while (queue.length) {
+        const a = queue.pop(); queued[a] = 0;
+        for (let d; (d = improveAt(a)) < 0;) sum += d;
+      }
+      return sum;
+    };
+    for (let i = N - 1; i >= 0; i--) touch(i);
+    settle();
+    let seed = 20261119;
+    const rnd = m => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return Math.floor(seed / 4294967296 * m); };
+    const keep = new Int32Array(N), t0 = performance.now(), span = Math.min(50, (N - 2) >> 1);
+    for (let it = 0; it < iters; it++) {
+      if ((it & 255) === 0 && performance.now() - t0 > budgetMs) break;
+      const l1 = 1 + rnd(span), l2 = 1 + rnd(span), i = rnd(N - l1 - l2);   // ...p [x..y] [u..v] q...
+      const p = tour[i], x = tour[i + 1], y = tour[i + l1], u = tour[i + l1 + 1], v = tour[i + l1 + l2], q = at(i + l1 + l2 + 1);
+      let delta = D[p * N + u] + D[v * N + x] + D[y * N + q] - D[p * N + x] - D[y * N + u] - D[v * N + q];
+      keep.set(tour);
+      tour.set(keep.subarray(i + l1 + 1, i + l1 + l2 + 1), i + 1);
+      tour.set(keep.subarray(i + 1, i + l1 + 1), i + l2 + 1);
+      for (let k = i + 1; k <= i + l1 + l2; k++) pos[tour[k]] = k;
+      touch(p); touch(x); touch(y); touch(u); touch(v); touch(q);
+      delta += settle();
+      if (delta > 1e-7) { tour.set(keep); index(); }
+    }
+    const out = [], z = pos[n], step = at(z + 1) === order[0] ? 1 : -1;
+    for (let k = 1; k < N; k++) out.push(at((z + step * k + N) % N));
+    return out;
+  }
+
+  // Stops sharing one building, read by hand from their descriptions (the map data has no height): item id ->
+  // 0 outside / in front, 0.5 garage, 1, 2, 3… floor, 9 roof or tower top, BACK behind the house.
+  // Only buildings whose texts are clear are listed.
+  const BACK = -1;
+  const HOUSES = [
+    { 920218: 2, 918920: 2.5, 919004: 3 }, // 卡普里椰子湾巷海景别墅
+    { 918938: 2, 917202: 2, 917112: 3 }, // 维斯普奇岛现代豪宅
+    { 919372: 1, 919123: 3 }, // 朱尔购物中心公寓
+    { 915527: 0, 918692: 3 }, // 瓜迪亚之家
+    { 917876: 0, 918736: 1 }, // 雷奥奈达物流仓库
+    { 917860: 0, 918835: 1 }, // 沃森湾藏身处
+    { 915528: 0, 918735: 1 }, // 军刀货运中心
+    { 915520: 0, 920224: 2 }, // 帕尔默渔业
+    { 915515: 0, 919360: 1 }, // 王牌保龄球
+    { 917863: 0, 918740: 1 }, // 扣扳机青年帮南区窝点
+    { 915524: 0, 918739: 1 }, // 扣扳机青年帮社区中心
+    { 918421: 0.5, 919060: 1 }, // 闹市典当旁大楼
+    { 915583: 1, 917216: 2 }, // 罪恶城典当
+    { 917001: 0, 918770: 2, 917109: 2 }, // 老烈苹果园谷仓
+    { 916998: 0, 918150: 1, 917189: 2 }, // 霍夫曼天文台
+    { 917066: 0, 920214: 0, 918299: 0, 918179: 9 }, // 飞船之家
+    { 917036: 0, 918134: 1 }, // 翡翠泉废弃住宅
+    { 933044: 1, 919371: 2 }, // 有警报的办公楼
+    { 918327: 0, 917092: 0, 920041: 1, 919116: 1, 919117: 1, 917100: 2, 917958: 2 }, // 杰森的水岸住宅
+    { 917116: 1, 917182: 2, 919029: 2, 917872: 2 }, // 汽车旅馆式公寓
+    { 917102: 2, 918782: 3 }, // 埃阿斯健身房
+    { 917096: 1, 917970: 2 }, // 日落大道临水住宅
+    { 917093: 1, 917833: 2 }, // 冲浪大道临水住宅
+    { 919088: 0, 918940: 2 }, // 泳池别墅
+    { 918458: 0, 920206: 0, 917188: 2 }, // 维拉罗塔大道彩色房屋
+    { 918097: 0, 918461: 2 }, // 二楼主卧
+    { 919161: 1, 920225: 4, 917173: 4 }, // 东部公园公寓
+    { 920222: 1, 919880: 8 }, // 废弃马贝尔酒店
+    { 918300: 2, 917166: 9 }, // 「坦诚相见」俱乐部
+    { 918274: 0, 918598: 1 }, // 格雷霍街海滨屋
+    { 918612: 1, 919148: 1.5, 915445: 2 }, // 阋神星
+    { 919826: 3, 917136: 9 }, // 帝国广场
+    { 919107: 0, 919851: 2 }, // 葡萄街公寓楼
+    { 917053: 0, 919352: 1 }, // 雷达罩小屋
+    { 917045: 0, 917134: 1 }, // 不法之徒小屋
+    { 917971: 0, 917972: 0, 917005: 0, 918796: 9 }, // 贝尔岬灯塔
+    { 917088: 0, 918287: 0, 919128: 0.5, 920043: BACK }, // 马梅环路白色住宅
+    { 933967: 1, 918994: 9 }, // 加油站
+    { 917957: 0, 933956: 1 }, // 加油站便利店
+    { 918623: 1, 918622: 1, 917149: BACK }, // 希罗加油站
+    { 917964: 0, 917155: 9, 916295: 10 }, // 卡拉加山瞭望塔
+    { 917960: 0, 918003: 9 }, // 鹿皮沼泽瞭望塔
+    { 917170: 1, 919362: 1, 919403: BACK }, // 金斯顿路河边住宅
+    { 918282: 0, 919001: 0.5, 918928: 0.5 }, // 粉色带门别墅
+    { 918459: 0, 918398: 0.5 }, // 克洛维斯路西侧住宅
+    { 918237: 0, 918409: 0.5, 920227: 1 }, // 克洛维斯路黄色住宅
+    { 918314: 0, 918313: 0, 919166: 0, 920217: 0.5 }, // 德拉莫尔大道豪宅
+    { 919005: 1, 918785: 1, 920205: BACK, 918418: BACK }, // 后院摔跤住宅
+    { 918309: 0, 918923: 0.5 }, // 利斯河黄色别墅
+    { 918296: 0, 918423: 0, 919812: BACK }, // 塔拉洛科湖养狗住宅
+    { 918270: 1, 919839: 2 }, // 石山锯木厂
+    { 918254: 0.5, 919142: 1 }, // 水库街临河小屋
+    { 918248: 0, 919834: 1 }, // 第35消防站
+    { 918241: 0, 919323: 0.5 }, // 卡普里西北半岛别墅
+    { 920064: 0, 915751: 1 }, // 佐蒂科
+  ];
+  const houseOf = new Map(HOUSES.flatMap((h, k) => Object.keys(h).map(id => [Number(id), k])));
+  const sameHouse = (a, b) => houseOf.has(a[0]) && houseOf.get(a[0]) === houseOf.get(b[0]);
+  // Visit each of those buildings in one go: outside first, then floor by floor upwards. Stops behind the house
+  // come before or after the rest, whichever is shorter; so do stops on the same level among themselves.
+  function orderInsideHouses(order, pool, legOf) {
+    const indexOf = new Map(pool.map((it, i) => [it[0], i]));
+    const len = (i, j) => (i < 0 || j < 0 ? 0 : legOf(i, j).cells);
+    for (const house of HOUSES) {
+      const level = new Map();
+      for (const id in house) {
+        const i = indexOf.get(Number(id));
+        if (i !== undefined && i !== order[0]) level.set(i, house[id]);   // the chosen start stays first
+      }
+      if (level.size < 2) continue;
+      const rest = order.filter(i => !level.has(i)), slots = new Set();
+      let before = 0;
+      for (const i of order) if (level.has(i)) slots.add(before); else before++;
+      let best = Infinity, bestSeq = null, bestSlot = 0;
+      for (const slot of slots) {
+        const prev = rest[slot - 1], next = slot < rest.length ? rest[slot] : -1, skip = len(prev, next);
+        for (const backRank of [99, -1]) {
+          const rank = i => (level.get(i) === BACK ? backRank : level.get(i));
+          const extend = (seq, left, cost) => {
+            if (cost >= best - 1e-6) return;
+            const last = seq.length ? seq[seq.length - 1] : prev;
+            if (!left.length) {
+              const total = cost + len(last, next);
+              if (total < best - 1e-6) { best = total; bestSeq = seq; bestSlot = slot; }
+              return;
+            }
+            const low = Math.min(...left.map(rank));
+            for (const i of left) if (rank(i) === low) extend([...seq, i], left.filter(x => x !== i), cost + len(last, i));
+          };
+          extend([], [...level.keys()], -skip);
+        }
+      }
+      rest.splice(bestSlot, 0, ...bestSeq);
+      order = rest;
+    }
+    return order;
+  }
+
+  // Final check against the real legs: a stop lying beside another leg is moved there if that makes the route
+  // shorter, or if it is equally long and we pass the stop earlier that way.
+  function collectOnTheWay(order, pool, legOf) {
+    const S = STREET_GRID.span, NEAR = 40, n = order.length;
+    const W = pool.map(it => lngLatToWorld(it[5], it[6])), heli = pool.map(it => accessOf(it) === 'heli');
+    const shape = (i, j) => {               // world polyline + bounding box of a leg, cached on the leg
+      const leg = legOf(i, j);
+      if (!leg.box) {
+        const inner = !leg.pts ? [] : leg.world ? leg.pts : leg.pts.map(([cx, cy]) =>
+          [STREET_GRID.bx0 + (cx + 0.5) * S * leg.scaleDiv, STREET_GRID.by0 + (cy + 0.5) * S * leg.scaleDiv]);
+        leg.line = [W[i], ...inner, W[j]];
+        leg.box = [Infinity, Infinity, -Infinity, -Infinity];
+        for (const [x, y] of leg.line) leg.box = [Math.min(leg.box[0], x), Math.min(leg.box[1], y), Math.max(leg.box[2], x), Math.max(leg.box[3], y)];
+      }
+      return leg;
+    };
+    const beside = (leg, [x, y]) => {
+      const b = leg.box;
+      if (x < b[0] - NEAR || y < b[1] - NEAR || x > b[2] + NEAR || y > b[3] + NEAR) return false;
+      for (let k = 1; k < leg.line.length; k++) {
+        const [ax, ay] = leg.line[k - 1], dx = leg.line[k][0] - ax, dy = leg.line[k][1] - ay, L2 = dx * dx + dy * dy;
+        const t = L2 ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L2)) : 0;
+        if (Math.hypot(x - ax - t * dx, y - ay - t * dy) <= NEAR) return true;
+      }
+      return false;
+    };
+    const len = (i, j) => legOf(i, j).cells * S;
+    order = order.slice();
+    for (let pass = 0; pass < 6; pass++) {
+      let moved = false;
+      for (let j = 1; j < n; j++) {
+        const s = order[j], u = order[j - 1], w = j + 1 < n ? order[j + 1] : -1;
+        if (heli[s] || heli[u] || (w >= 0 && heli[w])) continue;
+        const freed = len(u, s) + (w >= 0 ? len(s, w) - len(u, w) : 0);
+        let to = -1, best = -1;             // a real gain must be at least 1 world unit
+        for (let i = 0; i < n - 1; i++) {
+          if (i === j || i === j - 1) continue;
+          const a = order[i], b = order[i + 1];
+          if (heli[a] || heli[b] || !beside(shape(a, b), W[s])) continue;
+          const delta = len(a, s) + len(s, b) - len(a, b) - freed;
+          if (delta < best || (to < 0 && i < j && delta < 0.5 && len(a, s) < len(a, b) - 1)) { best = Math.min(best, delta); to = i; }
+        }
+        if (to < 0) continue;
+        order.splice(j, 1);
+        order.splice(to < j ? to + 1 : to, 0, s);
+        moved = true;
+      }
+      if (!moved) break;
+    }
+    return order;
+  }
+
+  function computeFullRoute(jumpToFirstTodo = true, fly = false) {
     const mask = $('loading-mask');
     mask.classList.add('show');
     setTimeout(() => {
@@ -1936,6 +2206,13 @@ Sync.boot(() => {
           }
         }
         if (travelMode === 'car') refineDistWithRoads(items, dMat);
+        applyHeliCosts(items, dMat);
+        // Inside one building we simply walk (the coarse water / road data means nothing at that scale)
+        for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) {
+          if (!sameHouse(items[i], items[j])) continue;
+          const [ax, ay] = lngLatToWorld(items[i][5], items[i][6]), [bx, by] = lngLatToWorld(items[j][5], items[j][6]);
+          dMat[i * N + j] = dMat[j * N + i] = Math.hypot(bx - ax, by - ay) * RG_OFFROAD_W / STREET_GRID.span;
+        }
         return dMat;
       };
 
@@ -1992,60 +2269,82 @@ Sync.boot(() => {
       }
       const dist = (i, j) => M[i * n + j];
       const start = pickStartIndex(pool, startMode, forcedId);
-      const used = new Uint8Array(n), order = [start]; used[start] = 1;
+      const used = new Uint8Array(n); let order = [start]; used[start] = 1;
       for (let step = 1; step < n; step++) {
         const cur = order[step - 1];
         let best = -1, bd = Infinity;
         for (let j = 0; j < n; j++) { if (used[j]) continue; const d = dist(cur, j); if (d < bd) { bd = d; best = j; } }
         used[best] = 1; order.push(best);
       }
-      // Local search on the open path (start stop order[0] stays fixed): 2-opt + Or-opt (move a run of
-      // 1–3 stops elsewhere, either orientation), repeated until no improvement or the time budget runs out.
-      const tLS = performance.now(), LS_BUDGET = n > 900 ? 2200 : 1500, EPS = 1e-3;
-      for (let pass = 0; pass < 400 && performance.now() - tLS < LS_BUDGET; pass++) {
-        let improved = false;
-        for (let i = 0; i < n - 2; i++) {
-          const a = order[i], oa = a * n;
-          for (let j = i + 2; j < n; j++) {
-            const b = order[i + 1], c = order[j], d = j + 1 < n ? order[j + 1] : -1;
-            const delta = M[oa + c] - M[oa + b] + (d >= 0 ? M[b * n + d] - M[c * n + d] : 0);
-            if (delta < -EPS) {
-              for (let l = i + 1, r = j; l < r; l++, r--) { const t = order[l]; order[l] = order[r]; order[r] = t; }
-              improved = true;
-            }
+      const firstPass = order => {
+        // Streets driven in and back out again: collecting a stop on the way in or on the way out costs the same,
+        // so the search above may leave it for the return trip. Take such stops the first time we pass them.
+        const TIE = 0.05;   // STREET_GRID cells (~0.5 m)
+        for (let i = 1; i < n - 1; i++) {
+          const p = order[i - 1], q = order[i];
+          let bestJ = -1, bestD = Infinity;
+          for (let j = i + 1; j < n; j++) {
+            const s = order[j];
+            if (M[p * n + s] >= M[p * n + q]) continue;      // not before the next stop
+            const u = order[j - 1], w = j + 1 < n ? order[j + 1] : -1;
+            const delta = M[p * n + s] + M[s * n + q] - M[p * n + q] - M[u * n + s] + (w >= 0 ? M[u * n + w] - M[s * n + w] : 0);
+            if (delta <= TIE && M[p * n + s] < bestD) { bestD = M[p * n + s]; bestJ = j; }
+          }
+          if (bestJ >= 0) order.splice(i, 0, order.splice(bestJ, 1)[0]);
+        }
+        return order;
+      };
+
+      // Far-apart pairs in M are coarse estimates that can miss a detour (e.g. to the next bridge), and the search
+      // is drawn to exactly those. So route the legs for real, correct the underestimated pairs and reorder; the
+      // order with the shortest real total wins.
+      const legCache = new Map();
+      const mates = pool.map(a => (houseOf.has(a[0]) ? pool.map((b, k) => k).filter(k => pool[k] !== a && sameHouse(a, pool[k])) : []));
+      const directLeg = (i, j) => {
+        const a = pool[i], b = pool[j];
+        return astarFine(a[5], a[6], b[5], b[6], needsHeli(a, b) || sameHouse(a, b) ? 'heli' : travelMode);
+      };
+      const legOf = (i, j) => {
+        const key = i * n + j;
+        if (legCache.has(key)) return legCache.get(key);
+        const a = pool[i], b = pool[j];
+        let leg = directLeg(i, j);
+        // Two stops in one building can sit nearest to different streets. Enter and leave through whichever
+        // stop of the building gives the shortest way, instead of circling the block.
+        if (travelMode === 'car' && !needsHeli(a, b) && !sameHouse(a, b)) {
+          const at = k => lngLatToWorld(pool[k][5], pool[k][6]);
+          for (const [x, y, outward] of [...mates[i].map(m => [m, j, true]), ...mates[j].map(m => [i, m, false])]) {
+            if (needsHeli(pool[x], pool[y])) continue;
+            const part = directLeg(x, y), [ax, ay] = at(outward ? i : j), [mx, my] = at(outward ? x : y);
+            const cells = part.cells + Math.hypot(mx - ax, my - ay) / STREET_GRID.span;
+            if (cells >= leg.cells - 1 || (part.pts && !part.world)) continue;
+            const line = part.pts || [at(x), at(y)];
+            leg = { cells, waterSteps: part.waterSteps, world: true, scaleDiv: 1, pts: outward ? [[ax, ay], ...line] : [...line, [ax, ay]] };
           }
         }
-        for (let L = 1; L <= 3; L++) {
-          for (let i = 1; i + L <= n; i++) {
-            const s0 = order[i], s1 = order[i + L - 1], p = order[i - 1], q = i + L < n ? order[i + L] : -1;
-            const remGain = M[p * n + s0] + (q >= 0 ? M[s1 * n + q] - M[p * n + q] : 0);
-            if (remGain < EPS) continue;
-            let bestDelta = -EPS, bestJ = -1, bestRev = false;
-            for (let j = 0; j < n; j++) {          // insert between order[j] and order[j+1] (j = n-1: append)
-              if (j >= i - 1 && j <= i + L - 1) continue;
-              const x = order[j], y = j + 1 < n ? order[j + 1] : -1;
-              const base = y >= 0 ? M[x * n + y] : 0;
-              const fwd = M[x * n + s0] + (y >= 0 ? M[s1 * n + y] : 0) - base;
-              const rev = M[x * n + s1] + (y >= 0 ? M[s0 * n + y] : 0) - base;
-              const add = Math.min(fwd, rev);
-              if (add - remGain < bestDelta) { bestDelta = add - remGain; bestJ = j; bestRev = rev < fwd; }
-            }
-            if (bestJ >= 0) {
-              const seg = order.splice(i, L);
-              if (bestRev) seg.reverse();
-              order.splice(bestJ < i ? bestJ + 1 : bestJ + 1 - L, 0, ...seg);
-              improved = true;
-            }
-          }
+        legCache.set(key, leg);
+        return leg;
+      };
+      let bestOrder = order, bestTotal = Infinity;
+      for (let round = 0; round < 6; round++) {
+        order = firstPass(improveOrder(M, n, order, round ? 4000 : 20000, round ? 800 : 5000));
+        let total = 0, fixed = 0;
+        for (let k = 1; k < n; k++) {
+          const i = order[k - 1], j = order[k], real = legOf(i, j).cells;
+          total += real;
+          // below 1.25x the gap is just road-class weighting; flights are deliberately costed differently
+          if (real > M[i * n + j] * 1.25 + 2 && !needsHeli(pool[i], pool[j])) { M[i * n + j] = M[j * n + i] = real; fixed++; }
         }
-        if (!improved) break;
+        if (total < bestTotal) { bestTotal = total; bestOrder = order.slice(); }
+        if (!fixed) break;
       }
+      order = orderInsideHouses(collectOnTheWay(bestOrder, pool, legOf), pool, legOf);
 
       route = order.map(i => pool[i]);
-      legPaths = new Array(Math.max(0, route.length - 1));
-      for (let i = 0; i < route.length - 1; i++) {
-        legPaths[i] = astarFine(route[i][5], route[i][6], route[i + 1][5], route[i + 1][6], travelMode);
-      }
+      const placed = order;
+      legBetween = (i, j) => legOf(placed[i], placed[j]);
+      legPaths = [];
+      for (let k = 1; k < n; k++) legPaths.push(legOf(order[k - 1], order[k]));
 
       buildSegments();
       updateCatDropdown();
@@ -2059,9 +2358,9 @@ Sync.boot(() => {
         pendingFocusId = null;
       }
 
-      $('loading-sub').textContent = `上次耗时 ${Math.round(performance.now() - t0)} ms`;
+      $('loading-sub').textContent = `上次用了 ${((performance.now() - t0) / 1000).toFixed(1)} 秒`;
       mask.classList.remove('show');
-      renderAll(false);
+      renderAll(fly);
     }, 25);
   }
 
@@ -2097,37 +2396,44 @@ Sync.boot(() => {
     if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
   }
 
-  function legBearingAndDist(idx) {
-    if (idx <= 0 || !legPaths[idx - 1]) return { dir: '🏁 起点发车', distText: '全路线第 1 站', badge: '🚗 起点' };
-    const a = route[idx - 1], b = route[idx], lp = legPaths[idx - 1];
+  function legBearingAndDist(idx, from = idx - 1) {
+    const lp = idx >= 0 && from >= 0 ? legAt(from, idx) : null;
+    if (!lp) return { dir: '从这里出发', distText: '', badge: '', roadM: 0 };
+    const a = route[from], b = route[idx];
     const dx = b[5] - a[5], dy = b[6] - a[6];
     const euclidM = Math.hypot(dx, dy) * 15000;
     const roadM = Math.max(20, Math.round(lp.cells * CELL_METERS / 10) * 10);
-    const distText = roadM >= 1000 ? `沿路约 ${(roadM / 1000).toFixed(2)} 公里` : `沿路约 ${roadM} 米`;
+    const via = lp.pts ? '沿路' : '直线';   // no polyline: walked or flown straight
+    const distText = roadM >= 1000 ? `${via}约 ${(roadM / 1000).toFixed(2)} 公里` : `${via}约 ${roadM} 米`;
     const ang = (Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360;
-    const dirs = [[22.5,'➡ 东'],[67.5,'↗ 东北'],[112.5,'⬆ 北'],[157.5,'↖ 西北'],[202.5,'⬅ 西'],[247.5,'↙ 西南'],[292.5,'⬇ 南'],[337.5,'↘ 东南'],[360,'➡ 东']];
-    let dir = '➡ 东';
+    const dirs = [[22.5,'→ 东'],[67.5,'↗ 东北'],[112.5,'↑ 北'],[157.5,'↖ 西北'],[202.5,'← 西'],[247.5,'↙ 西南'],[292.5,'↓ 南'],[337.5,'↘ 东南'],[360,'→ 东']];
+    let dir = '→ 东';
     for (const [lim, lbl] of dirs) { if (ang <= lim) { dir = lbl; break; } }
-    let badge = roadM <= 260 ? '🚗 就在隔壁' : (roadM >= 1100 ? '🛣️ 较长转场' : '🚗 顺路直开');
-    if (travelMode === 'car' && lp.waterSteps >= 10) badge = '🚤 含水路/离岛(建议船或直升机)';
-    else if (travelMode === 'car' && euclidM > 120 && roadM > euclidM * 1.28) badge = '🛣️ 已自动沿街绕行/过桥';
-    else if (travelMode === 'boat') badge = '🚤 沿水路航行';
-    else if (travelMode === 'heli') badge = '🚁 直线飞抵';
     const acc = accessOf(b);
-    if (acc === 'boat' && travelMode === 'car') badge = '🚤 需船只/潜水抵达（开到岸边换船）';
-    else if (acc === 'heli' && travelMode !== 'heli') badge = '🚁 需直升机抵达';
-    return { dir, distText, badge, roadM };
+    let badge = '', warn = false;
+    if (acc === 'boat' && travelMode === 'car') { badge = '需要船或潜水，开到岸边换船'; warn = true; }
+    else if (acc === 'heli' && travelMode !== 'heli') { badge = '需要直升机'; warn = true; }
+    else if (accessOf(a) === 'heli' && travelMode !== 'heli') badge = '乘直升机离开';
+    else if (travelMode === 'car' && lp.waterSteps >= 10) { badge = '途中有水路，建议船或直升机'; warn = true; }
+    else if (travelMode === 'boat') badge = '走水路';
+    else if (travelMode === 'heli') badge = '直线飞';
+    else if (!lp.pts) badge = '走过去';
+    else if (euclidM > 120 && roadM > euclidM * 1.28) badge = '沿街绕行';
+    else badge = '开车';
+    return { dir, distText, badge, warn, roadM };
   }
 
+  const clueHtml = t => highlightClue(String(t || '').replace(/^(位置|获取方式|具体位置)[：:\s]*/, ''));
   function highlightClue(desc) {
-    if (!desc) return '此点暂无文字说明，请直接看上方实景照片或下方玩家评论！';
+    if (!desc) return '没有文字说明，请看实景图和玩家提示。';
     let s = E(desc);
     return s.replace(/(密码\s*[:：]?\s*\d{3,6}|第\s*[12345]\s*章|开锁枪|撬[^，。； ]*|保险[柜箱]|屋顶|楼顶|二楼|三楼|顶层|电梯|梯子|厕所|马桶|电话亭|工具箱|车库|短信|水下|潜水|桥下)/g, '<mark>$1</mark>');
   }
 
   // ==================== SYNC MAP LAYERS (VECTOR + FALLBACK) ====================
-  function legCoordsLngLat(i) {
-    const a = route[i], b = route[i + 1], lp = legPaths[i];
+  const legAt = (i, j) => j === i + 1 ? legPaths[i] : legBetween(i, j);
+  function legCoordsLngLat(i, j = i + 1) {
+    const a = route[i], b = route[j], lp = legAt(i, j);
     const coords = [[a[5], a[6]]];
     if (lp && lp.world && lp.pts) {
       for (let k = 1; k < lp.pts.length - 1; k++) coords.push(worldToLngLat(lp.pts[k][0], lp.pts[k][1]));
@@ -2139,29 +2445,63 @@ Sync.boot(() => {
     return coords;
   }
 
-  function syncVectorMapLayers(flyToCur = false) {
-    if (!useVectorEngine || !mbMap || !mbReady) return;
-    const showLine = $('opt-line').checked;
-    const hideDone = $('opt-hide-done').checked;
+  // The task card, strip and sheet float over the map: centre things in the part that stays visible
+  const ALL_BOUNDS = [[-0.96, 0.335], [-0.465, 1.015]];
+  function mapInsets() {
+    const W = innerWidth, H = innerHeight, p = $('side-pane').getBoundingClientRect();
+    if (sheetMQ.matches) return { left: 0, right: 0, top: $('cockpit').getBoundingClientRect().bottom, bottom: Math.min(H - p.top, H * 0.5) };
+    if (p.width > W * 0.6) return { left: 0, right: 0, top: 0, bottom: H - p.top };
+    const st = $('strip').getBoundingClientRect();
+    return { left: p.right, right: 0, top: 0, bottom: st.height ? H - st.top : 0 };
+  }
+  const mapOffset = () => { const m = mapInsets(); return [(m.left - m.right) / 2, (m.top - m.bottom) / 2]; };
+  const mapPadding = () => { const m = mapInsets(); return { left: m.left + 20, right: m.right + 20, top: m.top + 20, bottom: m.bottom + 20 }; };
 
-    const doneF = [], todoF = [], actF = [];
-    if (showLine && route.length > 1) {
-      for (let i = 0; i < route.length - 1; i++) {
-        const feat = { type: 'Feature', geometry: { type: 'LineString', coordinates: legCoordsLngLat(i) }, properties: {} };
-        if (i === curIdx) actF.push(feat);
-        else if (isDone(route[i]) && isDone(route[i + 1])) doneF.push(feat);
-        else todoF.push(feat);
+  const nextTodo = () => { for (let i = curIdx + 1; i < route.length; i++) if (!isDone(route[i])) return i; return route.findIndex((it, i) => i !== curIdx && !isDone(it)); };
+  // The completed stop that stays visible: the one just ticked off, else the nearest completed one before the current stop
+  function trailIdx() {
+    const k = lastStop ? route.indexOf(lastStop) : -1;
+    if (k >= 0 && k !== curIdx && isDone(lastStop)) return k;
+    for (let i = (k >= 0 ? Math.min(k, curIdx) : curIdx) - 1; i >= 0; i--) if (isDone(route[i])) return i;
+    return -1;
+  }
+  // The stop before the current one as the map shows it: completed stops further back are skipped over
+  function prevIdx() {
+    const t = trailIdx();
+    for (let i = curIdx - 1; i >= 0; i--) if (i === t || !isDone(route[i])) return i;
+    return curIdx - 1;
+  }
+  // What the map draws. Completed stops and lines are left out, except the last one walked
+  function mapRoute() {
+    const all = $('opt-show-done').checked, trail = trailIdx(), next = nextTodo();
+    const lines = { done: [], todo: [], active: [] };
+    if ($('opt-line').checked && route.length > 1) {
+      if (next >= 0) lines.active.push(legCoordsLngLat(curIdx, next));
+      let a = -1;
+      for (let b = 0; b < route.length; b++) {
+        if (isDone(route[b]) && b !== curIdx && !(b === trail && trail < curIdx)) continue;
+        if (a >= 0 && a !== curIdx && b !== trail) lines[a === trail ? 'done' : 'todo'].push(legCoordsLngLat(a, b));
+        a = b;
+      }
+      if (all) for (let i = 0; i < route.length - 1; i++) {
+        if (i !== curIdx && i !== trail && isDone(route[i]) && (isDone(route[i + 1]) || i + 1 === curIdx)) lines.done.push(legCoordsLngLat(i));
       }
     }
-    mbMap.getSource('route-done').setData({ type: 'FeatureCollection', features: doneF });
-    mbMap.getSource('route-todo').setData({ type: 'FeatureCollection', features: todoF });
-    mbMap.getSource('route-active').setData({ type: 'FeatureCollection', features: actF });
+    return { all, next, lines, shows: i => all || i === curIdx || i === trail || !isDone(route[i]) };
+  }
+
+  function syncVectorMapLayers(flyToCur = false) {
+    if (!useVectorEngine || !mbMap || !mbReady) return;
+    const { all, next, lines, shows } = mapRoute();
+    for (const k of ['done', 'todo', 'active']) {
+      mbMap.getSource('route-' + k).setData({ type: 'FeatureCollection', features: lines[k].map(coordinates => ({ type: 'Feature', geometry: { type: 'LineString', coordinates }, properties: {} })) });
+    }
 
     const pinFeatures = [];
     for (let i = 0; i < route.length; i++) {
       const it = route[i], done = isDone(it);
-      if (hideDone && done && i !== curIdx) continue;
-      if (i === curIdx || i === curIdx + 1) continue; // rendered as pulsing HTML beacons on top!
+      if (!shows(i)) continue;
+      if (i === curIdx || i === next) continue; // rendered as pulsing HTML beacons on top!
       const cat = CAT_MAP.get(it[2]);
       pinFeatures.push({
         type: 'Feature',
@@ -2172,7 +2512,7 @@ Sync.boot(() => {
     mbMap.getSource('pins-src').setData({ type: 'FeatureCollection', features: pinFeatures });
     const offFeatures = [];
     for (const it of excludedItems) {
-      if (hideDone && isDone(it)) continue;
+      if (!all && isDone(it)) continue;
       const cat = CAT_MAP.get(it[2]), acc = accessOf(it);
       offFeatures.push({
         type: 'Feature',
@@ -2182,7 +2522,13 @@ Sync.boot(() => {
     }
     mbMap.getSource('pins-off').setData({ type: 'FeatureCollection', features: offFeatures });
     updateGsLayer();
-    if (mbMap.getSource('peek-src')) mbMap.getSource('peek-src').setData(peek ? { type: 'FeatureCollection', features: [{ type: 'Feature', geometry: { type: 'Point', coordinates: [peek[3], peek[4]] }, properties: {} }] } : { type: 'FeatureCollection', features: [] });
+    if (peekMarker) { peekMarker.remove(); peekMarker = null; }
+    if (peek) {
+      const el = document.createElement('div');
+      el.className = 'mb-beacon peek';
+      el.innerHTML = `${iconHtml(peek[1], 30)}<span class="mb-lbl">${E(gsCatName(peek[1]) || peek[2])}</span>`;
+      peekMarker = new window.mapboxgl.Marker({ element: el }).setLngLat([peek[3], peek[4]]).addTo(mbMap);
+    }
 
     // Current & Next pulsing HTML markers
     if (curMarker) { curMarker.remove(); curMarker = null; }
@@ -2191,25 +2537,25 @@ Sync.boot(() => {
       const it = route[curIdx];
       const el = document.createElement('div');
       el.className = 'mb-beacon cur';
-      el.textContent = String(curIdx + 1);
-      el.title = `当前目标 #${curIdx+1} ${it[4]}`;
+      el.innerHTML = `${iconHtml(it[1], 30, CAT_MAP.get(it[2]).icon)}<span class="mb-lbl">${E(taskOf(it)[1])}</span>`;
+      el.title = `当前目标 #${curIdx+1} ${taskOf(it)[0]}：${it[4]}`;
       el.addEventListener('click', ev => { ev.stopPropagation(); selectStep(curIdx, false); });
       curMarker = new window.mapboxgl.Marker({ element: el }).setLngLat([it[5], it[6]]).addTo(mbMap);
     }
-    if (route[curIdx + 1]) {
-      const it = route[curIdx + 1];
+    if (route[next]) {
+      const it = route[next];
       const el = document.createElement('div');
       el.className = 'mb-beacon next';
-      el.textContent = String(curIdx + 2);
-      el.title = `下一站 #${curIdx+2} ${it[4]}`;
-      el.addEventListener('click', ev => { ev.stopPropagation(); selectStep(curIdx + 1, false); });
+      el.innerHTML = `${iconHtml(it[1], 23, CAT_MAP.get(it[2]).icon)}<span class="mb-lbl">下一站 ${E(taskOf(it)[1])}</span>`;
+      el.title = `下一站 #${next + 1} ${taskOf(it)[0]}：${it[4]}`;
+      el.addEventListener('click', ev => { ev.stopPropagation(); selectStep(next, false); });
       nextMarker = new window.mapboxgl.Marker({ element: el }).setLngLat([it[5], it[6]]).addTo(mbMap);
     }
 
     if (flyToCur && route[curIdx]) {
       const it = route[curIdx];
       const z = mbMap.getZoom();
-      mbMap.easeTo({ center: [it[5], it[6]], zoom: z < 12.2 ? 13.5 : z, duration: 420 });
+      mbMap.easeTo({ center: [it[5], it[6]], zoom: z < 13.5 ? 15.4 : z, offset: mapOffset(), duration: 420 });
     }
   }
 
@@ -2230,21 +2576,15 @@ Sync.boot(() => {
     if (useVectorEngine) return;
     const svg = $('fb-svg'), pins = $('fb-pins');
     const pxs = route.map(it => coordToPx(it[5], it[6]));
-    if ($('opt-line').checked && route.length > 1) {
-      const segs = [];
-      for (let i = 0; i < route.length - 1; i++) {
-        const coords = legCoordsLngLat(i);
-        const ptsStr = coords.map((c, idx) => {
-          const p = coordToPx(c[0], c[1]);
-          return `${idx === 0 ? 'M' : 'L'}${p[0].toFixed(1)},${p[1].toFixed(1)}`;
-        }).join('');
-        segs.push(ptsStr);
-      }
-      svg.innerHTML = `<path d="${segs.join('')}" fill="none" stroke="rgba(34,211,238,0.75)" stroke-width="3"/>`;
-    } else svg.innerHTML = '';
+    const { lines, shows } = mapRoute();
+    const fbLine = (list, color, w) => `<path d="${list.map(cs => cs.map((c, k) => {
+      const p = coordToPx(c[0], c[1]);
+      return `${k ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`;
+    }).join('')).join('')}" fill="none" stroke="${color}" stroke-width="${w}"/>`;
+    svg.innerHTML = fbLine(lines.done, '#4f9d5e', 3) + fbLine(lines.todo, 'rgba(34,211,238,0.75)', 3) + fbLine(lines.active, '#ff3d77', 5);
     pins.innerHTML = route.map((it, i) => {
       const d = isDone(it);
-      if ($('opt-hide-done').checked && d && i !== curIdx) return '';
+      if (!shows(i)) return '';
       const cat = CAT_MAP.get(it[2]), acc = accessOf(it);
       return `<button class="fb-pin${d?' done':''}${i===curIdx?' cur':''}" data-idx="${i}" title="#${i+1} ${E(it[4])}${acc!=='car'?' · '+ACC[acc].icon+ACC[acc].name:''}" style="--c:${cat.color};left:${pxs[i][2].toFixed(2)}%;top:${pxs[i][3].toFixed(2)}%${acc!=='car'?`;border:2.5px solid ${ACC[acc].color}`:''}">${i===curIdx?'':iconHtml(it[1], 14)}</button>`;
     }).join('');
@@ -2252,17 +2592,17 @@ Sync.boot(() => {
   $('fb-pins').addEventListener('click', e => { const b = e.target.closest('.fb-pin'); if (b) selectStep(Number(b.dataset.idx), false); });
 
   // ==================== RENDER UI (COCKPIT + GAMERSKY GUIDE & COMMENTS + TABS) ====================
+  const CAT_ICON = new Map(CAT_DEFS.map(c => [c.key, (ALL_ITEMS.find(x => x[2] === c.key && hasCatIcon(x[1])) || [])[1]]));
+  const tileHtml = (cid, color, size, fallback = '') => `<span class="tile" style="--c:${color};--s:${size}px">${iconHtml(cid, Math.round(size * 0.62), fallback)}</span>`;
+  const catTile = (c, size) => tileHtml(CAT_ICON.get(c.key), c.color, size, c.icon);
+
   function renderConfigUI() {
     $('cat-grid').innerHTML = CAT_DEFS.map(c => {
       const on = activeCats.has(c.key);
       const items = ALL_ITEMS.filter(x => x[2] === c.key && (c.key !== 'cards' || activeCardSets.has(x[1])));
-      const doneCnt = items.filter(isDone).length, tot = items.length;
-      const targetTxt = c.key === 'cards' ? `${activeCardSets.size}套(${tot})` : (pruneEnabled && c.prunable && tot > c.target ? `${c.target}/${tot}剪枝` : `${tot}点`);
-      return `<div class="cat-chip${on?' on':''}" style="--c:${c.color}" data-ckey="${c.key}">
-        <div class="ch"><span>${on?'☑':'☐'} ${c.icon} ${E(c.name.split('(')[0])}</span><span>${targetTxt}</span></div>
-        <div class="cm"><span>已完 ${doneCnt}/${c.key==='cards'?tot:c.target}</span><span>${E(c.group)}</span></div>
-        <div class="chint">${E(c.hint)}</div>
-      </div>`;
+      const doneCnt = items.filter(isDone).length, goal = c.key === 'cards' ? items.length : c.target;
+      return `<button type="button" role="switch" aria-checked="${on}" class="cat${on ? ' on' : ''}" data-ckey="${c.key}">${catTile(c, 42)}
+        <span><b>${E(c.name.split('(')[0])}</b><small class="sub">已完成 ${doneCnt} / ${goal}。${E(c.hint)}</small></span><i class="sw"></i></button>`;
     }).join('');
     $('cat-grid').querySelectorAll('[data-ckey]').forEach(el => el.addEventListener('click', () => {
       const k = el.dataset.ckey; activeCats.has(k) ? activeCats.delete(k) : activeCats.add(k); renderConfigUI();
@@ -2272,10 +2612,7 @@ Sync.boot(() => {
     $('set-grid').innerHTML = CARD_SETS.map(s => {
       const on = activeCardSets.has(s.id);
       const d = ALL_ITEMS.filter(x => x[1] === s.id && isDone(x)).length;
-      return `<div class="set-chip${on?' on':' skipped'}" data-sid="${s.id}">
-        <div class="sh"><span>${on?'☑':'☐'} ${E(s.name)}</span><span>${d}/${s.count}</span></div>
-        <div class="sn">${E(s.note || `${s.count}张`)}</div>
-      </div>`;
+      return `<button type="button" class="chip${on ? ' on' : ''}" data-sid="${s.id}" aria-pressed="${on}" title="${E(s.note || '')}">${iconHtml(s.id, 26)}${E(s.name)}<small>${d}/${s.count}</small></button>`;
     }).join('');
     $('set-grid').querySelectorAll('[data-sid]').forEach(el => el.addEventListener('click', () => {
       const id = Number(el.dataset.sid); activeCardSets.has(id) ? activeCardSets.delete(id) : activeCardSets.add(id); renderConfigUI();
@@ -2288,25 +2625,21 @@ Sync.boot(() => {
   function renderAccGroup() {
     const cnt = { car: 0, boat: 0, heli: 0 };
     for (const it of ALL_ITEMS) if (inSelectedCats(it)) cnt[accessOf(it)]++;
-    $('acc-group').innerHTML = '<span class="acc-lbl">抵达:</span>' + ACC_KEYS.map(k => {
-      const a = ACC[k], on = accOn.has(k);
-      return `<label class="chk-pill acc${on ? '' : ' off'}" style="--ac:${a.color}" title="${on ? '点击从路线中剔除' : '点击加入路线'}：${a.name}（当前分类共 ${cnt[k]} 点）">
-        <input type="checkbox" data-acc="${k}"${on ? ' checked' : ''}> ${a.icon} ${a.short} <b>${cnt[k]}</b></label>`;
-    }).join('') + (HAS_GS ? `<label class="chk-pill acc gs-tog${gsShow ? '' : ' off'}" style="--ac:var(--purple)" title="地图「发现」图层：彩蛋、保险箱、宝藏等游民参考点（只显示，不加入路线；分类在 ⚙️ 配置里选）">
-        <input type="checkbox" data-gs-toggle${gsShow ? ' checked' : ''}> 🔎<span class="lbl"> 发现</span></label>` : '');
+    $('acc-group').innerHTML = ACC_KEYS.map(k => `<button type="button" class="chip${accOn.has(k) ? ' on' : ''}" data-acc="${k}" aria-pressed="${accOn.has(k)}">${ACC[k].short}<small>${cnt[k]} 点</small></button>`).join('');
+    $('opt-gs').checked = gsShow;
   }
-  $('acc-group').addEventListener('change', e => {
-    if (e.target.hasAttribute && e.target.hasAttribute('data-gs-toggle')) {
-      gsShow = e.target.checked; state._gsShow = gsShow; save();
-      renderAccGroup(); updateGsLayer();
-      if (activeTab === 'guide') renderSideBody();
-      return;
-    }
-    const k = e.target.dataset && e.target.dataset.acc;
-    if (!k) return;
-    if (e.target.checked) accOn.add(k);
+  $('opt-gs').addEventListener('change', e => {
+    gsShow = e.target.checked; state._gsShow = gsShow; save();
+    updateGsLayer(); renderSideBody();
+  });
+  if (!HAS_GS) $('gs-tog').hidden = true;
+  $('acc-group').addEventListener('click', e => {
+    const b = e.target.closest('[data-acc]');
+    if (!b) return;
+    const k = b.dataset.acc;
+    if (!accOn.has(k)) accOn.add(k);
     else if (accOn.size > 1) accOn.delete(k);
-    else { e.target.checked = true; alert('至少保留一种抵达方式！'); return; }
+    else { showToast('至少要保留一种交通工具'); return; }
     state._accOn = [...accOn]; save();
     if (route[curIdx]) pendingFocusId = route[curIdx][0];
     renderAccGroup();
@@ -2321,11 +2654,11 @@ Sync.boot(() => {
       const items = ALL_ITEMS.filter(x => x[2] === c.key && inSelectedCats(x));
       if (c.key === 'cards') {
         const bad = new Set(items.filter(x => !isDone(x) && !accOn.has(accessOf(x))).map(x => x[1]));
-        if (bad.size) out.push(`${c.icon}有 ${bad.size} 套卡含未加入的卡，暂时集不齐`);
+        if (bad.size) out.push(`有 ${bad.size} 套卡含未加入的卡，暂时集不齐`);
         continue;
       }
       const avail = items.filter(x => isDone(x) || accOn.has(accessOf(x))).length;
-      if (avail < Math.min(c.target, items.length)) out.push(`${c.icon}${c.name.split('(')[0]}只剩 ${avail} 个 < 达标 ${c.target}`);
+      if (avail < Math.min(c.target, items.length)) out.push(`${c.name.split('(')[0]}只剩 ${avail} 个，达标要 ${c.target} 个`);
     }
     return out;
   }
@@ -2340,88 +2673,77 @@ Sync.boot(() => {
     let totalCells = 0;
     for (const lp of legPaths) if (lp) totalCells += lp.cells;
     const km = (totalCells * CELL_METERS / 1000).toFixed(1);
-    $('p-prog').innerHTML = `路线进度 <b>${doneTotal} / ${route.length}</b>`;
-    $('p-prog').classList.toggle('ok', route.length > 0 && doneTotal === route.length);
-    $('p-road').innerHTML = `${travelMode==='boat'?'实水':travelMode==='heli'?'直线':'实路'}总里程 <b>≈ ${km} km</b>`;
-    $('p-pruned').innerHTML = prunedCount > 0 ? `已剪枝省去 <b>${prunedCount} 偏远点</b>` : `已选 <b>${activeCats.size} 类</b>`;
-    $('tab-list-cnt').textContent = route.length;
-    const pa = $('p-acc');
-    if (excludedItems.length) {
-      const nb = excludedItems.filter(x => accessOf(x) === 'boat').length, nh = excludedItems.filter(x => accessOf(x) === 'heli').length;
-      const nc = excludedItems.length - nb - nh;
-      const parts = [nc ? `🚗${nc}` : '', nb ? `🚤${nb}` : '', nh ? `🚁${nh}` : ''].filter(Boolean).join(' ');
-      const warns = accWarnings();
-      pa.style.display = '';
-      pa.classList.toggle('warn', warns.length > 0);
-      pa.innerHTML = `未加入路线 <b>${parts}</b>${warns.length ? ' <b>⚠ 影响达标</b>' : ''}`;
-      pa.title = (warns.length ? '⚠ ' + warns.join('\n⚠ ') + '\n\n' : '') + '地图上虚线圈标出的就是这些点；在地图工具栏「抵达」处重新勾选即可加入路线。';
-    } else pa.style.display = 'none';
+    $('p-prog').textContent = `${doneTotal} / ${route.length}`;
+    $('p-bar').style.width = (route.length ? doneTotal / route.length * 100 : 0) + '%';
+    $('p-road').textContent = `全程约 ${km} 公里`;
+    $('p-pruned').textContent = prunedCount > 0 ? `，已跳过 ${prunedCount} 个偏远点。` : '。';
+    const warns = excludedItems.length ? accWarnings() : [], pa = $('p-acc');
+    pa.hidden = !warns.length;
+    pa.textContent = warns.length ? `按现在的交通工具达不到 100%：${warns.join('；')}。` : '';
+    $('btn-toggle-cfg').classList.toggle('warn', warns.length > 0);
+  }
+
+  const taskHead = (tile, title, sub, note = '') => `<div class="task">${tile}<div>${note}<h1>${E(title)}</h1>${sub ? `<p>${E(sub)}</p>` : ''}</div></div>`;
+
+  // Everything in the card is about one thing: the current stop, or the reference point being looked at
+  function renderPeekCockpit() {
+    const r = peek, cur = route[curIdx], type = gsCatName(r[1]) || '游民参考点';
+    const [ax, ay] = lngLatToWorld(r[3], r[4]), [bx, by] = cur ? lngLatToWorld(cur[5], cur[6]) : [ax, ay];
+    $('cockpit').innerHTML = taskHead(tileHtml(r[1], 'var(--find)', 54), r[2], r[2] !== type ? type : '', '<div class="peek-note">顺路看看，不在路线里</div>')
+      + (cur ? `<div class="where"><span>离第 ${curIdx + 1} 站 <b>${fmtM(Math.hypot(ax - bx, ay - by) * UNIT_M)}</b></span></div>` : '');
+    $('acts').innerHTML = cur ? `<button type="button" class="go back" data-act="unpeek">${ic('back')}返回：${E(taskOf(cur)[0])}</button>` : '';
+  }
+
+  function renderStrip() {
+    const ups = [];
+    for (let i = curIdx + 1; i < route.length && ups.length < 5; i++) if (!isDone(route[i])) ups.push(i);
+    $('strip').innerHTML = ups.map((i, k) => {
+      const it = route[i], leg = legBearingAndDist(i, k ? ups[k - 1] : curIdx);
+      return `<button type="button" data-to="${i}" title="${E(it[4])}">${tileHtml(it[1], k ? CAT_MAP.get(it[2]).color : 'var(--next)', 44, CAT_MAP.get(it[2]).icon)}
+        <span>${E(taskOf(it)[0])}<small>${k ? `第 ${i + 1} 站` : '下一站'}，${fmtM(leg.roadM)}</small></span></button>`;
+    }).join('');
   }
 
   function renderCockpit() {
-    if (!route.length) { $('cockpit').innerHTML = '<b>请点击上方「⚙️ 选收集内容」勾选分类！</b>'; return; }
-    const it = route[curIdx], cat = CAT_MAP.get(it[2]), done = isDone(it);
-    const next = curIdx < route.length - 1 ? route[curIdx + 1] : null;
-    const leg = legBearingAndDist(curIdx), nextLeg = next ? legBearingAndDist(curIdx + 1) : null;
-    const gsUrl = `https://www.gamersky.com/tools/map/gta6/?mapId=261&landmarkCatalogId=${it[1]}&landmarkId=${it[0]}`;
-    const segIdx = segments.findIndex(s => curIdx >= s.start && curIdx < s.end);
-    const rich = (typeof RICH_DATA !== 'undefined' && RICH_DATA[it[0]]) || {};
-    $('tab-cmt-cnt').textContent = rich.tc || (rich.c ? rich.c.length : 0);
-
-    $('cockpit').innerHTML = `
-      <div class="cp-meta">
-        <span class="step-tag">第 ${curIdx + 1} / ${route.length} 站</span>
-        <div style="display:flex;gap:5px;flex-wrap:wrap">
-          <span class="badge" style="border-color:${cat.color};color:${cat.color}">${iconHtml(it[1], 16, cat.icon)} ${E(it[3])}</span>
-          <span class="badge gold">📍 ${E(it[8])}</span>
-          ${done ? '<span class="badge green">✓ 已完</span>' : ''}
-        </div>
-      </div>
-      <div class="cp-title">${E(it[4])}</div>
-      <div class="cp-navline">
-        <span>从上一站：<b>${leg.dir} · ${leg.distText}</b></span>
-        <span class="badge">${leg.badge}</span>
-        ${segIdx >= 0 ? `<span style="color:var(--muted);font-size:11.5px">第${segIdx+1}赛段</span>` : ''}
-      </div>
-      ${(() => {
-        const acc = accessOf(it), auto = autoAccess(it), manual = !!ACC[state._acc[it[9]]];
-        const why = manual ? `手动设置（自动判定为${ACC[auto.acc].icon}${ACC[auto.acc].short}）` : (auto.why ? `自动判定：${auto.why}` : '自动判定');
-        return `<div class="cp-acc" id="cp-acc">抵达方式：
-          <span class="acc-sw">${ACC_KEYS.map(k => `<button type="button" data-setacc="${k}" class="${k === acc ? 'on' : ''}" style="--ac:${ACC[k].color}" title="把这个点归为「${ACC[k].name}」">${ACC[k].icon} ${ACC[k].short}</button>`).join('')}</span>
-          <span class="acc-why">${E(why)}</span>
-          ${manual ? '<button type="button" class="acc-reset" data-setacc="auto">↺ 恢复自动</button>' : ''}
-        </div>`;
-      })()}
-      <div class="cp-btns">
-        <button type="button" class="btn ${done ? 'cyan' : 'success'} cp-big-go" id="cp-go">
-          ${done
-            ? (next ? `➡ 已完成，前往第 ${curIdx + 2} 站<span class="kbd"> (Space)</span>` : '🎉 已经是最后一站！')
-            : (next ? `✅ 完成了！前往第 ${curIdx + 2} 站<span class="kbd"> (Space)</span>` : '🏆 完成了！全部收官！')}
-        </button>
-        <div class="cp-sub-btns">
-          <button type="button" class="btn" id="cp-prev" ${curIdx === 0 ? 'disabled' : ''}>⬅ 上一站</button>
-          <button type="button" class="btn" id="cp-toggle-done">${done ? '↩ 取消完成' : '⏭ 暂跳过'}</button>
-          <a class="btn" href="${E(gsUrl)}" target="_blank" rel="noopener">🌐 游民原页 ↗</a>
-        </div>
-      </div>
-      ${next ? `<div class="next-preview" id="cp-next-jump">
-        <span><b>下一站 #${curIdx + 2}：</b>${CAT_MAP.get(next[2]).icon} ${E(next[4])}（${E(next[8])}）</span>
-        <span style="color:var(--cyan);font-weight:800;white-space:nowrap">${nextLeg.dir} ${nextLeg.distText}</span>
-      </div>` : ''}
-    `;
-    $('cp-go').addEventListener('click', completeAndNext);
-    $('cp-prev').addEventListener('click', () => { if (curIdx > 0) selectStep(curIdx - 1, $('opt-follow').checked); });
-    $('cp-toggle-done').addEventListener('click', () => {
-      if (done) { setDone(it, false); save(); renderAll(false); }
-      else if (curIdx < route.length - 1) selectStep(curIdx + 1, $('opt-follow').checked);
-    });
-    const np = $('cp-next-jump');
-    if (np) np.addEventListener('click', () => selectStep(curIdx + 1, $('opt-follow').checked));
-    $('cp-acc').addEventListener('click', e => {
-      const b = e.target.closest('[data-setacc]');
-      if (b) setAccess(it, b.dataset.setacc);
-    });
+    renderStrip();
+    if (peek) { renderPeekCockpit(); return; }
+    if (!route.length) {
+      $('cockpit').innerHTML = '<div class="task"><div><h1>还没有路线</h1><p>在设置里选好要收集的内容，再重排路线。</p></div></div>';
+      $('acts').innerHTML = `<button type="button" class="go" data-act="settings">${ic('gear')}打开设置</button>`;
+      return;
+    }
+    const it = route[curIdx], cat = CAT_MAP.get(it[2]), done = isDone(it), leg = legBearingAndDist(curIdx, prevIdx()), nx = nextTodo();
+    const name = it[4] === taskOf(it)[1] || it[4] === it[3] ? it[3] : it[4];
+    $('cockpit').innerHTML = taskHead(tileHtml(it[1], cat.color, 54, cat.icon), taskOf(it)[0], name) + `<div class="where">
+      <span>第 <b>${curIdx + 1}</b> 站</span><span><b>${E(leg.dir)}${leg.roadM ? ' ' + fmtM(leg.roadM) : ''}</b></span>
+      ${leg.badge ? `<span class="${leg.warn ? 'warn' : ''}">${E(leg.badge)}</span>` : ''}<span>${E(it[8])}</span>${done ? '<span class="ok">已完成</span>' : ''}</div>`;
+    $('acts').innerHTML = `<button type="button" class="go" data-act="${done && nx < 0 ? 'list' : done ? 'next' : 'done'}">${done
+        ? (nx < 0 ? '全部完成，看看清单' : `前往下一站：${E(taskOf(route[nx])[1])}`)
+        : ic('check') + (nx < 0 ? '完成最后一站' : `完成，下一站${E(taskOf(route[nx])[1])}`)}<span class="kbd">空格</span></button>
+      <div class="two"><button type="button" class="alt" data-act="prev" ${curIdx === 0 ? 'disabled' : ''}>${ic('back')}上一站</button>
+      ${done ? `<button type="button" class="alt" data-act="undone">${ic('undo')}取消完成</button>` : `<button type="button" class="alt" data-act="skip" ${nx < 0 ? 'disabled' : ''}>${ic('skip')}跳过</button>`}</div>`;
   }
+  const follow = () => $('opt-follow').checked;
+  const ACTS = {
+    unpeek: () => selectStep(curIdx, true),
+    settings: () => openDrawer('config-bar'),
+    list: () => openDrawer('list-drawer'),
+    done: () => completeAndNext(),
+    next: () => { const i = nextTodo(); if (i >= 0) selectStep(i, follow()); },
+    prev: () => { if (curIdx > 0) selectStep(prevIdx(), follow()); },
+    skip: () => { const i = nextTodo(); if (i >= 0) { lastStop = route[curIdx]; selectStep(i, follow()); } },
+    undone: () => { setDone(route[curIdx], false); save(); renderAll(false); }
+  };
+  $('acts').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) ACTS[b.dataset.act](); });
+  $('strip').addEventListener('click', e => { const b = e.target.closest('[data-to]'); if (b) selectStep(Number(b.dataset.to), follow()); });
+
+  let toastTimer = 0, undoFn = null;
+  function showToast(text, undo = null) {
+    $('toast-txt').textContent = text;
+    undoFn = undo; $('toast-undo').hidden = !undo; $('toast').hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('toast').hidden = true; }, undo ? 6000 : 3000);
+  }
+  $('toast-undo').addEventListener('click', () => { $('toast').hidden = true; if (undoFn) undoFn(); });
 
   // Manual reclassification of one point; if its new type is filtered out it leaves the route
   function setAccess(it, acc) {
@@ -2437,14 +2759,20 @@ Sync.boot(() => {
   }
 
   function completeAndNext() {
-    if (!route[curIdx]) return;
-    closePeek(); // the side panel shows the stop being navigated to, not a reference point opened earlier
-    setDone(route[curIdx], true); save();
-    let nextIdx = -1;
-    for (let i = curIdx + 1; i < route.length; i++) { if (!isDone(route[i])) { nextIdx = i; break; } }
-    if (nextIdx === -1) nextIdx = route.findIndex(it => !isDone(it));
-    if (nextIdx >= 0) curIdx = nextIdx;
-    renderAll($('opt-follow').checked);
+    const it = route[curIdx];
+    if (!it) return;
+    closePeek(); // the card shows the stop being navigated to, not a reference point opened earlier
+    if (isDone(it)) { ACTS.next(); return; }
+    setDone(it, true); lastStop = it; save();
+    const n = nextTodo();
+    if (n >= 0) curIdx = n;
+    renderAll(follow());
+    showToast(`已完成：${taskOf(it)[0]}`, () => {
+      setDone(it, false); save();
+      const k = route.indexOf(it);
+      if (k >= 0) curIdx = k;
+      closePeek(); renderAll(follow());
+    });
   }
 
   // Gallery lightbox state
@@ -2470,143 +2798,116 @@ Sync.boot(() => {
   $('lb-prev').addEventListener('click', () => { lbIdx = (lbIdx - 1 + lbPhotos.length) % lbPhotos.length; syncLightbox(); });
   $('lb-next').addEventListener('click', () => { lbIdx = (lbIdx + 1) % lbPhotos.length; syncLightbox(); });
 
+  // Details under the big button: photos, where exactly, things along the way, player tips
+  let bodyKey = '';
   function renderSideBody() {
-    const body = $('scroll-body');
-    $('list-tools').style.display = activeTab === 'list' ? 'flex' : 'none';
-
-    if (activeTab === 'guide' && peek) {
-      const { photos, html } = renderPeekHtml(peek);
-      body.innerHTML = html;
-      body.scrollTop = 0;
-      body.querySelectorAll('[data-pidx]').forEach(el => el.addEventListener('click', () => openLightbox(photos, Number(el.dataset.pidx))));
-      const back = body.querySelector('[data-peek-back]');
-      if (back) back.addEventListener('click', () => selectStep(curIdx, true));
-    } else if (activeTab === 'guide') {
-      if (!route[curIdx]) { body.innerHTML = ''; return; }
-      const it = route[curIdx], cat = CAT_MAP.get(it[2]);
-      const rich = (typeof RICH_DATA !== 'undefined' && RICH_DATA[it[0]]) || {};
-      const imgs = rich.i || [];
-      const cmts = rich.c || [];
-      const gsUrl = `https://www.gamersky.com/tools/map/gta6/?mapId=261&landmarkCatalogId=${it[1]}&landmarkId=${it[0]}`;
-
-      // Collect all zoomable photos (official + comment photos) for seamless gallery browsing
-      const allPhotos = imgs.map((u, idx) => ({ url: u, cap: `${it[4]} · 官方实景图 ${idx + 1}` }));
-      const cmtPhotoStart = allPhotos.length;
-      cmts.forEach(c => {
-        if (c[4]) c[4].forEach(u => allPhotos.push({ url: u, cap: `${it[4]} · 玩家「${c[0]}」实拍指引` }));
-      });
-
-      const photosHtml = imgs.length
-        ? `<div class="guide-sec">
-            <h4><span>📸 游民实景指引图（${imgs.length} 张 · 点击全屏放大）</span></h4>
-            <div class="photo-grid${imgs.length === 1 ? ' one' : ''}">
-              ${imgs.map((u, i) => `<div class="photo-card" data-pidx="${i}">
-                <img src="${E(u)}" referrerpolicy="no-referrer" alt="实景图${i+1}" loading="lazy" onerror="if(this.src.includes('/origin_'))this.src=this.src.replace('/origin_','/tiny_')">
-                <span class="p-idx">图 ${i+1}</span><span class="p-zoom">🔍 放大</span>
-              </div>`).join('')}
-            </div>
-          </div>`
-        : `<div class="guide-sec"><div class="cp-tip" style="color:var(--sub);border-color:var(--line)">📷 此点暂未收录官方附图，请参考下方文字与玩家热评。</div></div>`;
-
-      let cpCursor = cmtPhotoStart;
-      const cmtsHtml = cmts.length
-        ? cmts.map(c => {
-            const [author, likes, time, txt, cimgs] = c;
-            const pics = (cimgs || []).map(u => {
-              const pIdx = cpCursor++;
-              return `<img src="${E(u)}" referrerpolicy="no-referrer" alt="玩家实拍" loading="lazy" data-pidx="${pIdx}" onerror="if(this.src.includes('/origin_'))this.src=this.src.replace('/origin_','/small_')">`;
-            }).join('');
-            return `<div class="cmt-item">
-              <div class="cmt-head"><span class="cmt-author">${E(author)}</span><span class="cmt-meta">${likes > 0 ? `<span class="cmt-likes">👍 ${likes}</span>` : ''}<span>${E(time)}</span></span></div>
-              ${txt ? `<div class="cmt-txt">${highlightClue(txt)}</div>` : ''}
-              ${pics ? `<div class="cmt-pics">${pics}</div>` : ''}
-            </div>`;
-          }).join('')
-        : '<div style="font-size:13px;color:var(--muted);padding:8px 2px">此点暂无玩家指引评论。</div>';
-
+    const body = $('scroll-body'), it = route[curIdx];
+    const key = peek ? 'p' + peek[0] : it ? 's' + it[0] : '', top = key === bodyKey ? body.scrollTop : 0;
+    let photos = [];
+    if (peek) {
+      const p = renderPeekHtml(peek);
+      photos = p.photos; body.innerHTML = p.html;
+    } else if (!it) body.innerHTML = '';
+    else {
+      const cat = CAT_MAP.get(it[2]), rich = (typeof RICH_DATA !== 'undefined' && RICH_DATA[it[0]]) || {}, cmts = rich.c || [];
+      const url = `https://www.gamersky.com/tools/map/gta6/?mapId=261&landmarkCatalogId=${it[1]}&landmarkId=${it[0]}`;
+      const official = (rich.i || []).map((u, i) => ({ url: u, cap: `${it[4]}，实景图 ${i + 1}` }));
+      photos = official.slice();
+      const cmtHtml = cmts.map(([author, likes, time, txt, pics]) => `<div><p>${txt ? highlightClue(txt) : ''}</p>${pics && pics.length ? `<div class="cm-pics">${pics.map(u => {
+        photos.push({ url: u, cap: `${it[4]}，玩家 ${author} 的图` });
+        return `<button type="button" data-pidx="${photos.length - 1}" aria-label="放大玩家的图"><img src="${E(u)}" referrerpolicy="no-referrer" alt="玩家实拍" loading="lazy" onerror="if(this.src.includes('/origin_'))this.src=this.src.replace('/origin_','/small_')"></button>`;
+      }).join('')}</div>` : ''}<small>${E(author)}，${E(time)}${likes > 0 ? `，${likes} 人赞同` : ''}</small></div>`).join('');
+      const acc = accessOf(it), auto = autoAccess(it), manual = !!ACC[state._acc[it[9]]];
       body.innerHTML = `
-        <div class="cp-tip">💡 ${E(cat.hint)}</div>
-        <div class="guide-sec">
-          <h4><span>📝 官方位置文字指引</span></h4>
-          <div class="cp-desc">${highlightClue(it[7])}</div>
-        </div>
-        ${photosHtml}
+        ${official.length ? photoGrid(official) : '<p class="tip">这个点没有实景图，请看文字和玩家提示。</p>'}
+        <div class="sec"><p class="desc">${clueHtml(it[7])}</p><p class="tip">${E(cat.hint)}</p></div>
         ${discoveryHtml()}
-        <div class="guide-sec">
-          <h4><span>💬 玩家指引热评（共 ${rich.tc || cmts.length} 条）</span><a href="${E(gsUrl)}" target="_blank" rel="noopener" style="font-size:12px">查看全部/回复 ↗</a></h4>
-          ${cmtsHtml}
-        </div>
-      `;
-      body.scrollTop = 0;
-      body.querySelectorAll('[data-pidx]').forEach(el => el.addEventListener('click', () => {
-        openLightbox(allPhotos, Number(el.dataset.pidx));
-      }));
-      body.querySelectorAll('[data-disc]').forEach(el => el.addEventListener('click', () => {
-        const id = Number(el.dataset.disc), r = GS_EXTRA.find(x => x[0] === id);
-        if (r) showPeek(r, true);
-      }));
-    } else if (activeTab === 'list') {
-      const q = $('q-search').value.trim().toLowerCase(), cf = $('q-cat').value, onlyTodo = $('q-todo').checked;
-      const rows = [];
+        <section class="sec"><h3>玩家提示${rich.tc > cmts.length ? `<a href="${E(url)}" target="_blank" rel="noopener">看全部 ${rich.tc} 条</a>` : ''}</h3>
+          ${cmtHtml ? `<div class="cm">${cmtHtml}</div>` : '<p class="tip">还没有玩家提示。</p>'}</section>
+        <section class="sec"><h3>这个点怎么到</h3>
+          <div class="chips">${ACC_KEYS.map(k => `<button type="button" class="chip${k === acc ? ' on' : ''}" data-setacc="${k}" aria-pressed="${k === acc}">${ACC[k].short}</button>`).join('')}</div>
+          <p class="tip">${manual ? `你手动改过，自动判定是${ACC[auto.acc].short}。<button type="button" class="acc-reset" data-setacc="auto">恢复自动</button>` : E(auto.why ? `自动判定：${auto.why}。` : '自动判定，判错了可以在这里改。')}</p></section>
+        <a class="alt" href="${E(url)}" target="_blank" rel="noopener">打开游民原页</a>`;
+    }
+    body._photos = photos;
+    body.scrollTop = top; bodyKey = key;
+    if (!top && !sheetMQ.matches) $('side-pane').scrollTop = 0;
+  }
+  $('scroll-body').addEventListener('click', e => {
+    const p = e.target.closest('[data-pidx]'), d = e.target.closest('[data-disc]'), a = e.target.closest('[data-setacc]');
+    if (p) openLightbox($('scroll-body')._photos, Number(p.dataset.pidx));
+    else if (d) { const r = GS_EXTRA.find(x => x[0] === Number(d.dataset.disc)); if (r) showPeek(r, true); }
+    else if (a && route[curIdx]) setAccess(route[curIdx], a.dataset.setacc);
+  });
+
+  // ==================== DRAWERS: route list, settings ====================
+  let drawer = null, drawerFrom = null;
+  function openDrawer(id) {
+    closeDrawers(); drawerFrom = document.activeElement;
+    drawer = $(id); drawer.hidden = false; $('scrim').hidden = false; $('layers').hidden = true;
+    if (id === 'list-drawer') renderList(true);
+    drawer.querySelector('[data-close]').focus({ preventScroll: true });
+  }
+  function closeDrawers() {
+    if (!drawer) return;
+    drawer.hidden = true; drawer = null; $('scrim').hidden = true;
+    if (drawerFrom && drawerFrom.isConnected) drawerFrom.focus({ preventScroll: true });
+  }
+  $('scrim').addEventListener('click', closeDrawers);
+  document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeDrawers));
+  $('btn-list').addEventListener('click', () => openDrawer('list-drawer'));
+  $('btn-toggle-cfg').addEventListener('click', () => openDrawer('config-bar'));
+
+  const barHtml = (n, of) => `<div class="bar"><i style="width:${Math.min(100, Math.round(n / Math.max(1, of) * 100))}%"></i></div>`;
+  function renderList(toCurrent = false) {
+    if (drawer !== $('list-drawer')) return;
+    const body = $('list-body'), top = body.scrollTop;
+    $('list-tools').hidden = listTab !== 'list';
+    body.classList.toggle('cards', listTab !== 'list');
+    if (listTab === 'list') {
+      const q = $('q-search').value.trim().toLowerCase(), cf = $('q-cat').value, onlyTodo = $('q-todo').checked, rows = [];
       for (let i = 0; i < route.length; i++) {
-        const it = route[i], done = isDone(it);
+        const it = route[i], done = isDone(it), acc = accessOf(it);
         if (onlyTodo && done) continue;
         if (cf !== 'ALL' && it[2] !== cf) continue;
-        if (q && !`#${i+1} ${i+1} ${it[4]} ${it[3]} ${it[8]} ${it[7]} ${ACC[accessOf(it)].name}`.toLowerCase().includes(q)) continue;
-        const cat = CAT_MAP.get(it[2]), leg = i > 0 ? legBearingAndDist(i) : null;
-        const rich = (typeof RICH_DATA !== 'undefined' && RICH_DATA[it[0]]) || {};
-        const acc = accessOf(it), accTag = acc !== 'car' ? `<span class="acc-tag" style="color:${ACC[acc].color}">${ACC[acc].icon}${ACC[acc].short}</span>` : '';
-        rows.push(`<div class="row${i===curIdx?' cur':''}${done?' done':''}" data-ridx="${i}">
-          <div class="r-num">${i + 1}</div>
-          <input type="checkbox" class="r-chk" data-cidx="${i}"${done?' checked':''}>
-          <div class="r-main">
-            <div class="r-name">${hasCatIcon(it[1]) ? iconHtml(it[1], 18) : `<span class="cat-dot" style="background:${cat.color}"></span>${cat.icon}`} ${E(it[4])}${accTag} <span style="font-weight:600;font-size:11.5px;color:var(--cyan)">· ${E(it[8])}</span>${rich.i?.length?' <span style="font-size:11px">📷</span>':''}${rich.tc?` <span style="font-size:11px;color:var(--muted)">💬${rich.tc}</span>`:''}</div>
-            <div class="r-sub">${E(it[3])}${leg ? ` · ${leg.dir} ${leg.distText}` : ' · 起点'}</div>
-          </div>
-        </div>`);
+        if (q && !`#${i + 1} ${i + 1} ${it[4]} ${it[3]} ${it[8]} ${it[7]} ${taskOf(it)[0]} ${ACC[acc].name}`.toLowerCase().includes(q)) continue;
+        const cat = CAT_MAP.get(it[2]), cur = i === curIdx;
+        rows.push(`<div class="row${cur ? ' cur' : ''}${done ? ' done' : ''}" data-ridx="${i}">${tileHtml(it[1], cur ? 'var(--cur)' : cat.color, 42, cat.icon)}
+          <div class="r-main"><b>${E(taskOf(it)[0])}</b>${it[4] !== taskOf(it)[1] ? ' ' + E(it[4]) : ''}<br><span class="sub">第 ${i + 1} 站，${E(it[8])}${i ? '，' + fmtM(legBearingAndDist(i).roadM) : ''}${acc !== 'car' ? '，' + ACC[acc].name : ''}</span></div>
+          <input type="checkbox" class="r-chk" data-cidx="${i}" aria-label="标记第 ${i + 1} 站完成"${done ? ' checked' : ''}></div>`);
       }
-      body.innerHTML = rows.length ? rows.join('') : '<p style="color:var(--sub);text-align:center;padding:20px">没有匹配的点位。</p>';
-      const curRow = body.querySelector('.row.cur');
-      if (curRow && !q) curRow.scrollIntoView({ block: 'nearest' });
-    } else if (activeTab === 'segs') {
-      body.innerHTML = segments.map((seg, idx) => {
-        const sl = route.slice(seg.start, seg.end), d = sl.filter(isDone).length, pct = Math.round((d / sl.length) * 100);
-        const cMix = {}; for (const x of sl) cMix[x[2]] = (cMix[x[2]] || 0) + 1;
-        const mixTxt = Object.entries(cMix).map(([k, n]) => `${CAT_MAP.get(k).icon}${n}`).join(' ');
-        return `<div class="seg-card${d===sl.length?' done':''}" data-seg="${idx}">
-          <div class="seg-top"><span>${E(seg.title)}</span><span class="badge ${d===sl.length?'green':'cyan'}">${d} / ${sl.length}</span></div>
-          <div class="seg-sub">#${seg.start+1}→#${seg.end} · ${mixTxt}<br>途经：${E(seg.areas)}</div>
-          <div class="seg-bar"><i style="width:${pct}%"></i></div>
-        </div>`;
+      body.innerHTML = rows.join('') || '<p class="tip">没有符合条件的点。</p>';
+    } else if (listTab === 'segs') {
+      body.innerHTML = segments.map((seg, k) => {
+        const sl = route.slice(seg.start, seg.end), d = sl.filter(isDone).length;
+        return `<div class="card" role="button" tabindex="0" data-seg="${k}"><div class="top"><b>${E(seg.title)}</b><span class="num${d === sl.length ? ' ok' : ''}">${d} / ${sl.length}</span></div>
+          <span class="sub">第 ${seg.start + 1} 到 ${seg.end} 站，途经${E(seg.areas.replace(/ · /g, '、'))}</span>${barHtml(d, sl.length)}</div>`;
       }).join('');
-      body.querySelectorAll('[data-seg]').forEach(el => el.addEventListener('click', () => {
-        const seg = segments[Number(el.dataset.seg)];
-        let target = seg.start;
-        for (let i = seg.start; i < seg.end; i++) { if (!isDone(route[i])) { target = i; break; } }
-        activeTab = 'guide'; syncTabs(); selectStep(target, true);
-      }));
     } else {
       body.innerHTML = CAT_DEFS.map(c => {
-        const on = activeCats.has(c.key);
-        const allInCat = ALL_ITEMS.filter(x => x[2] === c.key);
-        const inRoute = route.filter(x => x[2] === c.key);
-        const doneAll = allInCat.filter(isDone).length;
-        const target = c.key === 'cards' ? activeCardSets.size : c.target;
-        const cardSetsDone = c.key === 'cards' ? CARD_SETS.filter(s => ALL_ITEMS.filter(x => x[1] === s.id).every(isDone)).length : doneAll;
-        const met = cardSetsDone >= target;
-        const pct = Math.min(100, Math.round((cardSetsDone / Math.max(1, target)) * 100));
-        return `<div class="seg-card${met?' done':''}" style="${on?'':'opacity:.5;border-style:dashed'}" data-fcat="${c.key}">
-          <div class="seg-top"><span>${c.icon} ${E(c.name)} ${on?'':'<small style="color:var(--muted)">(未加入)</small>'}</span><span class="badge ${met?'green':'cyan'}">${c.key==='cards'?`${cardSetsDone}/15套 (${doneAll}张)`:`${doneAll} / ${target}`}</span></div>
-          <div class="seg-sub">${on ? `当前路线包含 ${inRoute.length} 点 · ` : ''}${E(c.hint)}</div>
-          <div class="seg-bar"><i style="width:${pct}%"></i></div>
-        </div>`;
+        const on = activeCats.has(c.key), all = ALL_ITEMS.filter(x => x[2] === c.key), d = all.filter(isDone).length;
+        const sets = c.key === 'cards', n = sets ? CARD_SETS.filter(st => all.filter(x => x[1] === st.id).every(isDone)).length : d;
+        const goal = sets ? 15 : c.target;
+        return `<div class="card${on ? '' : ' off'}"${on ? ` role="button" tabindex="0" data-fcat="${c.key}"` : ''}><div class="top">${catTile(c, 40)}<b>${E(c.name.split('(')[0])}</b><span class="num${n >= goal ? ' ok' : ''}">${n} / ${goal}${sets ? ' 套' : ''}</span></div>
+          <span class="sub">${on ? `路线里有 ${route.filter(x => x[2] === c.key).length} 个点${sets ? `，已拿 ${d} 张` : ''}。` : '没有加入路线。'}${E(c.hint)}</span>${barHtml(n, goal)}</div>`;
       }).join('');
-      body.querySelectorAll('[data-fcat]').forEach(el => el.addEventListener('click', () => {
-        const k = el.dataset.fcat; if (!activeCats.has(k)) return;
-        $('q-cat').value = k; activeTab = 'list'; syncTabs(); renderSideBody();
-      }));
     }
+    body.scrollTop = top;
+    const cur = toCurrent && body.querySelector('.row.cur');
+    if (cur) cur.scrollIntoView({ block: 'center' });
   }
+  $('list-body').addEventListener('click', e => {
+    const chk = e.target.closest('.r-chk'), row = e.target.closest('.row'), seg = e.target.closest('[data-seg]'), cat = e.target.closest('[data-fcat]');
+    if (chk) { setDone(route[Number(chk.dataset.cidx)], chk.checked); save(); renderAll(false); }
+    else if (row) { closeDrawers(); selectStep(Number(row.dataset.ridx), true); }
+    else if (seg) {
+      const g = segments[Number(seg.dataset.seg)];
+      let t = g.start;
+      for (let i = g.start; i < g.end; i++) if (!isDone(route[i])) { t = i; break; }
+      closeDrawers(); selectStep(t, true);
+    } else if (cat) { $('q-cat').value = cat.dataset.fcat; listTab = 'list'; syncTabs(); renderList(); }
+  });
+  $('list-body').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.card')) e.target.click(); });
 
   function selectStep(idx, fly = true) {
     closePeek();
@@ -2620,6 +2921,7 @@ Sync.boot(() => {
   function renderAll(fly = false) {
     renderConfigUI();
     renderTopStats();
+    renderList();
     renderCockpit();
     if (useVectorEngine) syncVectorMapLayers(fly);
     else renderFallbackMap(fly);
@@ -2628,15 +2930,20 @@ Sync.boot(() => {
 
   // ==================== TOOLBAR & EVENTS ====================
   $('z-reset').addEventListener('click', () => {
-    if (useVectorEngine && mbMap) mbMap.fitBounds([[-0.96, 0.335], [-0.465, 1.015]], { padding: 24, duration: 380 });
+    if (useVectorEngine && mbMap) mbMap.fitBounds(ALL_BOUNDS, { padding: mapPadding(), duration: 380 });
     else { fbZoom = 1; applyFbSize(); fbView.scrollTo(0, 0); }
   });
   $('z-cur').addEventListener('click', () => {
-    if (!route[curIdx]) return;
-    const it = route[curIdx];
-    if (useVectorEngine && mbMap) mbMap.flyTo({ center: [it[5], it[6]], zoom: 14.5, duration: 480 });
+    const at = peek ? [peek[3], peek[4]] : route[curIdx] && [route[curIdx][5], route[curIdx][6]];
+    if (!at) return;
+    if (useVectorEngine && mbMap) mbMap.flyTo({ center: at, zoom: 15.6, offset: mapOffset(), duration: 480 });
     else { fbZoom = 3; applyFbSize(); }
   });
+  $('btn-layers').addEventListener('click', () => {
+    const open = $('layers').hidden;
+    $('layers').hidden = !open; $('btn-layers').classList.toggle('on', open); $('btn-layers').setAttribute('aria-expanded', open);
+  });
+  $('hd-map').addEventListener('pointerdown', () => { if (!$('layers').hidden) $('btn-layers').click(); });
   $('z-in').addEventListener('click', () => {
     if (useVectorEngine && mbMap) mbMap.zoomIn({ duration: 220 });
     else { fbZoom = Math.min(6, fbZoom * 1.4); applyFbSize(); }
@@ -2646,32 +2953,16 @@ Sync.boot(() => {
     else { fbZoom = Math.max(1, fbZoom / 1.4); applyFbSize(); }
   });
   $('opt-line').addEventListener('change', () => useVectorEngine ? syncVectorMapLayers(false) : renderFallbackMap(false));
-  $('opt-hide-done').addEventListener('change', () => useVectorEngine ? syncVectorMapLayers(false) : renderFallbackMap(false));
+  $('opt-show-done').addEventListener('change', () => useVectorEngine ? syncVectorMapLayers(false) : renderFallbackMap(false));
   $('btn-wide').addEventListener('click', () => {
-    const ws = document.querySelector('.workspace');
-    ws.classList.toggle('wide');
-    $('btn-wide').textContent = ws.classList.contains('wide') ? '🗗 还原' : '⛶ 大图';
-    setTimeout(() => { if (mbMap) mbMap.resize(); else applyFbSize(); }, 50);
+    $('btn-wide').textContent = document.body.classList.toggle('compact') ? '展开详情' : '收起详情';
   });
   window.addEventListener('resize', () => { if (mbMap) mbMap.resize(); else applyFbSize(); });
 
-  $('scroll-body').addEventListener('click', e => {
-    const chk = e.target.closest('input.r-chk');
-    if (chk) { setDone(route[Number(chk.dataset.cidx)], chk.checked); save(); renderAll(false); return; }
-    const row = e.target.closest('.row');
-    if (row) { activeTab = 'guide'; syncTabs(); selectStep(Number(row.dataset.ridx), true); }
-  });
+  function syncTabs() { document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === listTab)); }
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => { listTab = t.dataset.tab; syncTabs(); $('list-body').scrollTop = 0; renderList(listTab === 'list'); }));
+  ['q-search', 'q-cat', 'q-todo'].forEach(id => $(id).addEventListener(id === 'q-search' ? 'input' : 'change', () => { $('list-body').scrollTop = 0; renderList(); }));
 
-  function syncTabs() { document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === activeTab)); }
-  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => { activeTab = t.dataset.tab; syncTabs(); renderSideBody(); }));
-  $('q-search').addEventListener('input', renderSideBody);
-  $('q-cat').addEventListener('change', renderSideBody);
-  $('q-todo').addEventListener('change', renderSideBody);
-
-  $('btn-toggle-cfg').addEventListener('click', () => {
-    $('config-bar').classList.toggle('open');
-    setTimeout(() => { if (mbMap) mbMap.resize(); else applyFbSize(); }, 50);
-  });
   const PRESETS = {
     grand: { cats:['cards','waink','flamingo','hoop','med','playlist'], mode:'car', prune:true },
     cards: { cats:['cards'], mode:'car', prune:false },
@@ -2687,18 +2978,18 @@ Sync.boot(() => {
     pruneEnabled = p.prune; $('opt-prune').checked = p.prune;
     if (p.cats.includes('underwater') && !accOn.has('boat')) { accOn.add('boat'); state._accOn = [...accOn]; save(); }
     renderConfigUI();
+    showToast('已选好，点“重排路线”生效');
   }));
-  $('p-acc').addEventListener('click', () => { if ($('p-acc').classList.contains('warn')) alert($('p-acc').title); });
   $('opt-prune').addEventListener('change', () => { pruneEnabled = $('opt-prune').checked; renderConfigUI(); });
 
   $('btn-recalc').addEventListener('click', () => {
-    if (!activeCats.size) { alert('请至少勾选 1 个收集分类！'); return; }
+    if (!activeCats.size) { showToast('至少选一种收集内容'); return; }
     travelMode = $('travel-mode').value; startMode = $('start-mode').value; pruneEnabled = $('opt-prune').checked;
     state._allCats = [...activeCats]; state._routeSets = [...activeCardSets];
     state._allTravel = travelMode; state._allStart = startMode; state._allPrune = pruneEnabled ? 1 : 0;
     save();
-    $('config-bar').classList.remove('open');
-    setTimeout(() => { if (mbMap) mbMap.resize(); computeFullRoute(startMode !== 'current'); }, 40);
+    closeDrawers();
+    setTimeout(() => computeFullRoute(startMode !== 'current', true), 40);
   });
 
   window.addEventListener('keydown', e => {
@@ -2708,70 +2999,46 @@ Sync.boot(() => {
       else if (e.key === 'ArrowRight') { lbIdx = (lbIdx + 1) % lbPhotos.length; syncLightbox(); }
       return;
     }
-    if (e.target.matches('input,select,textarea')) return;
-    if (e.code === 'Space') { e.preventDefault(); completeAndNext(); }
-    else if (e.code === 'ArrowLeft' && curIdx > 0) { e.preventDefault(); selectStep(curIdx - 1, $('opt-follow').checked); }
+    if (e.key === 'Escape') {
+      if (drawer) closeDrawers(); else if (!$('layers').hidden) $('btn-layers').click(); else if (peek) selectStep(curIdx, true);
+      return;
+    }
+    if (drawer || e.target.matches('input,select,textarea')) return;
+    if (e.code === 'Space') { e.preventDefault(); if (peek) selectStep(curIdx, true); else completeAndNext(); }
+    else if (e.code === 'ArrowLeft' && curIdx > 0) { e.preventDefault(); selectStep(prevIdx(), $('opt-follow').checked); }
     else if (e.code === 'ArrowRight' && curIdx < route.length - 1) { e.preventDefault(); selectStep(curIdx + 1, $('opt-follow').checked); }
   });
 
   // ==================== MOBILE / TABLET: bottom sheet, layout vars, gestures ====================
-  const wsEl = document.querySelector('.workspace');
-  const sheetMQ = matchMedia('(max-width:700px) and (orientation:portrait), (max-width:1024px) and (orientation:portrait)');
-  let sheetMode = 'half', rzRaf = 0;
-  const resizeMapSoon = () => {
-    cancelAnimationFrame(rzRaf);
-    rzRaf = requestAnimationFrame(() => { if (mbMap) mbMap.resize(); else applyFbSize(); });
-  };
-  function sheetSizes() {
-    // heights of the bottom sheet; "full" still leaves a strip of map visible under the toolbar
-    const H = wsEl.clientHeight, tb = document.querySelector('.map-toolbar').offsetHeight;
-    const full = Math.max(220, H - tb - 110);
-    return { mini: Math.min(full, Math.max(150, Math.round(H * 0.3))), half: Math.min(full, Math.round(H * 0.52)), full };
-  }
-  function setSheet(mode, px) {
-    if (!sheetMQ.matches) { wsEl.style.removeProperty('--sheet-h'); resizeMapSoon(); return; }
-    if (mode) sheetMode = mode;
-    const S = sheetSizes();
-    wsEl.style.setProperty('--sheet-h', (px != null ? px : S[sheetMode]) + 'px');
-    $('sheet-lbl').textContent = sheetMode === 'full' ? '下拉收起' : sheetMode === 'mini' ? '上拉展开' : '上拉全屏 · 下拉收起';
-    resizeMapSoon();
-  }
-  function syncLayoutVars() {
-    document.documentElement.style.setProperty('--topbar-h', document.querySelector('.topbar').offsetHeight + 'px');
-    setSheet();
+  const panel = $('side-pane');
+  let sheetUp = false;
+  function setSheet(up) {
+    sheetUp = up && sheetMQ.matches;
+    panel.style.height = sheetUp ? '74dvh' : '';
+    panel.classList.toggle('up', sheetUp); document.body.classList.toggle('sheet-up', sheetUp);
+    $('sheet-lbl').textContent = sheetUp ? '收起' : '实景图和说明';
+    $('sheet-handle').setAttribute('aria-expanded', sheetUp);
+    if (!sheetUp && sheetMQ.matches) $('scroll-body').scrollTop = 0;
   }
   {
     const h = $('sheet-handle');
-    let startY = 0, startH = 0, dragging = false, moved = false;
-    h.addEventListener('pointerdown', e => {
-      if (!sheetMQ.matches) return;
-      dragging = true; moved = false; startY = e.clientY; startH = $('side-pane').offsetHeight;
-      h.setPointerCapture(e.pointerId);
-    });
+    let y0 = 0, h0 = 0, on = false, moved = false;
+    h.addEventListener('pointerdown', e => { on = true; moved = false; y0 = e.clientY; h0 = panel.offsetHeight; h.setPointerCapture(e.pointerId); });
     h.addEventListener('pointermove', e => {
-      if (!dragging) return;
-      const dy = startY - e.clientY;
-      if (Math.abs(dy) > 6) moved = true;
-      if (!moved) return;
-      const S = sheetSizes();
-      setSheet(null, Math.max(110, Math.min(S.full, startH + dy)));
+      if (!on || (!moved && Math.abs(y0 - e.clientY) < 7)) return;
+      moved = true; panel.classList.add('drag');
+      panel.style.height = Math.max(150, Math.min(innerHeight * 0.74, h0 + y0 - e.clientY)) + 'px';
     });
     const end = e => {
-      if (!dragging) return;
-      dragging = false;
-      const S = sheetSizes();
-      if (!moved) { setSheet(sheetMode === 'half' ? 'full' : 'half'); return; }
-      const hNow = $('side-pane').offsetHeight;
-      const best = Object.keys(S).reduce((a, b) => Math.abs(S[b] - hNow) < Math.abs(S[a] - hNow) ? b : a);
-      setSheet(best);
+      if (!on) return;
+      on = false; panel.classList.remove('drag');
+      if (moved) setSheet(sheetUp ? y0 - e.clientY > -60 : y0 - e.clientY > 60);
     };
     h.addEventListener('pointerup', end);
     h.addEventListener('pointercancel', end);
+    h.addEventListener('click', () => { if (!moved) setSheet(!sheetUp); moved = false; });
   }
-  sheetMQ.addEventListener ? sheetMQ.addEventListener('change', syncLayoutVars) : sheetMQ.addListener(syncLayoutVars);
-  window.addEventListener('resize', syncLayoutVars);
-  window.addEventListener('orientationchange', () => setTimeout(syncLayoutVars, 250));
-  $('cfg-close').addEventListener('click', () => { $('config-bar').classList.remove('open'); resizeMapSoon(); });
+  sheetMQ.addEventListener('change', () => setSheet(false));
   // Swipe left / right in the photo lightbox
   {
     let sx = 0, sy = 0;
@@ -2784,10 +3051,9 @@ Sync.boot(() => {
   }
 
   // Boot!
-  syncLayoutVars();
   initVectorMap();
   renderConfigUI();
-  computeFullRoute(true);
+  computeFullRoute(true, true);
 });
 </script>
 </body>

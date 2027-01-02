@@ -222,6 +222,9 @@ window.Sync = (() => {
     },
     // Replace progress wholesale (restore from a backup file): upload it as-is, overriding the server copy
     async replaceAll(s) {
+      // A queued upload of the old progress would overwrite the restored copy when the page reloads
+      if (busy) await busy;
+      clearTimeout(pushTimer); pushTimer = 0; dirty = false;
       writeLocal(s);
       if (!available || !code) return;
       base = { rev: base.rev, data: {} }; // force local to win every key
